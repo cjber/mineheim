@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "noportalore-gametest",
+  "version": "1.0.0",
+  "name": "No Ore Through Portals game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.noportalore.gametest.PortalRuleGameTest"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "noportalore",
+	"version": "${version}",
+	"name": "No Ore Through Portals",
+	"description": "Valheim-style rule: nobody can travel through a nether portal, end portal or end gateway while carrying ore, raw metal, ingots, nuggets or metal blocks, directly or inside shulker boxes, bundles, chests and passengers. The list is the data-driven item tag noportalore:portal_restricted. Works server-side only: vanilla clients can join.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"sources": "https://github.com/cjber/mineheim"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.noportalore.NoPortalOre"
+		]
+	},
+	"mixins": [
+		"noportalore.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

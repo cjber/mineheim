@@ -1,0 +1,18 @@
+name = "Shippy Ships"
+filename = "shippy-ships-1.0.28.2-FABRIC-MC-26.1.X.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/oxBNHOmi/versions/8DHRenhL/shippy-ships-1.0.28.2-FABRIC-MC-26.1.X.jar"
+hash-format = "sha512"
+hash = "1b19e507efa8fa425d7a3a0dac186a0ef25ca14bfa8313031719e2a907726e69f1eea645c48cd91d92a3d5b4fdedc726e6e67e04139cdb922dbeeaae6ffca31f"
+
+[update]
+[update.modrinth]
+mod-id = "oxBNHOmi"
+version = "8DHRenhL"
+
+[update.curseforge]
+file-id = 9446634
+project-id = 1551850

@@ -1,0 +1,13 @@
+name = "MineHeim"
+author = "cjber"
+version = "0.1.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "2d9ba735c0c262a9e3f7f2d8ad87fc5fe154dfc474910541df59eadb1badee99"
+
+[versions]
+fabric = "0.20.1"
+minecraft = "26.1.2"

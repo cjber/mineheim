@@ -1,0 +1,18 @@
+name = "Food Overhaul - Farmer's Delight"
+filename = "food-overhaul-farmers-delight-1.0.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/eLYufIb3/versions/2zosr63Y/food-overhaul-farmers-delight-1.0.0.jar"
+hash-format = "sha512"
+hash = "ac8e3ac9cb9d1ba557107b8898694d8ed5dc522cafe5dd7248f0407c11caa75e20af642fb3f439b4080486db36d3e56f73340b6b1ca893d3b87fa99f19c100e2"
+
+[update]
+[update.modrinth]
+mod-id = "eLYufIb3"
+version = "2zosr63Y"
+
+[update.curseforge]
+file-id = 8093375
+project-id = 1543767

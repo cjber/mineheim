@@ -1,0 +1,18 @@
+name = "Geckolib"
+filename = "geckolib-fabric-26.1.2-5.5.3.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/8BmcQJ2H/versions/rZnYqWVd/geckolib-fabric-26.1.2-5.5.3.jar"
+hash-format = "sha512"
+hash = "3ef5829a878bc576da0f6ed02e7ce48f71ad9074b1d602bfe8da5716e2455e5cfc1365ca27cdade8b3bc648dd4582957ef3770a0a924cddc896f843bad8379b1"
+
+[update]
+[update.modrinth]
+mod-id = "8BmcQJ2H"
+version = "rZnYqWVd"
+
+[update.curseforge]
+file-id = 9770634
+project-id = 388172

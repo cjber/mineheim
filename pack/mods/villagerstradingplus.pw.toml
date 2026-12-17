@@ -1,0 +1,18 @@
+name = "VillagersTradingPlus"
+filename = "villagertradingplus-fabric-mc26.1.2-1.1.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/DhOXUfnP/versions/BPIZleTv/villagertradingplus-fabric-mc26.1.2-1.1.0.jar"
+hash-format = "sha512"
+hash = "cff8bb032f9e693ca4e8923cec8cbc5a0cc91f39c5b4f78da761f2e7acb85527e8465de052c239a30d7eed8b4bdf533f5fc756c2578084e77a79ece8bda00a69"
+
+[update]
+[update.modrinth]
+mod-id = "DhOXUfnP"
+version = "BPIZleTv"
+
+[update.curseforge]
+file-id = 9346750
+project-id = 1635301

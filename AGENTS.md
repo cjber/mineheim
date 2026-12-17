@@ -1,0 +1,47 @@
+# AGENTS.md
+
+MineHeim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
+[packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals (a
+Fabric mod made for it), and `capture/` is a client gametest that takes the gallery screenshots.
+
+## Commands
+
+Java 25, Python 3 and packwiz on `PATH` (`go install github.com/packwiz/packwiz@<commit in ci.yml>`).
+
+```sh
+(cd mod && ./gradlew spotlessApply)                     # format the mod
+(cd mod && ./gradlew spotlessCheck runGametest)         # the mod's gate: format, compile, 19 gametests
+(cd pack && packwiz refresh)                            # after editing anything in pack/
+scripts/build.sh                                        # build both companion mods, export build/dist/*.mrpack and *-curseforge.zip
+scripts/server-smoke.sh build/dist/MineHeim-0.1.0.mrpack   # boot a dedicated server from the export, then stop it
+scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/
+python3 scripts/icon.py                                 # redraw media/icon-400.png
+```
+
+## Conventions
+
+- Add a mod with `packwiz modrinth add <slug>`, pin it (`packwiz pin`), and pick a file that is also on
+  CurseForge so the CurseForge export links to it; set the metafile's `[update.curseforge]` IDs from an
+  exact fingerprint match. Credit the mod with its licence in the README table.
+- One system per job: Food Overhaul is the food system (vanilla hunger is off through Health
+  Regeneration Overhaul), Experience Skills the skills system. Do not add a second mod that draws a
+  food, stamina or skills HUD.
+- Config files that differ from a mod's defaults live in `pack/config/`; keep everything else at
+  defaults so mod updates carry their own fixes.
+- Hearth & Comfort and No Ore Through Portals are not on the stores yet, so `scripts/build.sh` builds
+  them from source into a staging copy of the pack. Once each is published, add it as a normal
+  metafile and delete its build step. `hearth_ref` in `build.sh` pins the Hearth & Comfort commit.
+- Captures skip Sodium (its renderer fails when a client gametest takes a screenshot) and end with
+  `Runtime.halt`, because Xaero's World Map deadlocks the gametest disconnect.
+- Every player-facing change adds a bullet under `## [Unreleased]` in CHANGELOG.md.
+
+## Release
+
+Set `version` in `pack/pack.toml` and `mod/gradle.properties`, move the Unreleased notes under a dated
+heading, merge, then upload `build/dist/` from CI's `packs` artifact to the Modrinth and CurseForge
+pack projects by hand. The CurseForge description is `docs/curseforge.md`, pasted in Markdown mode.
+
+## Standards
+
+- `repo-standards`: the RS-* requirements every cjber repo meets; its `audit.py` checks this repo.
+- `game-mod` and `minecraft-mod`: store, capture and icon rules for cjber's mods and packs.

@@ -1,2 +1,129 @@
-# mineheim
-A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric
+# MineHeim
+
+A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buffs instead of hunger,
+stamina, comfort and Rested, sailing, skills, and no metal through portals.
+
+[![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
+
+![A spruce longhouse at the edge of a taiga](docs/screenshots/mineheim-1-longhouse.png)
+
+## What the pack plays like
+
+- **Food, not hunger.** There is no hunger bar. Each food you eat gives a timed effect, and you can
+  have three at once. Health regenerates on its own.
+- **Stamina and blocking.** Sprinting and jumping drain a stamina bar, and a well-timed shield
+  block parries the attack.
+- **Comfort and Rested.** Furnish your home to raise its comfort. Stay by the fire under a roof, or
+  sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the
+  home is.
+- **Smoke.** Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse
+  needs a smoke hole or a chimney.
+- **Metal stays in its world.** Iron, gold and copper ores, raw metal, ingots, nuggets and metal
+  blocks cannot go through a portal. Leave them in a chest before you step through.
+- **Sailing.** Build ships and sail the coast to reach new land.
+- **Skills.** Walking, mining, fighting, swimming, fishing and more level up as you use them, each
+  giving small bonuses. Dying costs 5% of every skill's progress.
+- **Cold.** Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
+- **Graves.** When you die your items stay in a grave where you fell.
+- **Exploration.** Press M for a world map that fills in as you travel.
+
+Eating by the hearth, with three food effects and the Rested buff in the corner:
+
+![Rested and three food effects](docs/screenshots/mineheim-3-rested.png)
+
+Carrying an iron ingot into a portal stops you at the edge:
+
+![Metal cannot pass through portals](docs/screenshots/mineheim-5-portal.png)
+
+A small ship on the coast:
+
+![A ship at sea](docs/screenshots/mineheim-6-ship.png)
+
+The world map fills in as you travel:
+
+![The world map](docs/screenshots/mineheim-7-map.png)
+
+## Install
+
+You need Minecraft Java Edition and a launcher that installs Modrinth or CurseForge modpacks, such as
+Prism Launcher, the Modrinth App or the CurseForge app.
+
+1. Download `MineHeim-<version>.mrpack` (Modrinth format) or `MineHeim-<version>-curseforge.zip`
+   (CurseForge format) from the releases.
+2. Import it in your launcher. The launcher downloads every mod and sets up Minecraft 26.1.2 with
+   Fabric.
+3. Give the game at least 4 GB of memory.
+
+## Run a server
+
+1. Install Java 25.
+2. Install the server side of the pack into an empty folder. With Python 3:
+
+   ```sh
+   python3 scripts/install.py MineHeim-<version>.mrpack server --side server
+   ```
+
+   This downloads only the mods a server needs and checks each file's hash.
+3. Download the Fabric server launcher for Minecraft 26.1.2 and loader 0.20.1 from
+   <https://fabricmc.net/use/server/> into the same folder, and start it:
+
+   ```sh
+   java -Xmx4G -jar fabric-server-launch.jar nogui
+   ```
+
+Every player needs the same pack version as the server.
+
+## Mods
+
+| Mod | Author | Licence | What it does here |
+| --- | --- | --- | --- |
+| [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
+| [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
+| [Food Overhaul](https://modrinth.com/mod/food-overhaul) | TheRedBrain | MIT | Foods give timed effects instead of filling a hunger bar; up to three at once |
+| [Food Overhaul - Vanilla Foods](https://modrinth.com/mod/food-overhaul-vanilla-foods) | TheRedBrain | MIT | Food Overhaul effects for vanilla foods |
+| [Food Overhaul - Farmer's Delight](https://modrinth.com/mod/food-overhaul-farmers-delight) | TheRedBrain | MIT | Food Overhaul effects for Farmer's Delight meals |
+| [Farmer's Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | vectorwing and MehVahdJukaar | MIT | Crops, a cooking pot and cooked meals |
+| [Health Regeneration Overhaul](https://modrinth.com/mod/health-regeneration-overhaul) | TheRedBrain | MIT | Health regenerates on its own and the vanilla hunger system is turned off |
+| [Stamina Attributes](https://modrinth.com/mod/stamina-attributes) | TheRedBrain | MIT | A stamina bar that sprinting, jumping and fighting drain |
+| [Blocking Overhaul](https://modrinth.com/mod/blocking-overhaul) | TheRedBrain | MIT | Shield blocking and parrying that cost stamina |
+| [Resource Bar API](https://modrinth.com/mod/resource-bar-api) | TheRedBrain | MIT | Draws the health and stamina bars |
+| [Experience Skills](https://modrinth.com/mod/experience-skills) | CoolerProMC | MIT | Skills that level up as you use them, with a small loss on death |
+| [Shippy Ships](https://modrinth.com/mod/shippy-ships) | Caesius_Leo | Custom (modpacks allowed with credit) | Sailing ships you build and steer |
+| [Ingenium API](https://modrinth.com/mod/ingeniumapi) | Caesius_Leo | MIT | Library for Shippy Ships |
+| [Treeliable](https://modrinth.com/mod/treeliable) | evanbones | MIT | Trees fall when you chop the trunk |
+| [Smoky Firewood](https://modrinth.com/mod/smoky-firewood) | GeoRgiO | MIT | Campfires and furnaces give off smoke that needs a chimney or smoke hole to escape |
+| [Frostiful](https://modrinth.com/mod/frostiful) | TheDeathlyCow | LGPL-3.0 | Cold biomes and winter nights freeze you; fires and warm clothing keep you going |
+| [Thermoo](https://modrinth.com/mod/thermoo) | TheDeathlyCow | LGPL-3.0 | Temperature library for Frostiful |
+| [The Graveyard](https://modrinth.com/mod/the-graveyard-fabric) | finallion | GPL-3.0 | Graveyards and crypts with undead and bosses |
+| [VillagersTradingPlus](https://modrinth.com/mod/villagerstradingplus) | finallion | GPL-3.0 | Required by The Graveyard |
+| [Universal Graves](https://modrinth.com/mod/universal-graves) | Patbox | LGPL-3.0 | Your items stay in a grave where you died |
+| [Xaero's World Map](https://modrinth.com/mod/xaeros-world-map) | thexaero | All rights reserved (modpacks allowed) | A full-screen map that fills in as you explore |
+| [Fabric API](https://modrinth.com/mod/fabric-api) | FabricMC | Apache-2.0 | Library |
+| [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) | FabricMC | Apache-2.0 | Library |
+| [Cardinal Components API](https://modrinth.com/mod/cardinal-components-api) | Ladysnake | MIT | Library |
+| [GeckoLib](https://modrinth.com/mod/geckolib) | GeckoLib team | MIT | Animation library |
+| [Polymer](https://modrinth.com/mod/polymer) | Patbox | LGPL-3.0 | Library |
+| [Text Placeholder API](https://modrinth.com/mod/placeholder-api) | Patbox | LGPL-3.0 | Library |
+| [YetAnotherConfigLib](https://modrinth.com/mod/yacl) | isXander | LGPL-3.0 | Config library |
+| [Fzzy Config](https://modrinth.com/mod/fzzy-config) | fzzyhmstrs | TDL-M | Config library |
+| [Mod Menu](https://modrinth.com/mod/modmenu) | TerraformersMC | MIT | Lists the mods and opens their settings (client) |
+| [Sodium](https://modrinth.com/mod/sodium) | CaffeineMC | Polyform Shield 1.0.0 | Faster rendering (client) |
+| [Lithium](https://modrinth.com/mod/lithium) | CaffeineMC | LGPL-3.0 | Faster game logic |
+| [FerriteCore](https://modrinth.com/mod/ferrite-core) | malte0811 | MIT | Lower memory use |
+
+Every licence above allows the mod to be included in a modpack. The pack links to each mod's
+official download, except the two mods made for MineHeim, which ship inside the pack until they are
+published on their own.
+
+## Building the pack
+
+`scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
+builds the two MineHeim mods, then writes `build/dist/MineHeim-<version>.mrpack` and
+`build/dist/MineHeim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
+server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
+above in a real game on a virtual display.
+
+## Licence
+
+The pack's own files and No Ore Through Portals are under the MIT licence. Each mod keeps its own
+licence, listed above.

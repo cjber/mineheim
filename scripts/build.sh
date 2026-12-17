@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Builds the two MineHeim mods that are not yet on the stores (No Ore Through Portals from mod/, and
+# Hearth & Comfort for Minecraft 26.1.2 from its repository), adds them to a copy of the pack, and
+# exports the Modrinth pack and the CurseForge pack into build/dist/.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# The Hearth & Comfort commit that builds for Minecraft 26.1.2.
+hearth_ref=6cae06729617a4c562829b982e15bec5abf8356a
+
+version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml)
+rm -rf build/local-mods build/pack build/dist
+mkdir -p build/local-mods build/dist
+
+(cd mod && ./gradlew --no-daemon --console=plain build)
+cp mod/build/libs/no-ore-through-portals-*.jar build/local-mods/
+
+if [ ! -d build/hearth-and-comfort ]; then
+  git clone --quiet https://github.com/cjber/hearth-and-comfort.git build/hearth-and-comfort
+fi
+git -C build/hearth-and-comfort fetch --quiet origin "$hearth_ref"
+git -C build/hearth-and-comfort -c advice.detachedHead=false checkout --quiet "$hearth_ref"
+(cd build/hearth-and-comfort && ./gradlew --no-daemon --console=plain -Pminecraft_version=26.1.2 build)
+cp build/hearth-and-comfort/build/libs/hearth-and-comfort-*+26.1.2.jar build/local-mods/
+
+cp -r pack build/pack
+cp build/local-mods/*.jar build/pack/mods/
+cd build/pack
+packwiz refresh
+packwiz modrinth export -o "../dist/MineHeim-$version.mrpack"
+packwiz curseforge export -o "../dist/MineHeim-$version-curseforge.zip"
+ls -l ../dist

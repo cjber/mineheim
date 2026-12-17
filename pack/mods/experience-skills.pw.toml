@@ -1,0 +1,18 @@
+name = "Experience Skills"
+filename = "experienceskills-fabric-26.1.2-26.1.2.14.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/MZGunaW2/versions/HznPdDnI/experienceskills-fabric-26.1.2-26.1.2.14.jar"
+hash-format = "sha512"
+hash = "699c03db1c45bd11010b8e6790a3a530de81376723c4332f62c388a7ac9ee74975a712fd855a96a72b4d47d6673d5d71fac827b56a5dd4e45144e68f088f0220"
+
+[update]
+[update.modrinth]
+mod-id = "MZGunaW2"
+version = "HznPdDnI"
+
+[update.curseforge]
+file-id = 9967057
+project-id = 1611330

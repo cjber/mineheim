@@ -1,0 +1,18 @@
+name = "The Graveyard (Fabric/Neoforge)"
+filename = "graveyard-FABRIC-4.0.0+mc26.1.2.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/QivVPB8W/versions/TV0S59cn/graveyard-FABRIC-4.0.0%2Bmc26.1.2.jar"
+hash-format = "sha512"
+hash = "d1f8e62864ca0ccfb450eea409a54fdef84ddcc0fbce8234b7d5bddac5a6b62ed56a33728b70c159e9beec05166aa04550f0f341e1de8a5cd733730e7211e751"
+
+[update]
+[update.modrinth]
+mod-id = "QivVPB8W"
+version = "TV0S59cn"
+
+[update.curseforge]
+file-id = 9346785
+project-id = 514468
