@@ -36,6 +36,7 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 - Captures save the last frame the game drew, because Sodium and Iris fail when the client gametest
   renders its own screenshot, and end with `Runtime.halt`, because Xaero's World Map deadlocks the
   gametest disconnect.
+- Keep Sodium on a version the pinned Iris accepts: Sodium 0.9.4 refuses to start with Iris 1.11.4.
 - Iris stays at defaults except `pack/config/iris.properties`, which picks the bundled shader and
   leaves it off.
 - Every player-facing change adds a bullet under `## [Unreleased]` in CHANGELOG.md.
