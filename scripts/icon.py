@@ -1,4 +1,4 @@
-"""Draws the MineHeim pack icon: a hearth fire under a longhouse gable, as 20x20 pixel art
+"""Draws the Mineheim pack icon: a hearth fire under a longhouse gable, as 20x20 pixel art
 scaled to 400x400 on a plain background. Writes media/icon-400.png."""
 
 from pathlib import Path

@@ -3,7 +3,7 @@
 # the world is ready, stops it, and fails if it did not start or did not stop cleanly.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-mrpack=${1:?usage: scripts/server-smoke.sh build/dist/MineHeim-VERSION.mrpack}
+mrpack=${1:?usage: scripts/server-smoke.sh build/dist/Mineheim-VERSION.mrpack}
 dir=build/server
 
 rm -rf "$dir"

@@ -48,7 +48,7 @@ jobs:
       - name: Build the Modrinth and CurseForge packs
         run: scripts/build.sh
       - name: Start a dedicated server from the Modrinth pack
-        run: scripts/server-smoke.sh "build/dist/MineHeim-$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml).mrpack"
+        run: scripts/server-smoke.sh "build/dist/Mineheim-$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml).mrpack"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: packs

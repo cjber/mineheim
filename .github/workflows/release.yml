@@ -128,11 +128,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          files=("build/dist/MineHeim-$VERSION.mrpack")
+          files=("build/dist/Mineheim-$VERSION.mrpack")
           if [ -n "$CURSEFORGE_PROJECT_ID" ]; then
-            files+=("build/dist/MineHeim-$VERSION-curseforge.zip")
+            files+=("build/dist/Mineheim-$VERSION-curseforge.zip")
           fi
-          gh release create "$GITHUB_REF_NAME" --title "MineHeim $VERSION" --notes-file notes.md "${files[@]}"
+          gh release create "$GITHUB_REF_NAME" --title "Mineheim $VERSION" --notes-file notes.md "${files[@]}"
       - name: Upload to Modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
@@ -141,11 +141,11 @@ jobs:
         run: |
           data=$(jq -n --rawfile notes notes.md --arg project "$MODRINTH_PROJECT_ID" --arg version "$VERSION" \
             --arg mc "$MINECRAFT" '{
-              project_id: $project, name: ("MineHeim " + $version), version_number: $version, changelog: $notes,
+              project_id: $project, name: ("Mineheim " + $version), version_number: $version, changelog: $notes,
               dependencies: [], game_versions: [$mc], version_type: "release", loaders: ["fabric"],
               featured: true, file_parts: ["file"]}')
           curl -fsS -H "Authorization: $MODRINTH_TOKEN" -H "User-Agent: cjber/mineheim release workflow" \
-            --form-string "data=$data" -F "file=@build/dist/MineHeim-$VERSION.mrpack;type=application/x-modrinth-modpack+zip" \
+            --form-string "data=$data" -F "file=@build/dist/Mineheim-$VERSION.mrpack;type=application/x-modrinth-modpack+zip" \
             https://api.modrinth.com/v2/version
       - name: Upload to CurseForge
         if: env.CURSEFORGE_PROJECT_ID != ''
@@ -168,7 +168,7 @@ jobs:
             echo "::error::Expected 2 CurseForge game versions for Minecraft $MINECRAFT and Fabric; found $ids."
             exit 1
           fi
-          metadata=$(jq -n --rawfile notes notes.md --argjson ids "$ids" --arg name "MineHeim $VERSION" '{
+          metadata=$(jq -n --rawfile notes notes.md --argjson ids "$ids" --arg name "Mineheim $VERSION" '{
             changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release"}')
           curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" \
-            -F "file=@build/dist/MineHeim-$VERSION-curseforge.zip" "$api/projects/$CURSEFORGE_PROJECT_ID/upload-file"
+            -F "file=@build/dist/Mineheim-$VERSION-curseforge.zip" "$api/projects/$CURSEFORGE_PROJECT_ID/upload-file"

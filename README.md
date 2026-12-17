@@ -1,4 +1,4 @@
-# MineHeim
+# Mineheim
 
 A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buffs instead of hunger,
 stamina, comfort and Rested, sailing, skills, and no metal through portals.
@@ -46,10 +46,10 @@ The world map fills in as you travel:
 
 ## Install
 
-MineHeim is on [Modrinth](https://modrinth.com/modpack/mineheim). You need Minecraft Java Edition and a launcher that installs Modrinth or CurseForge modpacks, such as
+Mineheim is on [Modrinth](https://modrinth.com/modpack/mineheim). You need Minecraft Java Edition and a launcher that installs Modrinth or CurseForge modpacks, such as
 Prism Launcher, the Modrinth App or the CurseForge app.
 
-1. Download `MineHeim-<version>.mrpack` (Modrinth format) or `MineHeim-<version>-curseforge.zip`
+1. Download `Mineheim-<version>.mrpack` (Modrinth format) or `Mineheim-<version>-curseforge.zip`
    (CurseForge format) from the releases.
 2. Import it in your launcher. The launcher downloads every mod and sets up Minecraft 26.1.2 with
    Fabric.
@@ -61,7 +61,7 @@ Prism Launcher, the Modrinth App or the CurseForge app.
 2. Install the server side of the pack into an empty folder. With Python 3:
 
    ```sh
-   python3 scripts/install.py MineHeim-<version>.mrpack server --side server
+   python3 scripts/install.py Mineheim-<version>.mrpack server --side server
    ```
 
    This downloads only the mods a server needs and checks each file's hash.
@@ -113,14 +113,14 @@ Every player needs the same pack version as the server.
 | [FerriteCore](https://modrinth.com/mod/ferrite-core) | malte0811 | MIT | Lower memory use |
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the two mods made for MineHeim, which ship inside the pack until they are
+official download, except the two mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the two MineHeim mods, then writes `build/dist/MineHeim-<version>.mrpack` and
-`build/dist/MineHeim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
+builds the two Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+`build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 

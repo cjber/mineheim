@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the two MineHeim mods that are not yet on the stores (No Ore Through Portals from mod/, and
+# Builds the two Mineheim mods that are not yet on the stores (No Ore Through Portals from mod/, and
 # Hearth & Comfort for Minecraft 26.1.2 from its repository), adds them to a copy of the pack, and
 # exports the Modrinth pack and the CurseForge pack into build/dist/.
 set -euo pipefail
@@ -27,12 +27,12 @@ cp -r pack build/pack
 cp build/local-mods/*.jar build/pack/mods/
 cd build/pack
 packwiz refresh
-packwiz modrinth export -o "../dist/MineHeim-$version.mrpack"
+packwiz modrinth export -o "../dist/Mineheim-$version.mrpack"
 
 # CurseForge accepts a jar that is not on CurseForge only when it is on its approved non-CurseForge
 # list (https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies).
 # Smoky Firewood is on Modrinth only and not on that list, so the CurseForge pack leaves it out.
 rm mods/smoky-firewood.pw.toml
 packwiz refresh
-packwiz curseforge export -o "../dist/MineHeim-$version-curseforge.zip"
+packwiz curseforge export -o "../dist/Mineheim-$version-curseforge.zip"
 ls -l ../dist

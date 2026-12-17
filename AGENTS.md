@@ -1,6 +1,6 @@
 # AGENTS.md
 
-MineHeim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
+Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
 [packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals (a
 Fabric mod made for it), and `capture/` is a client gametest that takes the gallery screenshots.
 
@@ -13,7 +13,7 @@ Java 25, Python 3 and packwiz on `PATH` (`go install github.com/packwiz/packwiz@
 (cd mod && ./gradlew spotlessCheck runGametest)         # the mod's gate: format, compile, 19 gametests
 (cd pack && packwiz refresh)                            # after editing anything in pack/
 scripts/build.sh                                        # build both companion mods, export build/dist/*.mrpack and *-curseforge.zip
-scripts/server-smoke.sh build/dist/MineHeim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
+scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
 scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/
 python3 scripts/icon.py                                 # redraw media/icon-400.png
 ```

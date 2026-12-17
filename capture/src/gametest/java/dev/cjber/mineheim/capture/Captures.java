@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Plays through a short MineHeim session in a generated world and saves the store and README
+ * Plays through a short Mineheim session in a generated world and saves the store and README
  * screenshots: a longhouse at dusk, its hearth, a meal and the Rested effect, a ship at sea, the
  * portal refusing metal and the world map.
  */

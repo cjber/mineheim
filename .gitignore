@@ -11,3 +11,4 @@ capture/run/
 *.iml
 .vscode/
 .env*
+__pycache__/
