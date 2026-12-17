@@ -32,7 +32,7 @@ Resting by the hearth, with the Rested buff and three food effects in the corner
 
 ![Resting by the hearth with three food effects](docs/screenshots/mineheim-2-hearth.png)
 
-Blocking in a fight, with the stamina bar part spent:
+A fight on the path home, with the stamina bar part spent:
 
 ![Fighting with the stamina bar part spent](docs/screenshots/mineheim-4-stamina.png)
 
@@ -48,7 +48,7 @@ The skills screen, opened with R:
 
 ![The skills screen](docs/screenshots/mineheim-7-skills.png)
 
-Freezing in the snow, a few steps from a campfire:
+Freezing in the snow, beside a campfire that has gone out:
 
 ![Freezing in the snow](docs/screenshots/mineheim-8-cold.png)
 

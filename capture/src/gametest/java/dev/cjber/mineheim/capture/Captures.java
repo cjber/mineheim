@@ -12,10 +12,12 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.lwjgl.glfw.GLFW;
 
@@ -66,7 +68,7 @@ public class Captures implements FabricClientGameTest {
       screens();
       stamina(home);
       portal(clearing(HOME, home, 40, 96, 9, 9));
-      grave(clearing(HOME, home, 30, 96, 4, 4));
+      grave(clearing(biome -> biome.is(Biomes.PLAINS), home.north(70), 0, 24, 6, 6));
       cold(clearing(SNOWY, find(SNOWY), 0, 96, 9, 9));
       ship();
       map(home);
@@ -89,6 +91,8 @@ public class Captures implements FabricClientGameTest {
         look(x - 15, y + 2, z + 8, x - 3, y + 4.2, z));
     settle(80);
     shot(true, "1-longhouse");
+    // Indoors the taller smoke of the hay would hide the fire.
+    run(s(x, y, z, "cobblestone"));
   }
 
   /** Three foods eaten by the hearth, then a rest until Rested. */
@@ -110,7 +114,9 @@ public class Captures implements FabricClientGameTest {
       context.waitTicks(10);
     }
     context.waitTicks(20 * 22);
-    // Invisible with an empty hand, the player's arm does not cover the room.
+    // Invisible with an empty hand, the player's arm does not cover the room, and without the
+    // swirls of the effects nothing drifts across the camera. Smoke shows at every setting.
+    particles(ParticleStatus.MINIMAL);
     select(8);
     run("effect give @a invisibility 60 0 true");
     context.waitTicks(20);
@@ -143,6 +149,7 @@ public class Captures implements FabricClientGameTest {
     context.setScreen(() -> new InventoryScreen(player));
     parkCursor(1919, 420);
     shot(false, "3-inventory");
+    particles(ParticleStatus.ALL);
     context.setScreen(() -> null);
 
     String[][] levels = {
@@ -169,23 +176,26 @@ public class Captures implements FabricClientGameTest {
     int x = at.getX();
     int y = at.getY();
     int z = at.getZ();
-    run("time set 11000", look(x - 16.5, y + 1, z + 1.5, x - 14, y + 2.4, z + 1.6));
+    int ground = top(x - 21, z + 1);
+    run(
+        "time set 11000",
+        "item replace entity @a weapon.offhand with air",
+        look(x - 20.5, ground + 1, z + 1.5, x - 10, ground + 2.4, z + 1.5));
     select(3);
     settle(40);
     context.getInput().holdKeyFor(options -> options.keyJump, 300);
     run(
         "summon zombie "
-            + (x - 14)
+            + (x - 16.7)
             + " "
             + (y + 1)
             + " "
-            + (z + 1.9)
-            + " {NoAI:1b,Rotation:[95f,0f],"
+            + (z + 1.5)
+            + " {NoAI:1b,Rotation:[90f,0f],"
             + "equipment:{head:{id:\"minecraft:chainmail_helmet\"},"
             + "mainhand:{id:\"minecraft:iron_axe\"}}}");
-    context.waitTicks(10);
-    context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
     context.waitTicks(16);
+    run("swing @e[type=zombie] mainhand");
     shot(false, "4-stamina");
     run("kill @e[type=zombie]", "effect clear @a", "effect give @a instant_health 1 4 true");
   }
@@ -221,9 +231,9 @@ public class Captures implements FabricClientGameTest {
     int z = at.getZ();
     run(
         "time set 10000",
-        // Plants behind the label would show through it.
-        f(x - 9, y + 1, z - 8, x + 3, y + 3, z + 3, "air replace #minecraft:replaceable"),
-        f(x - 9, y + 1, z - 8, x + 3, y + 3, z + 3, "air replace #minecraft:flowers"),
+        // Plants around the grave would show through its label.
+        f(x - 5, y + 1, z - 4, x + 3, y + 3, z + 5, "air replace #minecraft:replaceable"),
+        f(x - 5, y + 1, z - 4, x + 3, y + 3, z + 5, "air replace #minecraft:flowers"),
         "give @a iron_sword",
         "give @a bread 12",
         "give @a spruce_log 40",
@@ -235,13 +245,29 @@ public class Captures implements FabricClientGameTest {
     camera(CameraType.FIRST_PERSON);
     run(
         "gamemode spectator @a",
-        look(x + 1.8, y + 1.1, z + 1.3, x + 0.5, y + 1.8, z + 0.5));
-    settle(40);
-    shot(true, "9-grave");
+        look(x + 2, y + 1.3, z - 0.4, x + 0.5, y + 1.8, z + 0.5));
+    context.runOnClient(mc -> mc.options.fov().set(50));
+    for (int turn = 0; turn < 16; turn += 4) {
+      face(at.above(), turn);
+      settle(40);
+      shot(true, "9-grave-t" + turn);
+    }
+    context.runOnClient(mc -> mc.options.fov().set(70));
     run("gamemode survival @a");
   }
 
-  /** Freezing in a snowfall, a few steps short of a campfire. */
+  /** Turns a grave, which lands at a random angle. */
+  private void face(BlockPos grave, int turn) {
+    server.runOnServer(
+        s -> {
+          ServerLevel level = s.overworld();
+          level.setBlockAndUpdate(
+              grave,
+              level.getBlockState(grave).setValue(BlockStateProperties.ROTATION_16, turn));
+        });
+  }
+
+  /** Freezing in a snowfall beside a cold camp: a lit fire would warm the player. */
   private void cold(BlockPos at) {
     int x = at.getX();
     int y = at.getY();
@@ -249,23 +275,26 @@ public class Captures implements FabricClientGameTest {
     run(
         "weather rain",
         "time set 10500",
-        s(x + 4, y, z, "cobblestone"),
-        s(x + 4, y + 1, z, "campfire"),
-        s(x + 4, y + 1, z - 2, "stripped_spruce_log[axis=x]"),
-        s(x + 5, y + 1, z - 2, "stripped_spruce_log[axis=x]"),
-        s(x + 6, y + 1, z, "stripped_spruce_log[axis=z]"),
-        s(x + 6, y + 1, z + 1, "barrel[facing=up]"),
-        s(x + 6, y + 2, z + 1, "lantern"),
+        "effect clear @a",
+        f(x + 4, y + 1, z + 2, x + 7, y + 3, z + 6, "air"),
+        s(x + 5, y, z + 4, "cobblestone"),
+        s(x + 5, y + 1, z + 4, "campfire[lit=false]"),
+        s(x + 5, y + 1, z + 2, "stripped_spruce_log[axis=x]"),
+        s(x + 6, y + 1, z + 2, "stripped_spruce_log[axis=x]"),
+        s(x + 7, y + 1, z + 4, "stripped_spruce_log[axis=z]"),
+        s(x + 7, y + 1, z + 5, "barrel[facing=up]"),
+        s(x + 7, y + 2, z + 5, "snow[layers=2]"),
         "item replace entity @a armor.chest with leather_chestplate",
         "item replace entity @a armor.feet with leather_boots",
         "item replace entity @a hotbar.0 with torch 5",
         "attribute @p camera_distance base set 4.5",
-        look(x, y + 1, z + 1.5, x + 5, y + 1.8, z - 0.5));
+        look(x, y + 1, z + 0.5, x + 5, y + 1.8, z + 0.5));
     select(0);
     camera(CameraType.THIRD_PERSON_BACK);
     settle(140);
     run("thermoo temperature set @a -6000");
     context.waitTicks(15);
+    run("effect clear @a");
     shot(false, "8-cold");
     run("weather clear", "clear @a");
   }
@@ -325,7 +354,7 @@ public class Captures implements FabricClientGameTest {
     context.waitTicks(40);
     context.getInput().scroll(2);
     context.waitTicks(60);
-    parkCursor(960, 250);
+    parkCursor(-200, -200);
     shot(false, "10-map");
   }
 
@@ -337,6 +366,10 @@ public class Captures implements FabricClientGameTest {
 
   private void select(int slot) {
     context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
+  }
+
+  private void particles(ParticleStatus status) {
+    context.runOnClient(mc -> mc.options.particles().set(status));
   }
 
   private void camera(CameraType type) {
