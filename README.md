@@ -4,6 +4,7 @@ A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buff
 stamina, comfort and Rested, sailing, skills, and no metal through portals.
 
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
+[![Modrinth](https://img.shields.io/modrinth/dt/mineheim?logo=modrinth&label=Modrinth)](https://modrinth.com/modpack/mineheim)
 
 ![A spruce longhouse at the edge of a taiga](docs/screenshots/mineheim-1-longhouse.png)
 
@@ -45,7 +46,7 @@ The world map fills in as you travel:
 
 ## Install
 
-You need Minecraft Java Edition and a launcher that installs Modrinth or CurseForge modpacks, such as
+MineHeim is on [Modrinth](https://modrinth.com/modpack/mineheim). You need Minecraft Java Edition and a launcher that installs Modrinth or CurseForge modpacks, such as
 Prism Launcher, the Modrinth App or the CurseForge app.
 
 1. Download `MineHeim-<version>.mrpack` (Modrinth format) or `MineHeim-<version>-curseforge.zip`

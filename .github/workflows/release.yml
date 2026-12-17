@@ -48,12 +48,10 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match version = $version in pack/pack.toml."
             exit 1
           fi
-          for name in MODRINTH_PROJECT_ID CURSEFORGE_PROJECT_ID; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Set the $name repository variable."
-              exit 1
-            fi
-          done
+          if [ -z "$MODRINTH_PROJECT_ID" ]; then
+            echo "::error::Set the MODRINTH_PROJECT_ID repository variable."
+            exit 1
+          fi
           awk -v v="$version" '/^## \[/ { on = index($0, "## [" v "]") == 1; next } on' CHANGELOG.md > notes.md
           if ! grep -q '[^[:space:]]' notes.md; then
             echo "::error::CHANGELOG.md has no section for $version."
@@ -85,6 +83,7 @@ jobs:
             -F "data=$data" -F "file=@build/dist/MineHeim-$VERSION.mrpack;type=application/x-modrinth-modpack+zip" \
             https://api.modrinth.com/v2/version
       - name: Upload to CurseForge
+        if: env.CURSEFORGE_PROJECT_ID != ''
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           VERSION: ${{ steps.version.outputs.version }}
