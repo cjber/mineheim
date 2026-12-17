@@ -92,9 +92,7 @@ final class Homestead {
         // Boulders come in patches, not as single blocks.
         boolean rock = Math.sin(x * 0.55 + z * 0.2) + Math.cos(z * 0.7 - x * 0.25) > 1.45;
         boolean edge = false;
-        // The path keeps its top block; the earth banked up under it is covered too.
-        int y = level.getBlockState(new BlockPos(x, top, z)).is(Blocks.DIRT_PATH) ? top - 1 : top;
-        for (; y > 50 && earth(x, y, z) && exposed(x, y, z); y--) {
+        for (int y = top; y > 50 && earth(x, y, z) && exposed(x, y, z); y--) {
           set(x, y, z, rock ? stone() : "moss_block");
           edge = y == top;
         }
@@ -415,7 +413,7 @@ final class Homestead {
               continue;
             }
             for (int fill = Math.min(top(x, z), y); fill < y; fill++) {
-              set(x, fill, z, "dirt");
+              set(x, fill, z, stone());
             }
             clear(x, y + 1, z, y + 6);
             set(x, y, z, pathBlock());
@@ -486,10 +484,6 @@ final class Homestead {
     raider(JETTY + 0.4, DECK + 1, -9563.5, 150, "iron", "diamond_axe");
     raider(JETTY - 0.3, DECK + 1, -9566.5, -20, "chainmail", "iron_axe");
     raider(WEST - 3.5, FLOOR + 1, RIDGE + 1.5, 60, "iron", "iron_axe");
-    // Near enough to the hill camera to read at thumbnail size, at different depths.
-    raider(4833.5, top(4833, -9579) + 1, -9578.5, 70, "iron", "iron_axe");
-    raider(4838.5, top(4838, -9575) + 1, -9574.5, 110, "chainmail", "diamond_axe");
-    raider(4843.5, top(4843, -9577) + 1, -9576.5, -40, "iron", "iron_axe");
   }
 
   void raider(double x, double y, double z, float yaw, String metal, String weapon) {
@@ -521,7 +515,7 @@ final class Homestead {
 
   private String pathBlock() {
     int roll = random.nextInt(10);
-    return roll < 6 ? "dirt_path" : roll < 8 ? "coarse_dirt" : "gravel";
+    return roll < 5 ? "mossy_cobblestone" : roll < 8 ? "cobblestone" : "gravel";
   }
 
   private boolean inside(int x, int z) {
