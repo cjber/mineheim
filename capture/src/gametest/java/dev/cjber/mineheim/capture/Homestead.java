@@ -293,6 +293,9 @@ final class Homestead {
         set(x, FLOOR + 4, RIDGE + 2 * side, "lantern[hanging=true]");
         set(x, FLOOR + 5, RIDGE + 2 * side, "dark_oak_slab[type=top]");
       }
+      // A tie beam across each pair of posts: under it the hall counts as roofed for Rested,
+      // which looks for cover at most eight blocks over the head.
+      fill(x, FLOOR + 6, RIDGE - 3, x, FLOOR + 6, RIDGE + 3, "stripped_spruce_log[axis=z]");
     }
     // Benches face the fire from both sides.
     for (int x = HEARTH - 2; x <= HEARTH + 2; x++) {

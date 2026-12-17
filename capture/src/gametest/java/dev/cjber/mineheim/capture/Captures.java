@@ -135,8 +135,9 @@ public class Captures implements FabricClientGameTest {
         "give @a cooked_salmon 8",
         "give @a bread 8",
         "give @a baked_potato 8",
+        // Under the tie beam nearest the fire.
         look(
-            Homestead.HEARTH - 2.2,
+            Homestead.HEARTH - 3.5,
             Homestead.FLOOR + 1,
             Homestead.RIDGE + 0.5,
             Homestead.HEARTH + 0.5,
@@ -148,7 +149,20 @@ public class Captures implements FabricClientGameTest {
       context.getInput().holdMouseFor(GLFW.GLFW_MOUSE_BUTTON_RIGHT, 45);
       context.waitTicks(10);
     }
-    context.waitTicks(20 * 22);
+    // The server can run behind the client here, so wait on the effect rather than a fixed time.
+    for (int round = 0; round < 60 && !rested(); round++) {
+      context.waitTicks(20);
+    }
+    if (!rested()) {
+      throw new AssertionError("the player did not become Rested by the hearth");
+    }
+  }
+
+  private boolean rested() {
+    return server.computeOnServer(
+        s ->
+            s.getPlayerList().getPlayers().getFirst().getActiveEffects().stream()
+                .anyMatch(effect -> effect.getDescriptionId().endsWith(".rested")));
   }
 
   /** The raider's kit: iron helm, fur-lined mail and a painted shield. */
@@ -210,6 +224,8 @@ public class Captures implements FabricClientGameTest {
         // Nothing in the off hand, so the shield does not cover the enemy.
         "item replace entity @a weapon.offhand with air",
         "item replace entity @a hotbar.0 with iron_axe",
+        // The bank's berry bushes would fill the near corner of the frame.
+        f(4833, ground, -9596, 4838, ground + 2, -9590, "air replace sweet_berry_bush"),
         look(4835.5, ground + 1, -9592.5, Homestead.WEST, Homestead.FLOOR + 2.4, Homestead.RIDGE + 0.5));
     select(0);
     settle(40);
@@ -316,7 +332,8 @@ public class Captures implements FabricClientGameTest {
     // particle setting.
     particles(ParticleStatus.MINIMAL);
     run("effect give @a invisibility 60 0 true");
-    context.runOnClient(mc -> mc.options.fov().set(70));
+    // Narrow enough to leave the posts beside the camera out of the frame.
+    context.runOnClient(mc -> mc.options.fov().set(55));
     drawn();
     shot("2-hearth", false);
     run("effect clear @a invisibility");
@@ -329,7 +346,7 @@ public class Captures implements FabricClientGameTest {
     int z = -9612;
     int y = top(x, z);
     run(
-        "time set 13000",
+        "time set 12300",
         "gamemode survival @a",
         // Plants and low branches around the grave would show through its label.
         f(x - 3, y + 1, z - 2, x + 3, y + 4, z + 4, "air replace #minecraft:replaceable"),
