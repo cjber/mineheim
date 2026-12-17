@@ -1,0 +1,18 @@
+name = "Treeliable"
+filename = "treeliable-fabric-26.1-1.4.3.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/FllppLY0/versions/efZprJSb/treeliable-fabric-26.1-1.4.3.jar"
+hash-format = "sha512"
+hash = "fbcb6ebe734958a990372e8001b043897db7697b052e6b92802506c932e4fc9dd1b8a1c180d80796841f531ba0c49943aebfaf96d41a21f60cfe7b0c91ab6b2f"
+
+[update]
+[update.modrinth]
+mod-id = "FllppLY0"
+version = "efZprJSb"
+
+[update.curseforge]
+file-id = 9823495
+project-id = 1502764

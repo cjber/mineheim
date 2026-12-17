@@ -1,0 +1,18 @@
+name = "Stamina Attributes"
+filename = "stamina-attributes-4.0.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/QKOE26gD/versions/I4rJNlRM/stamina-attributes-4.0.0.jar"
+hash-format = "sha512"
+hash = "534a5894cdf00b841d33516d84f2d81b290a5413455ae4d9f7295e173ef70f39f5be3b7279eb12f4193523e3207d76df6557baf017549316111c90c0dcaf8da6"
+
+[update]
+[update.modrinth]
+mod-id = "QKOE26gD"
+version = "I4rJNlRM"
+
+[update.curseforge]
+file-id = 7933002
+project-id = 1060742

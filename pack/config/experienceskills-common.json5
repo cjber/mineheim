@@ -1,0 +1,685 @@
+// Every skill is driven by a stat: each time that stat advances by xpAwardActionCount, the player is awarded xpPointToAward experience points.
+//
+//enabled: Whether the skill is active. A disabled skill awards no experience and its attribute bonus is removed.
+//incrementPerLevel: How much the attribute changes per level, applied according to 'operation'. With add_multiplied_base, 0.02 means +2% of the base value per level. May be negative.
+//xpAwardActionCount: How much the stat below must advance before experience is awarded, e.g. 100 block_walked.
+//xpPointToAward: Experience points to award to the player each time xpAwardActionCount is reached.
+//rgbColor: Colour of the experience orb and bar, as an RGB integer (0xFF0000 / 16711680 is red).
+//operation: How the bonus is applied to the attribute. One of add_value (flat), add_multiplied_base (percentage of the attribute's base value) or add_multiplied_total (percentage of the final value).
+//maxLevel: Level cap. Once reached, the skill stops awarding experience.
+//stat: The stat that drives this skill. Built-in ones are experienceskills:block_walked, experienceskills:block_broken and experienceskills:entity_killed. Any vanilla custom stat from the Statistics screen also works, e.g. minecraft:jump or minecraft:fish_caught — mind the units, as distances are counted in centimetres and damage in tenths of a heart.
+//dropOnDeath: Whether dying costs experience in this skill. Ignored when the keepInventory gamerule is on.
+//additionalStats: Extra stats that also feed the skill, e.g. [{ stat: "minecraft:sprint_one_cm", weight: 0.5 }]. Progress is stat + the sum of weight x each extra stat.
+//curve: How many points each level costs. type is one of vanilla (the player XP curve), linear (7 + 2 x level), flat (10 per level) or exponential (7 x 1.08^level); multiplier scales every level's cost.
+//scaling: How the bonus grows with level: linear, sqrt or logarithmic. All three give the same bonus at maxLevel; sqrt and logarithmic give more of it early on.
+//deathPenalty: With dropOnDeath, the fraction of points lost on death, from 0.0 to 1.0. 1.0 loses everything, like vanilla.
+//deathDropCap: With dropOnDeath, the most points dropped as orbs that can be picked back up (vanilla drops at most level x 7, capped at 100).
+//milestones: Perks unlocked at a level and kept while at or above it. Each is either { level: 50, effect: "minecraft:dolphins_grace", amplifier: 0 } or { level: 50, attribute: "minecraft:step_height", amount: 0.5, operation: "add_value" }.
+{
+  // Fishing_speed configuration
+  "fishing_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:fishing_time",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 2.0,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 1200,
+    "rgbColor": 14599001,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Fishing_luck configuration
+  "fishing_luck": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:items_fished",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.8,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 10,
+    "rgbColor": 12045424,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "amount": 1.0,
+        "level": 50,
+        "attribute": "minecraft:luck"
+      }
+    ],
+    "operation": "add_value"
+  },
+  // Floating_breaking_speed configuration
+  "floating_breaking_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_mined_when_floating",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.04,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 20,
+    "rgbColor": 14014872,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Enchanting configuration
+  "enchanting": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:enchant_item",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.005,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 5,
+    "rgbColor": 11766015,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Fall_resistance configuration
+  "fall_resistance": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:fall_one_cm",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.05,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 1000,
+    "rgbColor": 10536191,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Toughness configuration
+  "toughness": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:damage_taken",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.02,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 100,
+    "rgbColor": 9079434,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "amount": 0.1,
+        "level": 50,
+        "attribute": "minecraft:knockback_resistance"
+      }
+    ],
+    "operation": "add_value"
+  },
+  // Axe_breaking_speed configuration
+  "axe_breaking_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_mined_with_axe",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.05,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 5823418,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_multiplied_base"
+  },
+  // Farming configuration
+  "farming": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:crops_harvested",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.005,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 15320170,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Breeding configuration
+  "breeding": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:animals_bred",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.003,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 10,
+    "rgbColor": 16033473,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Knockback_resistance configuration
+  "knockback_resistance": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:damage_blocked_by_shield",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.004,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 100,
+    "rgbColor": 7035797,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Fire_resistance configuration
+  "fire_resistance": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:time_on_fire",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": -0.005,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 200,
+    "rgbColor": 16747546,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "level": 100,
+        "effect": "minecraft:fire_resistance"
+      }
+    ],
+    "operation": "add_multiplied_base"
+  },
+  // Shovel_breaking_speed configuration
+  "shovel_breaking_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_mined_with_shovel",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.05,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 12772191,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_multiplied_base"
+  },
+  // Mining_luck configuration
+  "mining_luck": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:ore_mined",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.2,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 9412536,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Sneaking configuration
+  "sneaking": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:crouch_one_cm",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.004,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 1000,
+    "rgbColor": 4869737,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Submerged_breaking_speed configuration
+  "submerged_breaking_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_mined_in_water",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.02,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 10289139,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_multiplied_base"
+  },
+  // Entity_reach configuration
+  "entity_reach": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:entity_killed",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.01,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 20,
+    "rgbColor": 14046549,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_multiplied_base"
+  },
+  // Vitality configuration
+  "vitality": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:damage_taken",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.01,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 100,
+    "rgbColor": 14060262,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "amount": 4.0,
+        "level": 50,
+        "attribute": "minecraft:max_health"
+      }
+    ],
+    "operation": "add_multiplied_base"
+  },
+  // Swim_speed configuration
+  "swim_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:water_walked",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.05,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 100,
+    "rgbColor": 5800104,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "level": 50,
+        "effect": "minecraft:dolphins_grace"
+      }
+    ],
+    "operation": "add_value"
+  },
+  // Hoe_breaking_speed configuration
+  "hoe_breaking_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_mined_with_hoe",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.05,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 11237856,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_multiplied_base"
+  },
+  // Strength configuration
+  "strength": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:entity_killed",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.02,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 20,
+    "rgbColor": 16733525,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "amount": 0.5,
+        "level": 50,
+        "attribute": "minecraft:attack_knockback"
+      }
+    ],
+    "operation": "add_multiplied_base"
+  },
+  // Luck configuration
+  "luck": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:open_chest",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.02,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 10,
+    "rgbColor": 4054148,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Oxygen configuration
+  "oxygen": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:under_water_time",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.05,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 1200,
+    "rgbColor": 5745663,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "level": 100,
+        "effect": "minecraft:water_breathing"
+      }
+    ],
+    "operation": "add_value"
+  },
+  // Pickaxe_breaking_speed configuration
+  "pickaxe_breaking_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_mined_with_pickaxe",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.05,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 16562691,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "level": 100,
+        "effect": "minecraft:haste"
+      }
+    ],
+    "operation": "add_multiplied_base"
+  },
+  // Archery configuration
+  "archery": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:arrows_hit",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.005,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 20,
+    "rgbColor": 13215339,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_multiplied_base"
+  },
+  // Block_reach configuration
+  "block_reach": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_interacted",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.01,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 50,
+    "rgbColor": 5625558,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_multiplied_base"
+  },
+  // Trading configuration
+  "trading": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:traded_with_villager",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.003,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 10,
+    "rgbColor": 2792847,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  },
+  // Jump configuration
+  "jump": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "minecraft:jump",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.02,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 100,
+    "rgbColor": 14392458,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "amount": -0.25,
+        "level": 50,
+        "attribute": "minecraft:fall_damage_multiplier",
+        "operation": "add_multiplied_base"
+      }
+    ],
+    "operation": "add_multiplied_base"
+  },
+  // Walking_speed configuration
+  "walking_speed": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:block_walked",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.02,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 100,
+    "rgbColor": 16711680,
+    "additionalStats": [],
+    "milestones": [
+      {
+        "amount": 0.5,
+        "level": 50,
+        "attribute": "minecraft:step_height"
+      }
+    ],
+    "operation": "add_multiplied_base"
+  },
+  // Cooking configuration
+  "cooking": {
+    "maxLevel": 100,
+    "deathDropCap": 0,
+    "stat": "experienceskills:food_eaten",
+    "scaling": "linear",
+    "deathPenalty": 0.05,
+    "incrementPerLevel": 0.005,
+    "curve": {
+      "multiplier": 1.0,
+      "type": "vanilla"
+    },
+    "xpPointToAward": 5,
+    "enabled": true,
+    "dropOnDeath": true,
+    "xpAwardActionCount": 20,
+    "rgbColor": 14034984,
+    "additionalStats": [],
+    "milestones": [],
+    "operation": "add_value"
+  }
+}

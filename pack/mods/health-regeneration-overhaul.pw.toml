@@ -1,0 +1,18 @@
+name = "Health Regeneration Overhaul"
+filename = "health-regeneration-overhaul-4.0.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/ckXJT3cX/versions/N8s2gGQQ/health-regeneration-overhaul-4.0.0.jar"
+hash-format = "sha512"
+hash = "b348a0890ea3be5ce29de29cd97a271e33d4fb59bb0df6288b1d662a930be109146181d3e5c6c67c69b8075b893f354eddbbd70db702b4c4c0130e72a1379ad8"
+
+[update]
+[update.modrinth]
+mod-id = "ckXJT3cX"
+version = "N8s2gGQQ"
+
+[update.curseforge]
+file-id = 7935103
+project-id = 1061161

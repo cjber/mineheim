@@ -1,0 +1,160 @@
+hash-format = "sha256"
+
+[[files]]
+file = "config/experienceskills-common.json5"
+hash = "c0839c2799ba44b74fdea9554486c9b786250372121f832f22759b4e73d495ab"
+
+[[files]]
+file = "mods/blocking-overhaul.pw.toml"
+hash = "bb3e37c878be3b4d51d4dab81b36985784af59ae7f1ecfbf014db37431e0b1c8"
+metafile = true
+
+[[files]]
+file = "mods/cardinal-components-api.pw.toml"
+hash = "a1fed227ac7d7d24a11e8bb56120ca286931e214eaeb7f4c6dce90f6a6bb0c5f"
+metafile = true
+
+[[files]]
+file = "mods/experience-skills.pw.toml"
+hash = "909a2d2d200a8a88865bc99f650ea8a4485766f9a816f868aed851ec8c945484"
+metafile = true
+
+[[files]]
+file = "mods/fabric-api.pw.toml"
+hash = "941530fdeb66d8d2fcdb4eeeae608b421b01a9640f572f982794aef5930a3ca1"
+metafile = true
+
+[[files]]
+file = "mods/fabric-language-kotlin.pw.toml"
+hash = "cdbfeac700eca768accbb3f9c42379fef05587ed2b7fe4482832796bd8588ac7"
+metafile = true
+
+[[files]]
+file = "mods/farmers-delight-refabricated.pw.toml"
+hash = "14f135e152f6bd3cf89ba20e56d5a03451de70c86a7f5b80462e7f56fdf00d60"
+metafile = true
+
+[[files]]
+file = "mods/ferrite-core.pw.toml"
+hash = "a7726dddecd77aba03378250f959215f338c49f404d8d4abb1c21fa21f3b1977"
+metafile = true
+
+[[files]]
+file = "mods/food-overhaul-farmers-delight.pw.toml"
+hash = "e23b4b42bd036a81a2341ace7d714851c7a6dc822f2831804ba3d2ab0858f613"
+metafile = true
+
+[[files]]
+file = "mods/food-overhaul-vanilla-foods.pw.toml"
+hash = "a5c44e3a660157bca9beb34db6f40e30a8b53fa96273b9460a59ea69d05fda1c"
+metafile = true
+
+[[files]]
+file = "mods/food-overhaul.pw.toml"
+hash = "c0b2ef21bc60669005e02850175e8ce0e38211a2414f8b46fa221912f3fe1863"
+metafile = true
+
+[[files]]
+file = "mods/frostiful.pw.toml"
+hash = "05707bc4577172b463f8e3f4337bd2dbde687f30206c433d94618b2f20e26369"
+metafile = true
+
+[[files]]
+file = "mods/fzzy-config.pw.toml"
+hash = "332892a882b5d320076c1b9c25091b208f5f2785b60edcd85d76e195f339004f"
+metafile = true
+
+[[files]]
+file = "mods/geckolib.pw.toml"
+hash = "6c9572c6923d28d052265ce24c187811cbee88cd6d1ee09f777ab3a3d2207bc8"
+metafile = true
+
+[[files]]
+file = "mods/health-regeneration-overhaul.pw.toml"
+hash = "f53a56d5427e14260571943b3c85b13f10f9b82b326a6aa56c808f5d5ddb368f"
+metafile = true
+
+[[files]]
+file = "mods/ingeniumapi.pw.toml"
+hash = "e2abbb727b66f95f653a71ad200154dcf7201e8469129474ce45f24dd3ecd67a"
+metafile = true
+
+[[files]]
+file = "mods/lithium.pw.toml"
+hash = "facaba329fc1c389b8354af8a540df1acc4752efeaa5a6db701e076d8b3ab7d0"
+metafile = true
+
+[[files]]
+file = "mods/modmenu.pw.toml"
+hash = "32a7e17bd7ace9fe056edf39824d546e8315f2e50f11c067a8186d3cdd942662"
+metafile = true
+
+[[files]]
+file = "mods/placeholder-api.pw.toml"
+hash = "ce08d37f1988b31fb20bd1849d5c066bacd2950f8fb94ea2017002acfffdcd0e"
+metafile = true
+
+[[files]]
+file = "mods/polymer.pw.toml"
+hash = "90b6a5973ecabeec4cfc1d3c80c1f2637049d1d4a2df4366405b531f4bd6cd1f"
+metafile = true
+
+[[files]]
+file = "mods/resource-bar-api.pw.toml"
+hash = "a98a402d4923b0da8f819b6c8b15847a39b947fbbb54ac7177bc0d3fec49c773"
+metafile = true
+
+[[files]]
+file = "mods/shippy-ships.pw.toml"
+hash = "d5b283e4f1f40221cb71224b53a6c0c214bdcaabb15a7404c7476f98a7642f08"
+metafile = true
+
+[[files]]
+file = "mods/smoky-firewood.pw.toml"
+hash = "30579607dbe6200ea748b98206a24b9fbd4cdb60a22b9a8fffef45803c321b7b"
+metafile = true
+
+[[files]]
+file = "mods/sodium.pw.toml"
+hash = "e01e2362d86fc6f9b4d82e4acdb68761e0c50258799c240bd65c7937508a1fd0"
+metafile = true
+
+[[files]]
+file = "mods/stamina-attributes.pw.toml"
+hash = "ffda3bf74fd283601108652a257fa08a0fd57be81ff01aa69dea86f8a76794d6"
+metafile = true
+
+[[files]]
+file = "mods/the-graveyard-fabric.pw.toml"
+hash = "e925d9379557f29c2a8f427162f681d8dc57cf977ee49b8e370adc0b80c764ee"
+metafile = true
+
+[[files]]
+file = "mods/thermoo.pw.toml"
+hash = "b581fa86d59f20a384ec87fd4e80b6ac4d92fe34071a46f97c6df5aee353bbe8"
+metafile = true
+
+[[files]]
+file = "mods/treeliable.pw.toml"
+hash = "83a476f6becc6bbd542b654b97c2392b1cc07ada3ebb78f415a901b4322ad4df"
+metafile = true
+
+[[files]]
+file = "mods/universal-graves.pw.toml"
+hash = "85a45f2cea6d5be67b3a92c190ff7a175cb73797d16ab0f011d58b57f02ced16"
+metafile = true
+
+[[files]]
+file = "mods/villagerstradingplus.pw.toml"
+hash = "0e82674287fecddf654a07f792a908ec1e25788516841946b11c838beb81f802"
+metafile = true
+
+[[files]]
+file = "mods/xaeros-world-map.pw.toml"
+hash = "70d36e27b952b6d6530fc2c60ca35a24142f527f1e1927b81eb3a4d771564fe9"
+metafile = true
+
+[[files]]
+file = "mods/yacl.pw.toml"
+hash = "c80451db72349eb52d3444a7b2ee3eb634c9385aa88ef2221ae3d9de3851dbd4"
+metafile = true

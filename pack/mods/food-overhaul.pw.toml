@@ -1,0 +1,18 @@
+name = "Food Overhaul"
+filename = "food-overhaul-3.2.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/UigDbuvI/versions/MenOL4NX/food-overhaul-3.2.0.jar"
+hash-format = "sha512"
+hash = "3ef04a20624223c52f22a6587fd5d35ac119b2527096689b10584704df3970731da5dc2433476e8d54003c0e106e0870017b0b4a3ad05f7ac8bc4a218f78bb80"
+
+[update]
+[update.modrinth]
+mod-id = "UigDbuvI"
+version = "MenOL4NX"
+
+[update.curseforge]
+file-id = 8093348
+project-id = 1063006

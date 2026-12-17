@@ -1,0 +1,14 @@
+name = "Smoky Firewood"
+filename = "firewood-1.0.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/hOFzuD1I/versions/mO0tR5so/firewood-1.0.0.jar"
+hash-format = "sha512"
+hash = "374c3c4369218cf80d709f73bde8d4433fc3ab05a8cd9ee6b56affb74b43e08e3ae17c4054dcd9255312ec111d78c1dbab3d8ffba1d8d189a43168df015ef58b"
+
+[update]
+[update.modrinth]
+mod-id = "hOFzuD1I"
+version = "mO0tR5so"

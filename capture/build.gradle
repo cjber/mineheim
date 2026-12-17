@@ -1,0 +1,36 @@
+// Runs the pack in a scripted client to take the README and store captures.
+// scripts/capture.sh installs the pack's client side into build/pack-client first.
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "mineheim-capture"
+		enableGameTests = false
+		enableClientGameTests = true
+		eula = true
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// The run directory is wiped before each run, so the pack goes in after that.
+tasks.register('installPack', Copy) {
+	mustRunAfter 'deleteGameTestRunDir', 'acceptGameTestEula'
+	from 'build/pack-client'
+	into 'build/run/clientGameTest'
+}
+
+tasks.named('runClientGameTest') {
+	dependsOn 'installPack'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}

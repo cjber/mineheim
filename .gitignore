@@ -1,0 +1,13 @@
+build/
+.gradle/
+run/
+mod/build/
+mod/.gradle/
+mod/run/
+capture/build/
+capture/.gradle/
+capture/run/
+.idea/
+*.iml
+.vscode/
+.env*

@@ -1,0 +1,18 @@
+name = "Blocking Overhaul"
+filename = "blocking-overhaul-2.0.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/jqG0vDwE/versions/pTdG1tbo/blocking-overhaul-2.0.0.jar"
+hash-format = "sha512"
+hash = "d1e13c8c99174e44595143378e2883557a1abc9b66e93c1868884844f0098abc8f962752e3e97b14aa9b37a3ce1bbdb63acec991565483c0accd5df2c732985a"
+
+[update]
+[update.modrinth]
+mod-id = "jqG0vDwE"
+version = "pTdG1tbo"
+
+[update.curseforge]
+file-id = 7935807
+project-id = 1446370

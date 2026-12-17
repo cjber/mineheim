@@ -1,0 +1,18 @@
+name = "Mod Menu"
+filename = "modmenu-18.1.0-beta.2.jar"
+side = "client"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/mOgUt4GM/versions/CKhti9T9/modmenu-18.1.0-beta.2.jar"
+hash-format = "sha512"
+hash = "219b649bcbaf99ff126244bb7af83be647132ed23b30d56bc48e74d659eb4d556978a168ac1b3ecaf4c00bd497964e98cea4028410f5d659ce5d3344e2c467d4"
+
+[update]
+[update.modrinth]
+mod-id = "mOgUt4GM"
+version = "CKhti9T9"
+
+[update.curseforge]
+file-id = 10184034
+project-id = 308702

@@ -1,0 +1,18 @@
+name = "Food Overhaul - Vanilla Foods"
+filename = "food-overhaul-vanilla-foods-2.3.0.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/8YqTBSio/versions/AhqKVg07/food-overhaul-vanilla-foods-2.3.0.jar"
+hash-format = "sha512"
+hash = "41802252ef4edce04f3f3bd27236d2da6c8f91d847cfec2c209ccf99ee47578ed0aeeed929668c4a8223b9486172961413eb770ff7635485bbacdb43d57c7fe4"
+
+[update]
+[update.modrinth]
+mod-id = "8YqTBSio"
+version = "AhqKVg07"
+
+[update.curseforge]
+file-id = 8093352
+project-id = 1162354
