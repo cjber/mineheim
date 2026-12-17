@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # The Hearth & Comfort commit that builds for Minecraft 26.1.2.
-hearth_ref=80b462a36fe7e7e9f552ce0c91eb72d7eaebc425
+hearth_ref=6cae06729617a4c562829b982e15bec5abf8356a
 
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml)
 rm -rf build/local-mods build/pack build/dist
