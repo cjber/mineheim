@@ -31,6 +31,9 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 - Hearth & Comfort and No Ore Through Portals are not on the stores yet, so `scripts/build.sh` builds
   them from source into a staging copy of the pack. Once each is published, add it as a normal
   metafile and delete its build step. `hearth_ref` in `build.sh` pins the Hearth & Comfort commit.
+- CurseForge accepts a jar from outside CurseForge only when it is on its approved non-CurseForge list.
+  Smoky Firewood is not, so the CurseForge zip leaves it out and `docs/curseforge.md` omits its smoke line.
+  Publish Hearth & Comfort and No Ore Through Portals as CurseForge mods before the first CurseForge upload.
 - Captures skip Sodium (its renderer fails when a client gametest takes a screenshot) and end with
   `Runtime.halt`, because Xaero's World Map deadlocks the gametest disconnect.
 - Every player-facing change adds a bullet under `## [Unreleased]` in CHANGELOG.md.
@@ -40,8 +43,10 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 Set `version` in `pack/pack.toml` and `mod/gradle.properties`, move the Unreleased notes under a dated
 heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the packs, attaches
 both to the GitHub release and uploads them to Modrinth (`MODRINTH_TOKEN`, variable
-`MODRINTH_PROJECT_ID`) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset). The
-CurseForge description is `docs/curseforge.md`, pasted in Markdown mode.
+`MODRINTH_PROJECT_ID`) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).
+
+The store copy is `docs/store.json`, with the description in `docs/curseforge.md` for CurseForge and
+`docs/store.md` for Modrinth. `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue.
 
 ## Standards
 
