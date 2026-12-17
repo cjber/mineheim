@@ -89,15 +89,14 @@ final class Homestead {
     for (int x = 4806; x <= 4896; x++) {
       for (int z = -9606; z <= -9572; z++) {
         int top = top(x, z);
-        if (!earth(x, top, z)) {
-          continue;
-        }
         // Boulders come in patches, not as single blocks.
         boolean rock = Math.sin(x * 0.55 + z * 0.2) + Math.cos(z * 0.7 - x * 0.25) > 1.45;
         boolean edge = false;
-        for (int y = top; y > 50 && earth(x, y, z) && exposed(x, y, z); y--) {
+        // The path keeps its top block; the earth banked up under it is covered too.
+        int y = level.getBlockState(new BlockPos(x, top, z)).is(Blocks.DIRT_PATH) ? top - 1 : top;
+        for (; y > 50 && earth(x, y, z) && exposed(x, y, z); y--) {
           set(x, y, z, rock ? stone() : "moss_block");
-          edge = true;
+          edge = y == top;
         }
         BlockPos above = new BlockPos(x, top + 1, z);
         if (edge && !rock && level.getBlockState(above).isAir()) {
