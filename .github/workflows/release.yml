@@ -72,7 +72,6 @@ jobs:
         if: ${{ env.CURSEFORGE_PROJECT_ID != '' && !inputs.rollback }}
         env:
           CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
-          PROJECT_ID: ${{ env.CURSEFORGE_PROJECT_ID }}
         run: |
           python3 - <<'PY'
           import json, os, sys, urllib.error, urllib.request
@@ -85,7 +84,7 @@ jobs:
           key = os.environ.get("CURSEFORGE_CORE_API_KEY", "")
           if not key:
               fail("CURSEFORGE_CORE_API_KEY is not set, so the 2 h release gap cannot be checked. Add the repository secret, or run this workflow on the tag with rollback=true for a reported-regression fix.")
-          project = os.environ["PROJECT_ID"]
+          project = os.environ["CURSEFORGE_PROJECT_ID"]
           newest, index = None, 0
           while True:
               request = urllib.request.Request(
