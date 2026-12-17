@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -80,6 +81,49 @@ final class Homestead {
     path();
     garden(4834, -9588);
     yard();
+    bank();
+  }
+
+  /** Overgrows the cut faces of the bank with moss, boulders and undergrowth. */
+  private void bank() {
+    for (int x = 4806; x <= 4896; x++) {
+      for (int z = -9606; z <= -9572; z++) {
+        int top = top(x, z);
+        if (!earth(x, top, z)) {
+          continue;
+        }
+        // Boulders come in patches, not as single blocks.
+        boolean rock = Math.sin(x * 0.55 + z * 0.2) + Math.cos(z * 0.7 - x * 0.25) > 1.45;
+        boolean edge = false;
+        for (int y = top; y > 50 && earth(x, y, z) && exposed(x, y, z); y--) {
+          set(x, y, z, rock ? stone() : "moss_block");
+          edge = true;
+        }
+        BlockPos above = new BlockPos(x, top + 1, z);
+        if (edge && !rock && level.getBlockState(above).isAir()) {
+          int roll = random.nextInt(20);
+          if (roll < 9) {
+            set(x, top + 1, z, roll < 4 ? "fern" : roll < 7 ? "short_grass" : "moss_carpet");
+          } else if (roll == 9) {
+            set(x, top + 1, z, "sweet_berry_bush[age=3]");
+          }
+        }
+      }
+    }
+  }
+
+  private boolean earth(int x, int y, int z) {
+    BlockState state = level.getBlockState(new BlockPos(x, y, z));
+    return state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT) || state.is(Blocks.PODZOL);
+  }
+
+  private boolean exposed(int x, int y, int z) {
+    for (Direction side : Direction.Plane.HORIZONTAL) {
+      if (!level.getBlockState(new BlockPos(x, y, z).relative(side)).isSolid()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   private void longhouse() {
@@ -234,8 +278,8 @@ final class Homestead {
       frame(WEST - 1, FLOOR + 3, RIDGE + 4 * side, 4);
     }
     fill(WEST - 1, FLOOR, RIDGE - 2, WEST - 1, FLOOR, RIDGE + 2, "spruce_planks");
-    for (int x = WEST + 4; x <= EAST - 2; x += 4) {
-      frame(x, FLOOR + 3, SOUTH + 1, 3);
+    for (int x = WEST; x <= EAST; x += 4) {
+      banner(x, FLOOR + 3, SOUTH + 1, "south");
     }
   }
 
@@ -463,7 +507,7 @@ final class Homestead {
 
   private void frame(int x, int y, int z, int facing) {
     run(
-        "summon item_frame %d %d %d {Facing:%db,Item:{id:shield,components:{base_color:%s,banner_patterns:[{pattern:cross,color:black}]}}}"
+        "summon item_frame %d %d %d {Invisible:1b,Facing:%db,Item:{id:shield,components:{base_color:%s,banner_patterns:[{pattern:cross,color:black}]}}}"
             .formatted(x, y, z, facing, random.nextBoolean() ? "red" : "white"));
   }
 

@@ -79,6 +79,8 @@ public class Captures implements FabricClientGameTest {
             mc.options.simulationDistance().set(8);
             mc.options.entityDistanceScaling().set(5.0);
             mc.options.bobView().set(false);
+            // The server sends only as many chunks as the client last told it to.
+            mc.options.broadcastOptions();
           });
       horizon();
       server.runOnServer(s -> new Homestead(s).fellTrees());
@@ -91,10 +93,10 @@ public class Captures implements FabricClientGameTest {
       server.runOnServer(s -> new Homestead(s).raiders());
       run(
           "summon shippy-ships:spruce_cog "
-              + (Homestead.JETTY - 6)
+              + (Homestead.JETTY + 6)
               + " 63 "
-              + (Homestead.JETTY_END + 8)
-              + " {Rotation:[0f,0f]}");
+              + (Homestead.JETTY_END - 4)
+              + " {Rotation:[0f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}");
       homestead();
 
       // Xaero's World Map deadlocks the Fabric client gametest disconnect (the render thread waits
@@ -107,20 +109,33 @@ public class Captures implements FabricClientGameTest {
   /** The homestead from the water, from the hill to its west and from the shore below it. */
   private void homestead() {
     double[][] views = {
-      {4812, 68, -9549, 4856, 74, -9579, 45},
-      {4824, 74, -9573, 4868, 75, -9585, 50},
-      {4849, 65.2, -9556, 4862, 72, -9585, 60},
+      {4812, 68, -9549, 4858, 75, -9577, 45},
+      {4818, 75, -9570, 4866, 77, -9582, 50},
+      {4842, 65.5, -9552, 4868, 72, -9579, 50},
     };
     String[] names = {"water", "hill", "shore"};
-    int[] times = {12100, 12700};
+    int[] times = {11700, 12200, 12550};
+    shaders(true);
     for (int time : times) {
       for (int i = 0; i < views.length; i++) {
         double[] v = views[i];
         run("time set " + time, look(v[0], v[1], v[2], v[3], v[4], v[5]));
         context.runOnClient(mc -> mc.options.fov().set((int) v[6]));
-        context.waitTicks(i == 0 ? 260 : 40);
+        drawn();
         scenic("hero-" + names[i] + "-" + time);
       }
+    }
+    shaders(false);
+  }
+
+  /** Waits until the view is meshed, which starts over each time the shader is switched. */
+  private void drawn() {
+    context.waitTicks(40);
+    for (int round = 0; round < 60; round++) {
+      if (context.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) {
+        break;
+      }
+      context.waitTicks(60);
     }
   }
 
@@ -128,28 +143,26 @@ public class Captures implements FabricClientGameTest {
   private void horizon() {
     context.waitTicks(100);
     int[] last = {-1};
-    for (int round = 0; round < 240; round++) {
+    for (int round = 0; round < 60; round++) {
       int loaded = context.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount());
-      if (loaded == last[0] && loaded > 2000) {
+      if (loaded == last[0] && loaded > 1500) {
         break;
       }
       last[0] = loaded;
       System.out.println("horizon " + round + " chunks " + loaded);
-      context.waitTicks(60);
+      context.waitTicks(200);
     }
     context.waitTicks(100);
   }
 
-  /** A wide shot without the HUD, with the shader the pack ships switched on. */
+  /** A wide shot without the HUD. */
   private void scenic(String name) {
-    shaders(true);
     context.runOnClient(mc -> mc.options.hideGui = true);
     context.getInput().resizeWindow(1920, 1080);
     // Enough frames for the shader's antialiasing and exposure to settle.
     context.waitTicks(16);
     save(name);
     context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
-    shaders(false);
     context.runOnClient(mc -> mc.options.hideGui = false);
   }
 
