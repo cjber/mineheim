@@ -66,8 +66,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --title "MineHeim $VERSION" --notes-file notes.md \
-            "build/dist/MineHeim-$VERSION.mrpack" "build/dist/MineHeim-$VERSION-curseforge.zip"
+          files=("build/dist/MineHeim-$VERSION.mrpack")
+          if [ -n "$CURSEFORGE_PROJECT_ID" ]; then
+            files+=("build/dist/MineHeim-$VERSION-curseforge.zip")
+          fi
+          gh release create "$GITHUB_REF_NAME" --title "MineHeim $VERSION" --notes-file notes.md "${files[@]}"
       - name: Upload to Modrinth
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
@@ -80,7 +83,7 @@ jobs:
               dependencies: [], game_versions: [$mc], version_type: "release", loaders: ["fabric"],
               featured: true, file_parts: ["file"]}')
           curl -fsS -H "Authorization: $MODRINTH_TOKEN" -H "User-Agent: cjber/mineheim release workflow" \
-            -F "data=$data" -F "file=@build/dist/MineHeim-$VERSION.mrpack;type=application/x-modrinth-modpack+zip" \
+            --form-string "data=$data" -F "file=@build/dist/MineHeim-$VERSION.mrpack;type=application/x-modrinth-modpack+zip" \
             https://api.modrinth.com/v2/version
       - name: Upload to CurseForge
         if: env.CURSEFORGE_PROJECT_ID != ''
@@ -105,5 +108,5 @@ jobs:
           fi
           metadata=$(jq -n --rawfile notes notes.md --argjson ids "$ids" --arg name "MineHeim $VERSION" '{
             changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release"}')
-          curl -fsS -H "X-Api-Token: $CF_API_KEY" -F "metadata=$metadata" \
+          curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" \
             -F "file=@build/dist/MineHeim-$VERSION-curseforge.zip" "$api/projects/$CURSEFORGE_PROJECT_ID/upload-file"
