@@ -17,12 +17,22 @@ fabricApi {
 // A fixed name keeps the player's skin and the name on the grave the same in every run.
 loom.runs.named('clientGameTest') {
 	programArgs '--username', 'Player'
+	vmArg '-Xmx6G'
+}
+
+repositories {
+	maven {
+		url = 'https://api.modrinth.com/maven'
+		content { includeGroup 'maven.modrinth' }
+	}
 }
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// The game loads the pack's own copy; the captures only switch its shaders on and off.
+	gametestCompileOnly "maven.modrinth:iris:${project.iris_version}"
 }
 
 // The run directory is wiped before each run, so the pack goes in after that.

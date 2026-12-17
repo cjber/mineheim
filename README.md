@@ -27,6 +27,8 @@ stamina, comfort and Rested, sailing, skills, and no metal through portals.
 - **Cold.** Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
 - **Graves.** When you die your items stay in a grave where you fell.
 - **Exploration.** Press M for a world map that fills in as you travel.
+- **A shader, if you want it.** Complementary Reimagined is included and switched off. Press K to turn
+  it on or off.
 
 Resting by the hearth, with the Rested buff and three food effects in the corner:
 
@@ -125,6 +127,8 @@ Every player needs the same pack version as the server.
 | [Fzzy Config](https://modrinth.com/mod/fzzy-config) | fzzyhmstrs | TDL-M | Config library |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | TerraformersMC | MIT | Lists the mods and opens their settings (client) |
 | [Sodium](https://modrinth.com/mod/sodium) | CaffeineMC | Polyform Shield 1.0.0 | Faster rendering (client) |
+| [Iris Shaders](https://modrinth.com/mod/iris) | coderbot and IMS | LGPL-3.0 | Runs the shader below (client) |
+| [Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined) | EminGT | [Complementary License 1.8](https://github.com/ComplementaryDevelopment/ComplementaryReimagined/blob/main/License.txt) (modpacks allowed with credit) | Softer light, haze and water; off until you press K (client) |
 | [Lithium](https://modrinth.com/mod/lithium) | CaffeineMC | LGPL-3.0 | Faster game logic |
 | [FerriteCore](https://modrinth.com/mod/ferrite-core) | malte0811 | MIT | Lower memory use |
 

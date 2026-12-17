@@ -5,6 +5,10 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Iris and the Complementary Reimagined shader, switched off. Press K in a world to turn it on.
+
 ### Fixed
 
 - Stamina shows as one short bar instead of rows of icons, so it no longer covers the portal message

@@ -33,8 +33,11 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
   metafile and delete its build step. `hearth_ref` in `build.sh` pins the Hearth & Comfort commit.
 - CurseForge accepts a jar from outside CurseForge only when it is on its approved non-CurseForge list.
   Smoky Firewood is not, so the CurseForge zip leaves it out and `docs/curseforge.md` omits its smoke line.
-- Captures skip Sodium (its renderer fails when a client gametest takes a screenshot) and end with
-  `Runtime.halt`, because Xaero's World Map deadlocks the gametest disconnect.
+- Captures save the last frame the game drew, because Sodium and Iris fail when the client gametest
+  renders its own screenshot, and end with `Runtime.halt`, because Xaero's World Map deadlocks the
+  gametest disconnect.
+- Iris stays at defaults except `pack/config/iris.properties`, which picks the bundled shader and
+  leaves it off.
 - Every player-facing change adds a bullet under `## [Unreleased]` in CHANGELOG.md.
 
 ## Release

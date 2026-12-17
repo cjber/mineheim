@@ -1,13 +1,21 @@
 package dev.cjber.mineheim.capture;
 
 import com.mojang.datafixers.util.Pair;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.loader.api.FabricLoader;
+import net.irisshaders.iris.api.v0.IrisApi;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -27,7 +35,10 @@ import org.lwjgl.glfw.GLFW;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class Captures implements FabricClientGameTest {
-  private static final String SEED = "mineheim";
+  private static final String SEED = "fjord";
+  // Waiting is quicker in a small window; every shot is taken at 1920x1080.
+  private static final int FAST_WIDTH = 480;
+  private static final int FAST_HEIGHT = 270;
   private static final double EYE_HEIGHT = 1.62;
   private static final Predicate<Holder<Biome>> HOME = biome -> biome.is(Biomes.MEADOW);
   private static final Predicate<Holder<Biome>> SNOWY =
@@ -48,8 +59,7 @@ public class Captures implements FabricClientGameTest {
             .create()) {
       this.world = world;
       server = world.getServer();
-      context.getInput().resizeWindow(1920, 1080);
-      world.getClientLevel().waitForChunksRender();
+      context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
       run(
           "difficulty normal",
           "gamerule send_command_feedback false",
@@ -59,25 +69,117 @@ public class Captures implements FabricClientGameTest {
           "gamerule spawn_monsters false",
           "gamerule advance_weather false",
           "gamerule advance_time false",
-          "weather clear");
-
-      BlockPos home = clearing(HOME, find(HOME), 0, 96, 22, 14);
-      buildLonghouse(home);
-      longhouse(home);
-      hearth(home);
-      screens();
-      stamina(home);
-      portal(clearing(HOME, home, 40, 96, 9, 9));
-      grave(clearing(biome -> biome.is(Biomes.PLAINS), home.north(70), 0, 24, 6, 6));
-      cold(clearing(SNOWY, find(SNOWY), 0, 96, 9, 9));
-      ship();
-      map(home);
+          "weather clear",
+          "time set 12000",
+          "gamemode spectator @a",
+          tp(4855, 80, -9580));
+      context.runOnClient(
+          mc -> {
+            mc.options.renderDistance().set(24);
+            mc.options.simulationDistance().set(8);
+            mc.options.entityDistanceScaling().set(5.0);
+            mc.options.bobView().set(false);
+          });
+      horizon();
+      server.runOnServer(s -> new Homestead(s).fellTrees());
+      context.waitTicks(20);
+      run("gamerule random_tick_speed 2000");
+      context.waitTicks(40);
+      run("gamerule random_tick_speed 3", "kill @e[type=item]");
+      server.runOnServer(s -> new Homestead(s).build());
+      run("kill @e[type=item]");
+      server.runOnServer(s -> new Homestead(s).raiders());
+      run(
+          "summon shippy-ships:spruce_cog "
+              + (Homestead.JETTY - 6)
+              + " 63 "
+              + (Homestead.JETTY_END + 8)
+              + " {Rotation:[0f,0f]}");
+      homestead();
 
       // Xaero's World Map deadlocks the Fabric client gametest disconnect (the render thread waits
       // in IntegratedServer.halt while the server thread waits for the next test phase), so the
       // run ends here once every screenshot is saved.
       Runtime.getRuntime().halt(0);
     }
+  }
+
+  /** The homestead from the water, from the hill to its west and from the shore below it. */
+  private void homestead() {
+    double[][] views = {
+      {4812, 68, -9549, 4856, 74, -9579, 45},
+      {4824, 74, -9573, 4868, 75, -9585, 50},
+      {4849, 65.2, -9556, 4862, 72, -9585, 60},
+    };
+    String[] names = {"water", "hill", "shore"};
+    int[] times = {12100, 12700};
+    for (int time : times) {
+      for (int i = 0; i < views.length; i++) {
+        double[] v = views[i];
+        run("time set " + time, look(v[0], v[1], v[2], v[3], v[4], v[5]));
+        context.runOnClient(mc -> mc.options.fov().set((int) v[6]));
+        context.waitTicks(i == 0 ? 260 : 40);
+        scenic("hero-" + names[i] + "-" + time);
+      }
+    }
+  }
+
+  /** Waits for the land to the horizon to be generated and drawn. */
+  private void horizon() {
+    context.waitTicks(100);
+    int[] last = {-1};
+    for (int round = 0; round < 240; round++) {
+      int loaded = context.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount());
+      if (loaded == last[0] && loaded > 2000) {
+        break;
+      }
+      last[0] = loaded;
+      System.out.println("horizon " + round + " chunks " + loaded);
+      context.waitTicks(60);
+    }
+    context.waitTicks(100);
+  }
+
+  /** A wide shot without the HUD, with the shader the pack ships switched on. */
+  private void scenic(String name) {
+    shaders(true);
+    context.runOnClient(mc -> mc.options.hideGui = true);
+    context.getInput().resizeWindow(1920, 1080);
+    // Enough frames for the shader's antialiasing and exposure to settle.
+    context.waitTicks(16);
+    save(name);
+    context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
+    shaders(false);
+    context.runOnClient(mc -> mc.options.hideGui = false);
+  }
+
+  private void shaders(boolean on) {
+    context.runOnClient(mc -> IrisApi.getInstance().getConfig().setShadersEnabledAndApply(on));
+  }
+
+  /**
+   * Saves the last frame the game drew. Fabric's own screenshot renders a frame outside the game's
+   * loop, which Sodium and Iris do not support.
+   */
+  private void save(String name) {
+    Path file =
+        FabricLoader.getInstance().getGameDir().resolve("screenshots/mineheim-" + name + ".png");
+    AtomicBoolean saved = new AtomicBoolean();
+    context.runOnClient(
+        mc ->
+            Screenshot.takeScreenshot(
+                mc.getMainRenderTarget(),
+                image -> {
+                  try (image) {
+                    Files.createDirectories(file.getParent());
+                    image.writeToFile(file);
+                    saved.set(true);
+                  } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                  }
+                }));
+    context.waitFor(mc -> saved.get());
+    System.out.println("saved " + name + " at " + System.currentTimeMillis() / 1000);
   }
 
   /** The longhouse from outside at sunrise, lit from within. */

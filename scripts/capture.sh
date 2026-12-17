@@ -3,8 +3,7 @@
 # store screenshots to docs/screenshots/. Builds the pack first if build/dist/ has none, so run
 # scripts/build.sh yourself after changing the pack.
 #
-# Fabric API comes from the capture project itself. Sodium is left out because its terrain renderer
-# throws when the client gametest renders a screenshot; it changes performance, not how the game looks.
+# Fabric API comes from the capture project itself.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,7 +13,7 @@ pack="build/dist/Mineheim-$version.mrpack"
 
 rm -rf capture/build/pack-client
 python3 -I scripts/install.py "$pack" capture/build/pack-client --side client \
-  --skip mods/fabric-api- --skip mods/sodium-
+  --skip mods/fabric-api-
 
 (
   cd capture
