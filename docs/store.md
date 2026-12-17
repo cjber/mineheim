@@ -22,6 +22,8 @@ automatically.
   7. `docs/screenshots/mineheim-7-map.png`: The world map.
 - **Files:** `MineHeim-<version>-curseforge.zip` to CurseForge and `MineHeim-<version>.mrpack` to
   Modrinth, both from CI's `packs` artifact.
-- **CurseForge note:** Smoky Firewood is only on Modrinth, so the CurseForge zip includes its jar.
-  CurseForge accepts that only when the mod is on its approved non-CurseForge mods list; check this
-  when uploading, and drop Smoky Firewood from the CurseForge file if it is refused.
+- **CurseForge note:** CurseForge only accepts a jar that is not on CurseForge when it is on its
+  approved non-CurseForge list. Smoky Firewood is not, so the CurseForge zip leaves it out (and
+  `docs/curseforge.md` omits its smoke line). Hearth & Comfort and No Ore Through Portals are built
+  into the zip from source and are not on that list either, so publish both as CurseForge mods and
+  add them as normal metafiles before the first CurseForge upload.
