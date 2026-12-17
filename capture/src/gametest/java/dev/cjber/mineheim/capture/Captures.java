@@ -12,124 +12,61 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.tags.BiomeTags;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.lwjgl.glfw.GLFW;
 
 /**
  * Plays through a short Mineheim session in a generated world and saves the store and README
- * screenshots: a longhouse at dusk, its hearth, a meal and the Rested effect, a ship at sea, the
- * portal refusing metal and the world map.
+ * screenshots, one scene per feature. Every scene stands on natural terrain picked from the seed.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class Captures implements FabricClientGameTest {
   private static final String SEED = "mineheim";
 
+  private ClientGameTestContext context;
+  private TestSingleplayerContext world;
+  private TestServerContext server;
+
   @Override
   public void runTest(ClientGameTestContext context) {
+    this.context = context;
     try (TestSingleplayerContext world =
         context
             .worldBuilder()
             .setUseConsistentSettings(false)
             .adjustSettings(settings -> settings.setSeed(SEED))
             .create()) {
-      TestServerContext server = world.getServer();
+      this.world = world;
+      server = world.getServer();
       context.getInput().resizeWindow(1920, 1080);
       world.getClientLevel().waitForChunksRender();
-      for (String command :
-          new String[] {
-            "difficulty peaceful",
-            "gamerule send_command_feedback false",
-            "gamerule announce_advancements false",
-            "gamerule advance_weather false",
-            "weather clear",
-            "gamerule advance_time false",
-          }) {
-        server.runCommand(command);
-      }
+      run(
+          "difficulty normal",
+          "gamerule send_command_feedback false",
+          "gamerule show_advancement_messages false",
+          "gamerule show_death_messages false",
+          "gamerule immediate_respawn true",
+          "gamerule spawn_monsters false",
+          "gamerule advance_weather false",
+          "gamerule advance_time false",
+          "weather clear");
 
-      BlockPos home = surface(context, world, find(server, b -> b.is(Biomes.MEADOW) || b.is(Biomes.TAIGA)));
-      buildLonghouse(server, home);
-      int x = home.getX();
-      int y = home.getY();
-      int z = home.getZ();
-
-      // Exterior at dusk, smoke rising through the roof.
-      server.runCommand("time set 11900");
-      server.runCommand("gamemode spectator @a");
-      server.runCommand(tp(x - 16, y + 3, z + 13) + " facing " + x + " " + (y + 5) + " " + z);
-      settle(context, world, 60);
-      shot(context, true, "1-longhouse");
-
-      // Inside by the hearth, survival HUD showing comfort.
-      server.runCommand("time set 1000");
-      server.runCommand("gamemode survival @a");
-      server.runCommand(tp(x - 3, y + 1, z + 1) + " facing " + x + " " + (y + 1.5) + " " + z);
-      server.runCommand("clear @a");
-      server.runCommand("give @a cooked_salmon 8");
-      server.runCommand("give @a bread 8");
-      server.runCommand("give @a baked_potato 8");
-      settle(context, world, 60);
-      shot(context, false, "2-hearth");
-
-      // Eat three foods, then rest until Rested.
-      for (int slot = 0; slot < 3; slot++) {
-        final int s = slot;
-        context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(s));
-        context.getInput().holdMouseFor(GLFW.GLFW_MOUSE_BUTTON_RIGHT, 45);
-        context.waitTicks(10);
-      }
-      context.waitTicks(20 * 22);
-      shot(context, false, "3-rested");
-      LocalPlayer player = context.computeOnClient(mc -> mc.player);
-      context.setScreen(() -> new InventoryScreen(player));
-      context.waitTicks(10);
-      shot(context, false, "4-inventory");
-      context.setScreen(() -> null);
-
-      // Portal by the house refuses a player carrying iron. The camera looks back at the player
-      // from the front so the portal and the refusal message are both in view.
-      int px = x + 14;
-      buildPortal(server, px, y, z);
-      server.runCommand("give @a iron_ingot 12");
-      server.runCommand("give @a raw_iron 20");
-      context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(3));
-      server.runCommand(tp(px + 0.5, y + 1, z) + " facing " + (px + 10) + " " + (y + 2) + " " + z);
-      context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-      context.waitTicks(30);
-      shot(context, false, "5-portal");
-      context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-
-      // A cog at sea.
-      BlockPos sea = find(server, b -> b.is(BiomeTags.IS_OCEAN));
-      server.runCommand("gamemode spectator @a");
-      server.runCommand(tp(sea.getX(), 80, sea.getZ()));
-      settle(context, world, 20);
-      int seaLevel = server.computeOnServer(s -> s.overworld().getSeaLevel());
-      server.runCommand(
-          "summon shippy-ships:spruce_cog " + sea.getX() + " " + seaLevel + " " + sea.getZ());
-      server.runCommand("time set 2000");
-      server.runCommand(
-          tp(sea.getX() - 11, seaLevel + 5, sea.getZ() - 8)
-              + " facing "
-              + sea.getX()
-              + " "
-              + (seaLevel + 3)
-              + " "
-              + sea.getZ());
-      settle(context, world, 80);
-      shot(context, true, "6-ship");
-
-      // The world map after the trip.
-      server.runCommand("gamemode survival @a");
-      server.runCommand(tp(x - 3, y + 1, z + 1));
-      settle(context, world, 40);
-      context.getInput().pressKey(GLFW.GLFW_KEY_M);
-      context.waitTicks(60);
-      shot(context, false, "7-map");
-      context.setScreen(() -> null);
+      BlockPos home =
+          clearing(find(b -> b.is(Biomes.MEADOW) || b.is(Biomes.TAIGA)), 0, 96, 20, 12);
+      buildLonghouse(home);
+      longhouse(home);
+      hearth(home);
+      screens();
+      stamina(home);
+      portal(clearing(home, 40, 96, 7, 7));
+      grave(clearing(home, 40, 96, 3, 3));
+      cold(clearing(find(b -> b.is(Biomes.SNOWY_TAIGA) || b.is(Biomes.SNOWY_PLAINS)), 0, 64, 7, 7));
+      ship();
+      map(home);
 
       // Xaero's World Map deadlocks the Fabric client gametest disconnect (the render thread waits
       // in IntegratedServer.halt while the server thread waits for the next test phase), so the
@@ -138,17 +75,271 @@ public class Captures implements FabricClientGameTest {
     }
   }
 
+  /** The longhouse from outside just after sunset, lit from within. */
+  private void longhouse(BlockPos at) {
+    int x = at.getX();
+    int y = at.getY();
+    int z = at.getZ();
+    run(
+        "time set 12700",
+        "gamemode spectator @a",
+        tp(x - 17, y + 3, z + 11) + " facing " + (x - 3) + " " + (y + 3) + " " + z);
+    settle(80);
+    shot(true, "1-longhouse");
+  }
+
+  /** Three foods eaten by the hearth, then a rest until Rested. */
+  private void hearth(BlockPos at) {
+    int x = at.getX();
+    int y = at.getY();
+    int z = at.getZ();
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "give @a cooked_salmon 8",
+        "give @a bread 8",
+        "give @a baked_potato 8",
+        tp(x - 3, y + 1, z + 0.7) + " facing " + x + " " + (y + 1.6) + " " + (z + 0.4));
+    settle(40);
+    for (int slot = 2; slot >= 0; slot--) {
+      select(slot);
+      context.getInput().holdMouseFor(GLFW.GLFW_MOUSE_BUTTON_RIGHT, 45);
+      context.waitTicks(10);
+    }
+    context.waitTicks(20 * 22);
+    shot(false, "2-hearth");
+  }
+
+  /** The inventory with its effects, then the skills screen, both opened by the hearth. */
+  private void screens() {
+    run(
+        "item replace entity @a armor.head with frostiful:fur_helmet",
+        "item replace entity @a armor.chest with frostiful:fur_chestplate",
+        "item replace entity @a armor.legs with frostiful:fur_leggings",
+        "item replace entity @a armor.feet with frostiful:fur_boots",
+        "item replace entity @a weapon.offhand with shield",
+        "give @a iron_sword",
+        "give @a iron_axe",
+        "give @a iron_pickaxe",
+        "give @a bow",
+        "give @a arrow 48",
+        "give @a torch 32",
+        "give @a spruce_log 40",
+        "give @a raw_iron 23",
+        "give @a raw_copper 31",
+        "give @a leather 9",
+        "give @a farmersdelight:cooking_pot",
+        "give @a wheat_seeds 14");
+    context.waitTicks(10);
+    LocalPlayer player = context.computeOnClient(mc -> mc.player);
+    context.setScreen(() -> new InventoryScreen(player));
+    context.waitTicks(10);
+    shot(false, "3-inventory");
+    context.setScreen(() -> null);
+
+    String[][] levels = {
+      {"walking_speed", "18"}, {"strength", "14"}, {"vitality", "9"}, {"jump", "12"},
+      {"oxygen", "4"}, {"swim_speed", "7"}, {"fishing_speed", "5"}, {"fishing_luck", "3"},
+      {"toughness", "8"}, {"pickaxe_breaking_speed", "16"}, {"axe_breaking_speed", "11"},
+      {"shovel_breaking_speed", "10"}, {"archery", "6"}, {"farming", "9"}, {"cooking", "7"},
+    };
+    for (String[] level : levels) {
+      run("experienceskills set @a " + level[0] + " " + level[1] + " levels");
+    }
+    context.waitTicks(10);
+    context.getInput().pressKey(GLFW.GLFW_KEY_R);
+    context.waitTicks(10);
+    shot(false, "7-skills");
+    context.setScreen(() -> null);
+  }
+
+  /** Fighting a revenant outside the longhouse, stamina part spent, shield up. */
+  private void stamina(BlockPos at) {
+    int x = at.getX() - 15;
+    int z = at.getZ() + 1;
+    int y = top(x, z);
+    run(
+        "time set 12400",
+        tp(x + 0.5, y + 1, z + 0.5) + " facing " + (x + 8) + " " + (y + 1.4) + " " + (z - 1),
+        "attribute @p camera_distance base set 5");
+    select(3);
+    camera(CameraType.THIRD_PERSON_BACK);
+    settle(40);
+    run(
+        "summon graveyard:revenant "
+            + (x + 3.5)
+            + " "
+            + (y + 1)
+            + " "
+            + (z + 1.5)
+            + " {attributes:[{id:\"minecraft:max_health\",base:200}],Health:200f}");
+    for (int swing = 0; swing < 4; swing++) {
+      context.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+      context.waitTicks(13);
+    }
+    context.getInput().holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+    context.waitTicks(20);
+    shot(false, "4-stamina");
+    context.getInput().releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+    run("kill @e[type=graveyard:revenant]", "effect clear @a");
+  }
+
+  /** Stepping into a portal with an iron ingot and being turned back. */
+  private void portal(BlockPos at) {
+    int x = at.getX();
+    int y = at.getY();
+    int z = at.getZ();
+    buildPortal(at);
+    run(
+        "time set 2500",
+        "clear @a",
+        "item replace entity @a hotbar.0 with iron_ingot 12",
+        "item replace entity @a hotbar.1 with raw_copper 20",
+        "attribute @p camera_distance base set 5.5",
+        tp(x - 2.5, y + 2, z + 1.2) + " facing " + (x + 1) + " " + (y + 3) + " " + (z + 0.2));
+    select(0);
+    settle(80);
+    run("execute as @a at @s run tp @s " + (x + 0.5) + " " + (y + 2) + " " + (z + 0.5) + " ~ ~");
+    context.waitTicks(5);
+    run(
+        "execute as @a at @s run tp @s " + (x - 1.5) + " " + (y + 2) + " " + (z + 0.9) + " ~ ~");
+    context.waitTicks(20);
+    shot(false, "5-portal");
+  }
+
+  /** The grave a death leaves behind, with everything the player carried. */
+  private void grave(BlockPos at) {
+    int x = at.getX();
+    int y = at.getY();
+    int z = at.getZ();
+    run(
+        "time set 11000",
+        "give @a iron_sword",
+        "give @a bread 12",
+        "give @a spruce_log 40",
+        "spawnpoint @a " + (x - 3) + " " + (y + 1) + " " + (z + 2),
+        tp(x + 0.5, y + 1, z + 0.5));
+    settle(20);
+    run("kill @a");
+    context.waitTicks(60);
+    camera(CameraType.FIRST_PERSON);
+    run(
+        "gamemode spectator @a",
+        tp(x - 1.8, y + 1, z + 2.2) + " facing " + (x + 0.5) + " " + (y + 1.6) + " " + (z + 0.5));
+    settle(40);
+    shot(true, "9-grave");
+    run("gamemode survival @a");
+  }
+
+  /** Freezing in a snowfall, a few steps short of a campfire. */
+  private void cold(BlockPos at) {
+    int x = at.getX();
+    int y = at.getY();
+    int z = at.getZ();
+    run(
+        "weather rain",
+        "time set 10500",
+        s(x + 4, y, z, "cobblestone"),
+        s(x + 4, y + 1, z, "campfire"),
+        s(x + 4, y + 1, z - 2, "stripped_spruce_log[axis=x]"),
+        s(x + 5, y + 1, z - 2, "stripped_spruce_log[axis=x]"),
+        s(x + 6, y + 1, z, "stripped_spruce_log[axis=z]"),
+        s(x + 6, y + 1, z + 1, "barrel[facing=up]"),
+        s(x + 6, y + 2, z + 1, "lantern"),
+        "item replace entity @a armor.chest with leather_chestplate",
+        "item replace entity @a armor.feet with leather_boots",
+        "item replace entity @a hotbar.0 with torch 5",
+        "attribute @p camera_distance base set 4.5",
+        tp(x - 1.5, y + 1, z + 1.5) + " facing " + (x + 5) + " " + (y + 2) + " " + (z + 0.5));
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    settle(140);
+    run("thermoo temperature set @a -6000");
+    context.waitTicks(15);
+    shot(false, "8-cold");
+    run("weather clear", "clear @a");
+  }
+
+  /** A cog under sail along the coast, steered by the player. */
+  private void ship() {
+    BlockPos shore = find(b -> b.is(Biomes.BEACH));
+    Berth berth = server.computeOnServer(s -> Berth.near(s.overworld(), shore));
+    int seaLevel = server.computeOnServer(s -> s.overworld().getSeaLevel());
+    run(
+        "time set 1500",
+        "gamemode survival @a",
+        "effect give @a resistance 60 4 true",
+        tp(berth.x(), seaLevel + 1, berth.z()));
+    settle(20);
+    run(
+        "summon shippy-ships:spruce_cog "
+            + berth.x()
+            + " "
+            + seaLevel
+            + " "
+            + berth.z()
+            + " {Rotation:["
+            + (berth.landYaw() + 90)
+            + "f,0f]}");
+    context.waitTicks(10);
+    run("ride @p mount @e[type=shippy-ships:spruce_cog,limit=1]");
+    context.getInput().holdKey(options -> options.keyUp);
+    context.waitTicks(90);
+    context.runOnClient(
+        mc -> {
+          mc.player.setYRot(berth.landYaw() + 35);
+          mc.player.setXRot(8);
+        });
+    context.waitTicks(15);
+    shot(true, "6-ship");
+    context.getInput().releaseKey(options -> options.keyUp);
+    run("ride @p dismount", "attribute @p camera_distance base reset", "effect clear @a");
+    camera(CameraType.FIRST_PERSON);
+  }
+
+  /** The world map after walking the land around the longhouse. */
+  private void map(BlockPos at) {
+    run("gamemode spectator @a");
+    for (int dx = -160; dx <= 160; dx += 160) {
+      for (int dz = -160; dz <= 160; dz += 160) {
+        run(tp(at.getX() + dx, 140, at.getZ() + dz));
+        settle(50);
+      }
+    }
+    run("gamemode survival @a", tp(at.getX() - 12, at.getY() + 2, at.getZ()));
+    settle(40);
+    context.getInput().pressKey(GLFW.GLFW_KEY_M);
+    context.waitTicks(40);
+    context.getInput().scroll(2);
+    context.waitTicks(60);
+    shot(false, "10-map");
+  }
+
+  private void run(String... commands) {
+    for (String command : commands) {
+      server.runCommand(command);
+    }
+  }
+
+  private void select(int slot) {
+    context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
+  }
+
+  private void camera(CameraType type) {
+    context.runOnClient(mc -> mc.options.setCameraType(type));
+  }
+
   private static String tp(double x, double y, double z) {
     return "tp @a " + x + " " + y + " " + z;
   }
 
-  private static void settle(ClientGameTestContext context, TestSingleplayerContext world, int ticks) {
+  private void settle(int ticks) {
     context.waitTicks(5);
     world.getClientLevel().waitForChunksRender();
     context.waitTicks(ticks);
   }
 
-  private static void shot(ClientGameTestContext context, boolean hideHud, String name) {
+  private void shot(boolean hideHud, String name) {
     context.runOnClient(
         mc -> {
           mc.options.hideGui = hideHud;
@@ -160,111 +351,240 @@ public class Captures implements FabricClientGameTest {
     context.runOnClient(mc -> mc.options.hideGui = false);
   }
 
-  private static BlockPos find(TestServerContext server, Predicate<Holder<Biome>> biome) {
+  private BlockPos find(Predicate<Holder<Biome>> biome) {
     Pair<BlockPos, Holder<Biome>> found =
         server.computeOnServer(
-            s ->
-                s.overworld()
-                    .findClosestBiome3d(biome, BlockPos.ZERO.atY(64), 3200, 32, 64));
+            s -> s.overworld().findClosestBiome3d(biome, BlockPos.ZERO.atY(64), 6400, 32, 64));
     if (found == null) {
       throw new AssertionError("no matching biome near spawn for seed " + SEED);
     }
     return found.getFirst();
   }
 
-  /** Loads the column at pos and returns its top solid block. */
-  private static BlockPos surface(
-      ClientGameTestContext context, TestSingleplayerContext world, BlockPos pos) {
-    TestServerContext server = world.getServer();
-    server.runCommand("gamemode spectator @a");
-    server.runCommand(tp(pos.getX(), 200, pos.getZ()));
-    settle(context, world, 20);
-    int top =
-        server.computeOnServer(
-            s ->
-                s.overworld()
-                    .getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()));
-    return new BlockPos(pos.getX(), top - 1, pos.getZ());
+  /** The ground block of a column: grass, not a log, leaf or plant. */
+  private int top(int x, int z) {
+    return server.computeOnServer(s -> ground(s.overworld(), x, z));
   }
 
-  /** A spruce longhouse, 13 by 9, with a central hearth and a smoke hole in the ridge. */
-  private static void buildLonghouse(TestServerContext server, BlockPos at) {
+  private static int ground(ServerLevel level, int x, int z) {
+    level.getChunk(x >> 4, z >> 4);
+    return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+  }
+
+  /**
+   * The flattest open ground within reach of a point and at least {@code apart} blocks from it, by
+   * how far the columns of the area stray from its centre. Trees count as high columns.
+   */
+  private BlockPos clearing(BlockPos near, int apart, int reach, int halfX, int halfZ) {
+    return server.computeOnServer(
+        s -> {
+          ServerLevel level = s.overworld();
+          BlockPos best = null;
+          int bestScore = Integer.MAX_VALUE;
+          for (int x = near.getX() - reach; x <= near.getX() + reach; x += 4) {
+            for (int z = near.getZ() - reach; z <= near.getZ() + reach; z += 4) {
+              if (Math.max(Math.abs(x - near.getX()), Math.abs(z - near.getZ())) < apart) {
+                continue;
+              }
+              int y = ground(level, x, z);
+              if (!level.getBlockState(new BlockPos(x, y, z)).is(Blocks.GRASS_BLOCK)) {
+                continue;
+              }
+              int score = 0;
+              for (int dx = -halfX; dx <= halfX && score < bestScore; dx += 2) {
+                for (int dz = -halfZ; dz <= halfZ; dz += 2) {
+                  score += Math.abs(ground(level, x + dx, z + dz) - y);
+                }
+              }
+              if (score < bestScore) {
+                bestScore = score;
+                best = new BlockPos(x, y, z);
+              }
+            }
+          }
+          if (best == null) {
+            throw new AssertionError("no open ground near " + near);
+          }
+          return best;
+        });
+  }
+
+  /** Deep water close to a shore, and the direction of the land from it. */
+  private record Berth(int x, int z, float landYaw) {
+    static Berth near(ServerLevel level, BlockPos shore) {
+      for (int distance = 24; distance <= 96; distance += 8) {
+        for (int step = 0; step < 16; step++) {
+          double angle = step * Math.PI / 8;
+          int x = shore.getX() + (int) Math.round(Math.cos(angle) * distance);
+          int z = shore.getZ() + (int) Math.round(Math.sin(angle) * distance);
+          if (deep(level, x, z)) {
+            float yaw =
+                (float) Math.toDegrees(Math.atan2(x - shore.getX(), shore.getZ() - z));
+            return new Berth(x, z, yaw);
+          }
+        }
+      }
+      throw new AssertionError("no deep water near " + shore);
+    }
+
+    private static boolean deep(ServerLevel level, int x, int z) {
+      for (int dx = -16; dx <= 16; dx += 8) {
+        for (int dz = -16; dz <= 16; dz += 8) {
+          level.getChunk((x + dx) >> 4, (z + dz) >> 4);
+          if (level.getHeight(Heightmap.Types.OCEAN_FLOOR, x + dx, z + dz)
+              > level.getSeaLevel() - 4) {
+            return false;
+          }
+        }
+      }
+      return true;
+    }
+  }
+
+  /**
+   * A spruce longhouse, 17 by 9, its door in the west gable, with a hearth in the middle and a smoke
+   * hole in the ridge.
+   */
+  private void buildLonghouse(BlockPos at) {
     int x = at.getX();
     int y = at.getY();
     int z = at.getZ();
-    String[] commands = {
-      // Level pad: clear above, fill below, grass on top.
-      f(x - 12, y + 1, z - 10, x + 20, y + 14, z + 10, "air"),
-      f(x - 12, y - 4, z - 10, x + 20, y - 1, z + 10, "dirt"),
-      f(x - 12, y, z - 10, x + 20, y, z + 10, "grass_block"),
-      // Foundation and floor.
-      f(x - 6, y, z - 4, x + 6, y, z + 4, "cobblestone"),
-      f(x - 5, y, z - 3, x + 5, y, z + 3, "spruce_planks"),
-      // Walls, then the frame.
-      f(x - 6, y + 1, z - 4, x + 6, y + 4, z + 4, "spruce_planks"),
-      f(x - 5, y + 1, z - 3, x + 5, y + 4, z + 3, "air"),
-      f(x - 6, y + 1, z - 4, x - 6, y + 4, z - 4, "spruce_log"),
-      f(x + 6, y + 1, z - 4, x + 6, y + 4, z - 4, "spruce_log"),
-      f(x - 6, y + 1, z + 4, x - 6, y + 4, z + 4, "spruce_log"),
-      f(x + 6, y + 1, z + 4, x + 6, y + 4, z + 4, "spruce_log"),
-      f(x, y + 1, z - 4, x, y + 4, z - 4, "spruce_log"),
-      f(x, y + 1, z + 4, x, y + 4, z + 4, "spruce_log"),
-      f(x - 6, y + 4, z - 4, x + 6, y + 4, z - 4, "spruce_log[axis=x]"),
-      f(x - 6, y + 4, z + 4, x + 6, y + 4, z + 4, "spruce_log[axis=x]"),
-      // Windows and door.
-      f(x - 3, y + 2, z - 4, x - 2, y + 3, z - 4, "glass_pane"),
-      f(x + 2, y + 2, z - 4, x + 3, y + 3, z - 4, "glass_pane"),
-      f(x - 3, y + 2, z + 4, x - 2, y + 3, z + 4, "glass_pane"),
-      f(x + 2, y + 2, z + 4, x + 3, y + 3, z + 4, "glass_pane"),
-      s(x - 6, y + 1, z, "spruce_door[facing=west,half=lower]"),
-      s(x - 6, y + 2, z, "spruce_door[facing=west,half=upper]"),
-      // Hearth.
-      f(x - 1, y, z - 1, x + 1, y, z + 1, "cobblestone"),
-      s(x, y + 1, z, "campfire"),
-      // Furnishings.
-      s(x + 4, y + 1, z + 2, "red_bed[facing=south,part=foot]"),
-      s(x + 4, y + 1, z + 3, "red_bed[facing=south,part=head]"),
-      s(x + 5, y + 1, z - 3, "crafting_table"),
-      s(x + 4, y + 1, z - 3, "barrel[facing=up]"),
-      s(x + 4, y + 2, z - 3, "lantern"),
-      s(x - 5, y + 1, z - 3, "chest[facing=east]"),
-      s(x - 5, y + 1, z + 3, "barrel[facing=up]"),
-      s(x - 5, y + 2, z + 3, "potted_red_tulip"),
-      s(x - 2, y + 1, z + 3, "spruce_stairs[facing=north]"),
-      s(x + 2, y + 1, z + 3, "spruce_stairs[facing=north]"),
-      s(x - 2, y + 1, z - 3, "bookshelf"),
-      s(x - 2, y + 2, z - 3, "bookshelf"),
-      f(x - 3, y + 1, z - 1, x - 2, y + 1, z + 1, "red_carpet"),
-      s(x + 1, y + 2, z + 4, "red_wall_banner[facing=north]"),
-      s(x - 1, y + 2, z - 4, "red_wall_banner[facing=south]"),
-      s(x - 5, y + 3, z, "wall_torch[facing=east]"),
-      s(x + 5, y + 3, z, "wall_torch[facing=west]"),
-      // Outside: a woodpile and a path to the door.
-      f(x - 10, y, z - 1, x - 7, y, z + 1, "dirt_path"),
-      f(x + 7, y + 1, z - 3, x + 7, y + 2, z - 1, "spruce_log[axis=z]"),
-    };
-    for (String command : commands) {
-      server.runCommand(command);
+    run(
+        // Clear the plot, then a stone foundation down to the ground.
+        f(x - 10, y + 1, z - 6, x + 10, y + 13, z + 6, "air"),
+        f(x - 8, y - 4, z - 4, x + 8, y, z + 4, "cobblestone"),
+        f(x - 7, y, z - 3, x + 7, y, z + 3, "spruce_planks"),
+        // Walls on a stone course, then the timber frame.
+        f(x - 8, y + 1, z - 4, x + 8, y + 1, z + 4, "cobblestone"),
+        f(x - 8, y + 2, z - 4, x + 8, y + 3, z + 4, "spruce_planks"),
+        f(x - 7, y + 1, z - 3, x + 7, y + 3, z + 3, "air"));
+    for (int post = -8; post <= 8; post += 4) {
+      run(
+          f(x + post, y + 1, z - 4, x + post, y + 3, z - 4, "stripped_spruce_log"),
+          f(x + post, y + 1, z + 4, x + post, y + 3, z + 4, "stripped_spruce_log"));
     }
-    // Gabled roof along x: stairs step in towards the ridge, gable ends filled with planks.
+    // Roof: stairs rise to the ridge, dark at the gable ends, with planks filling the gables.
     for (int k = 0; k <= 4; k++) {
-      int ry = y + 5 + k;
-      server.runCommand(f(x - 7, ry, z - 5 + k, x + 7, ry, z - 5 + k, "spruce_stairs[facing=south]"));
-      server.runCommand(f(x - 7, ry, z + 5 - k, x + 7, ry, z + 5 - k, "spruce_stairs[facing=north]"));
-      if (k < 4) {
-        server.runCommand(f(x - 6, ry, z - 4 + k, x - 6, ry, z + 4 - k, "spruce_planks"));
-        server.runCommand(f(x + 6, ry, z - 4 + k, x + 6, ry, z + 4 - k, "spruce_planks"));
+      int ry = y + 3 + k;
+      run(
+          f(x - 9, ry, z - 5 + k, x + 9, ry, z - 5 + k, "dark_oak_stairs[facing=south]"),
+          f(x - 9, ry, z + 5 - k, x + 9, ry, z + 5 - k, "dark_oak_stairs[facing=north]"),
+          f(x - 8, ry, z - 5 + k, x + 8, ry, z - 5 + k, "spruce_stairs[facing=south]"),
+          f(x - 8, ry, z + 5 - k, x + 8, ry, z + 5 - k, "spruce_stairs[facing=north]"));
+      if (k > 0) {
+        run(
+            f(x - 8, ry, z - 4 + k, x - 8, ry, z + 4 - k, "spruce_planks"),
+            f(x + 8, ry, z - 4 + k, x + 8, ry, z + 4 - k, "spruce_planks"));
       }
     }
-    server.runCommand(f(x - 7, y + 9, z, x + 7, y + 9, z, "spruce_slab[type=bottom]"));
-    // Smoke hole above the hearth.
-    server.runCommand(f(x, y + 8, z - 1, x, y + 9, z + 1, "air"));
+    run(
+        f(x - 9, y + 8, z, x + 9, y + 8, z, "dark_oak_slab"),
+        s(x - 10, y + 8, z, "dark_oak_stairs[facing=west]"),
+        s(x + 10, y + 8, z, "dark_oak_stairs[facing=east]"),
+        // Smoke hole above the hearth.
+        f(x, y + 7, z - 1, x, y + 8, z + 1, "air"),
+        // Door, with a window over it, and windows along the sides.
+        s(x - 8, y + 1, z, "spruce_door[facing=east,half=lower]"),
+        s(x - 8, y + 2, z, "spruce_door[facing=east,half=upper]"),
+        s(x - 8, y + 5, z, "glass_pane"),
+        s(x - 8, y + 2, z - 2, "glass_pane"),
+        s(x - 8, y + 2, z + 2, "glass_pane"));
+    for (int side = -1; side <= 1; side += 2) {
+      for (int bay = -6; bay <= 6; bay += 4) {
+        run(
+            f(x + bay, y + 2, z + 4 * side, x + bay, y + 2, z + 4 * side, "glass_pane"),
+            s(
+                x + bay,
+                y + 1,
+                z + 5 * side,
+                "spruce_trapdoor[half=top,facing=" + (side < 0 ? "north" : "south") + "]"),
+            s(x + bay, y + 2, z + 5 * side, "potted_fern"));
+      }
+    }
+    run(
+        // Hearth, and tie beams carrying lanterns.
+        f(x - 1, y, z - 1, x + 1, y, z + 1, "cobblestone"),
+        s(x, y + 1, z, "campfire"),
+        f(x - 4, y + 4, z - 3, x - 4, y + 4, z + 3, "stripped_spruce_log[axis=z]"),
+        f(x + 4, y + 4, z - 3, x + 4, y + 4, z + 3, "stripped_spruce_log[axis=z]"),
+        s(x - 4, y + 3, z, "lantern[hanging=true]"),
+        s(x + 4, y + 3, z - 2, "lantern[hanging=true]"),
+        s(x + 4, y + 3, z + 2, "lantern[hanging=true]"),
+        // Benches and a rug by the fire.
+        s(x - 1, y + 1, z + 3, "spruce_stairs[facing=south]"),
+        s(x + 1, y + 1, z + 3, "spruce_stairs[facing=south]"),
+        s(x - 1, y + 1, z - 3, "spruce_stairs[facing=north]"),
+        s(x + 1, y + 1, z - 3, "spruce_stairs[facing=north]"),
+        f(x + 2, y + 1, z - 1, x + 4, y + 1, z + 1, "red_carpet"),
+        // Beds and stores at the far end.
+        s(x + 6, y + 1, z - 2, "red_bed[facing=east,part=foot]"),
+        s(x + 7, y + 1, z - 2, "red_bed[facing=east,part=head]"),
+        s(x + 6, y + 1, z + 2, "red_bed[facing=east,part=foot]"),
+        s(x + 7, y + 1, z + 2, "red_bed[facing=east,part=head]"),
+        s(x + 7, y + 1, z, "chest[facing=west]"),
+        s(x + 7, y + 1, z - 1, "barrel[facing=up]"),
+        s(x + 7, y + 2, z - 1, "lantern"),
+        s(x + 7, y + 1, z + 1, "barrel[facing=up]"),
+        s(x + 7, y + 2, z + 1, "potted_red_tulip"),
+        s(x + 7, y + 3, z, "red_wall_banner[facing=west]"),
+        f(x + 4, y + 1, z + 3, x + 4, y + 2, z + 3, "bookshelf"),
+        f(x + 4, y + 1, z - 3, x + 4, y + 2, z - 3, "bookshelf"),
+        // Kitchen by the door.
+        s(x - 6, y + 1, z - 3, "crafting_table"),
+        s(x - 5, y + 1, z - 3, "farmersdelight:spruce_cabinet[facing=south]"),
+        s(x - 5, y + 2, z - 3, "lantern"),
+        s(x - 6, y + 1, z + 3, "smoker[facing=north]"),
+        s(x - 5, y + 1, z + 3, "barrel[facing=up]"));
+    // The yard: a path to the door, lantern posts, a woodpile and hay, set on the ground as it lies.
+    for (int step = -20; step <= -9; step++) {
+      for (int dz = -1; dz <= 1; dz++) {
+        int px = x + step;
+        int pz = z + dz + (step < -14 ? 1 : 0);
+        run(s(px, top(px, pz), pz, "dirt_path"));
+      }
+    }
+    for (int[] post : new int[][] {{-10, -2}, {-10, 2}, {-16, 3}}) {
+      int px = x + post[0];
+      int pz = z + post[1];
+      int py = top(px, pz);
+      run(s(px, py + 1, pz, "spruce_fence"), s(px, py + 2, pz, "spruce_fence"));
+      run(s(px, py + 3, pz, "lantern"));
+    }
+    for (int[] log : new int[][] {{-3, 7}, {-2, 7}, {-1, 7}, {-3, 8}, {-2, 8}}) {
+      int px = x + log[0];
+      int pz = z + log[1];
+      run(s(px, top(px, pz) + 1, pz, "spruce_log[axis=x]"));
+    }
+    run(s(x - 2, top(x - 2, z + 7) + 1, z + 7, "spruce_log[axis=x]"));
+    for (int[] bale : new int[][] {{3, 7}, {4, 7}}) {
+      int px = x + bale[0];
+      int pz = z + bale[1];
+      run(s(px, top(px, pz) + 1, pz, "hay_block[axis=x]"));
+    }
   }
 
-  /** A lit nether portal facing along x, centred on (x, y, z). */
-  private static void buildPortal(TestServerContext server, int x, int y, int z) {
-    server.runCommand(f(x, y, z - 2, x, y + 4, z + 1, "obsidian"));
-    server.runCommand(f(x, y + 1, z - 1, x, y + 3, z, "nether_portal[axis=z]"));
+  /** A lit portal on a low mossy dais, facing west, with a chest beside it for the metal. */
+  private void buildPortal(BlockPos at) {
+    int x = at.getX();
+    int y = at.getY();
+    int z = at.getZ();
+    run(
+        f(x - 3, y + 1, z - 3, x + 2, y + 8, z + 4, "air"),
+        f(x - 3, y - 3, z - 3, x + 2, y, z + 4, "cobblestone"),
+        f(x - 3, y + 1, z - 3, x + 2, y + 1, z + 4, "stone_bricks"),
+        s(x - 3, y + 1, z - 2, "mossy_stone_bricks"),
+        s(x - 2, y + 1, z + 1, "mossy_stone_bricks"),
+        s(x - 1, y + 1, z - 1, "cracked_stone_bricks"),
+        s(x - 3, y + 1, z + 3, "mossy_stone_bricks"),
+        f(x - 4, y + 1, z - 1, x - 4, y + 1, z + 2, "stone_brick_stairs[facing=east]"),
+        f(x, y + 1, z - 1, x, y + 5, z + 2, "obsidian"),
+        f(x, y + 2, z, x, y + 4, z + 1, "nether_portal[axis=z]"),
+        f(x, y + 2, z - 3, x, y + 3, z - 3, "mossy_stone_brick_wall"),
+        s(x, y + 4, z - 3, "lantern"),
+        f(x, y + 2, z + 4, x, y + 3, z + 4, "mossy_stone_brick_wall"),
+        s(x, y + 4, z + 4, "lantern"),
+        s(x - 1, y + 2, z + 4, "chest[facing=west]"),
+        s(x - 1, y + 2, z - 3, "barrel[facing=up]"));
   }
 
   private static String f(int x1, int y1, int z1, int x2, int y2, int z2, String block) {
