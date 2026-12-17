@@ -6,7 +6,7 @@ hash = "c0839c2799ba44b74fdea9554486c9b786250372121f832f22759b4e73d495ab"
 
 [[files]]
 file = "config/staminaattributes/client.toml"
-hash = "3ee1a88b1455db3b42b7f08b8c420b39460246e71648587a543f5a54227394cd"
+hash = "b7dfa52b42e916e7327191e2d13a5f510136c9173bc1db73650907e978254cc4"
 
 [[files]]
 file = "mods/blocking-overhaul.pw.toml"

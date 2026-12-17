@@ -39,3 +39,9 @@ tasks.named('runClientGameTest') {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 }
+
+// Every game started from Gradle is silent, whatever environment Gradle itself has.
+tasks.withType(JavaExec).configureEach {
+	environment 'SDL_AUDIODRIVER', 'dummy'
+	environment 'ALSOFT_DRIVERS', 'null'
+}

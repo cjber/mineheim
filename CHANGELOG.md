@@ -5,6 +5,11 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Stamina shows as one short bar instead of rows of icons, so it no longer covers the portal message
+  and other text above the hotbar.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

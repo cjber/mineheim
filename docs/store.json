@@ -21,19 +21,19 @@
   "gallery": [
     {
       "file": "docs/screenshots/mineheim-1-longhouse.png",
-      "title": "A spruce longhouse with a smoke hole"
+      "title": "A spruce longhouse with smoke rising from the roof"
     },
     {
       "file": "docs/screenshots/mineheim-2-hearth.png",
-      "title": "Eating by the hearth"
+      "title": "Resting by the hearth with three food effects"
     },
     {
-      "file": "docs/screenshots/mineheim-3-rested.png",
-      "title": "Rested, with three food effects"
-    },
-    {
-      "file": "docs/screenshots/mineheim-4-inventory.png",
+      "file": "docs/screenshots/mineheim-3-inventory.png",
       "title": "Food and Rested effects in the inventory"
+    },
+    {
+      "file": "docs/screenshots/mineheim-4-stamina.png",
+      "title": "Fighting with the stamina bar part spent"
     },
     {
       "file": "docs/screenshots/mineheim-5-portal.png",
@@ -41,10 +41,22 @@
     },
     {
       "file": "docs/screenshots/mineheim-6-ship.png",
-      "title": "A ship at sea"
+      "title": "A cog under sail off the coast"
     },
     {
-      "file": "docs/screenshots/mineheim-7-map.png",
+      "file": "docs/screenshots/mineheim-7-skills.png",
+      "title": "The skills screen"
+    },
+    {
+      "file": "docs/screenshots/mineheim-8-cold.png",
+      "title": "Freezing in the snow"
+    },
+    {
+      "file": "docs/screenshots/mineheim-9-grave.png",
+      "title": "A grave holding what you dropped when you died"
+    },
+    {
+      "file": "docs/screenshots/mineheim-10-map.png",
       "title": "The world map"
     }
   ]

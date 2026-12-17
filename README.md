@@ -6,7 +6,7 @@ stamina, comfort and Rested, sailing, skills, and no metal through portals.
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
 [![Modrinth](https://img.shields.io/modrinth/dt/mineheim?logo=modrinth&label=Modrinth)](https://modrinth.com/modpack/mineheim)
 
-![A spruce longhouse at the edge of a taiga](docs/screenshots/mineheim-1-longhouse.png)
+![A spruce longhouse with smoke rising from the roof](docs/screenshots/mineheim-1-longhouse.png)
 
 ## What the pack plays like
 
@@ -28,21 +28,37 @@ stamina, comfort and Rested, sailing, skills, and no metal through portals.
 - **Graves.** When you die your items stay in a grave where you fell.
 - **Exploration.** Press M for a world map that fills in as you travel.
 
-Eating by the hearth, with three food effects and the Rested buff in the corner:
+Resting by the hearth, with the Rested buff and three food effects in the corner:
 
-![Rested and three food effects](docs/screenshots/mineheim-3-rested.png)
+![Resting by the hearth with three food effects](docs/screenshots/mineheim-2-hearth.png)
 
-Carrying an iron ingot into a portal stops you at the edge:
+Blocking in a fight, with the stamina bar part spent:
+
+![Fighting with the stamina bar part spent](docs/screenshots/mineheim-4-stamina.png)
+
+Carrying iron into a portal stops you at the edge:
 
 ![Metal cannot pass through portals](docs/screenshots/mineheim-5-portal.png)
 
-A small ship on the coast:
+A cog under sail off the coast:
 
-![A ship at sea](docs/screenshots/mineheim-6-ship.png)
+![A cog under sail off the coast](docs/screenshots/mineheim-6-ship.png)
+
+The skills screen, opened with R:
+
+![The skills screen](docs/screenshots/mineheim-7-skills.png)
+
+Freezing in the snow, a few steps from a campfire:
+
+![Freezing in the snow](docs/screenshots/mineheim-8-cold.png)
+
+The grave left where you died:
+
+![A grave holding what you dropped when you died](docs/screenshots/mineheim-9-grave.png)
 
 The world map fills in as you travel:
 
-![The world map](docs/screenshots/mineheim-7-map.png)
+![The world map](docs/screenshots/mineheim-10-map.png)
 
 ## Install
 
