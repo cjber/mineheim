@@ -1,4 +1,4 @@
-"""Installs a MineHeim .mrpack into a directory for one side, as a launcher or server host would.
+"""Installs a Mineheim .mrpack into a directory for one side, as a launcher or server host would.
 
 Downloads every file the side needs, checks each against its SHA-512 from the pack index, and copies
 the pack's overrides. Usage: install.py PACK.mrpack DEST --side server|client [--skip PREFIX ...]

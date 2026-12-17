@@ -3,7 +3,7 @@
 Apply these by hand on the CurseForge and Modrinth project pages. Nothing here is uploaded
 automatically.
 
-- **Name:** MineHeim
+- **Name:** Mineheim
 - **Summary:** A Valheim-style survival pack: food effects instead of hunger, stamina, comfort and
   Rested, sailing, and no metal through portals.
 - **Categories:** Adventure and RPG, Exploration, Hardcore (CurseForge); Adventure, Challenging
@@ -20,7 +20,7 @@ automatically.
   5. `docs/screenshots/mineheim-5-portal.png`: Metal cannot pass through portals.
   6. `docs/screenshots/mineheim-6-ship.png`: A ship at sea.
   7. `docs/screenshots/mineheim-7-map.png`: The world map.
-- **Files:** `MineHeim-<version>-curseforge.zip` to CurseForge and `MineHeim-<version>.mrpack` to
+- **Files:** `Mineheim-<version>-curseforge.zip` to CurseForge and `Mineheim-<version>.mrpack` to
   Modrinth, both from CI's `packs` artifact.
 - **CurseForge note:** CurseForge only accepts a jar that is not on CurseForge when it is on its
   approved non-CurseForge list. Smoky Firewood is not, so the CurseForge zip leaves it out (and

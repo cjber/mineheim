@@ -1,4 +1,4 @@
-MineHeim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, for players who want
+Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, for players who want
 Valheim's food, stamina, comfort, sailing and portal rules in Minecraft.
 
 ## What the pack plays like

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "mineheim-capture",
   "version": "1.0.0",
-  "name": "MineHeim captures",
+  "name": "Mineheim captures",
   "environment": "*",
   "entrypoints": {
     "fabric-client-gametest": [

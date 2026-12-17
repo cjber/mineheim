@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml)
-pack="build/dist/MineHeim-$version.mrpack"
+pack="build/dist/Mineheim-$version.mrpack"
 [ -f "$pack" ] || { echo "missing $pack: run scripts/build.sh first" >&2; exit 1; }
 
 rm -rf capture/build/pack-client
