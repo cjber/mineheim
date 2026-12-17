@@ -109,12 +109,11 @@ public class Captures implements FabricClientGameTest {
   /** The homestead from the water, from the hill to its west and from the shore below it. */
   private void homestead() {
     double[][] views = {
-      {4812, 68, -9549, 4858, 75, -9577, 45},
       {4818, 75, -9570, 4866, 77, -9582, 50},
-      {4842, 65.5, -9552, 4868, 72, -9579, 50},
+      {4818, 75, -9570, 4866, 77, -9577.6, 46},
     };
-    String[] names = {"water", "hill", "shore"};
-    int[] times = {11700, 12200, 12550};
+    String[] names = {"hill", "hill-near"};
+    int[] times = {12000, 12200};
     shaders(true);
     for (int time : times) {
       for (int i = 0; i < views.length; i++) {

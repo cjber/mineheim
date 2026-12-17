@@ -447,8 +447,8 @@ final class Homestead {
           set(x, y, z, "water");
         } else {
           set(x, y, z, "farmland[moisture=7]");
-          String crop = z < north + 3 ? "wheat[age=" + (5 + random.nextInt(3)) + "]" : "carrots[age=7]";
-          set(x, y + 1, z, x > west + 4 ? "farmersdelight:cabbages[age=7]" : crop);
+          // Wheat and carrots set here are gone by the time the shot is taken; cabbages and berries stay.
+          set(x, y + 1, z, x > west + 3 ? "farmersdelight:cabbages[age=7]" : "sweet_berry_bush[age=3]");
         }
       }
     }
@@ -486,6 +486,10 @@ final class Homestead {
     raider(JETTY + 0.4, DECK + 1, -9563.5, 150, "iron", "diamond_axe");
     raider(JETTY - 0.3, DECK + 1, -9566.5, -20, "chainmail", "iron_axe");
     raider(WEST - 3.5, FLOOR + 1, RIDGE + 1.5, 60, "iron", "iron_axe");
+    // Near enough to the hill camera to read at thumbnail size, at different depths.
+    raider(4833.5, top(4833, -9579) + 1, -9578.5, 70, "iron", "iron_axe");
+    raider(4838.5, top(4838, -9575) + 1, -9574.5, 110, "chainmail", "diamond_axe");
+    raider(4843.5, top(4843, -9577) + 1, -9576.5, -40, "iron", "iron_axe");
   }
 
   void raider(double x, double y, double z, float yaw, String metal, String weapon) {
