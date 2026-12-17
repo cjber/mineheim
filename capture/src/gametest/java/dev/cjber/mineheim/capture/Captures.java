@@ -93,23 +93,27 @@ public class Captures implements FabricClientGameTest {
               + (Homestead.JETTY_END - 4)
               + " {Rotation:[0f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}");
 
-      // First launch: the shader is off.
-      rest();
-      screens();
-      stamina();
-      portal();
-      map();
-
-      shaders(true);
-      view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
-      view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
-      hearth();
-      grave();
-      cold();
-
       // Xaero's World Map deadlocks the Fabric client gametest disconnect (the render thread waits
       // in IntegratedServer.halt while the server thread waits for the next test phase), so the
-      // run ends here once every screenshot is saved.
+      // run ends here, failing if a scene threw.
+      try {
+        // The shader is off at first launch, and for the screens.
+        rest();
+        screens();
+        stamina();
+        portal();
+
+        shaders(true);
+        view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
+        view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
+        hearth();
+        grave();
+        cold();
+        map();
+      } catch (Throwable failure) {
+        failure.printStackTrace();
+        Runtime.getRuntime().halt(1);
+      }
       Runtime.getRuntime().halt(0);
     }
   }
@@ -265,13 +269,22 @@ public class Captures implements FabricClientGameTest {
     camera(CameraType.FIRST_PERSON);
   }
 
-  /** The world map after walking the land around the homestead. */
+  /**
+   * The world map after walking the land around the homestead. It is a screen, so it is taken with
+   * the shader off and a short view distance, which loads each stop of the walk quickly.
+   */
   private void map() {
-    run("gamemode spectator @a");
+    shaders(false);
+    context.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(8);
+          mc.options.broadcastOptions();
+        });
+    run("gamemode spectator @a", "weather clear");
     for (int dx = -192; dx <= 192; dx += 128) {
       for (int dz = -128; dz <= 128; dz += 128) {
         run(tp(4855 + dx, 130, -9580 + dz));
-        settle(50);
+        context.waitTicks(100);
       }
     }
     run("gamemode survival @a", tp(4838.5, top(4838, -9594) + 1, -9593.5));
@@ -401,6 +414,7 @@ public class Captures implements FabricClientGameTest {
     // Enough frames for the shader's antialiasing and exposure to settle.
     context.waitTicks(16);
     save(name);
+    System.out.println("saved " + name);
     context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
     context.runOnClient(mc -> mc.options.hideGui = false);
   }
@@ -500,8 +514,7 @@ public class Captures implements FabricClientGameTest {
   }
 
   private void settle(int ticks) {
-    context.waitTicks(5);
-    world.getClientLevel().waitForChunksRender();
+    drawn();
     context.waitTicks(ticks);
   }
 
