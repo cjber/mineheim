@@ -5,6 +5,10 @@ file = "config/experienceskills-common.json5"
 hash = "c0839c2799ba44b74fdea9554486c9b786250372121f832f22759b4e73d495ab"
 
 [[files]]
+file = "config/staminaattributes/client.toml"
+hash = "3ee1a88b1455db3b42b7f08b8c420b39460246e71648587a543f5a54227394cd"
+
+[[files]]
 file = "mods/blocking-overhaul.pw.toml"
 hash = "bb3e37c878be3b4d51d4dab81b36985784af59ae7f1ecfbf014db37431e0b1c8"
 metafile = true
