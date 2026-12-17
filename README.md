@@ -1,11 +1,11 @@
 # MineHeim
 
-A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, for players who want Valheim's food,
-stamina, comfort, sailing and portal rules in Minecraft.
+A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buffs instead of hunger,
+stamina, comfort and Rested, sailing, skills, and no metal through portals.
 
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
 
-![A spruce longhouse with a central hearth](docs/screenshots/mineheim-1-longhouse.png)
+![A spruce longhouse at the edge of a taiga](docs/screenshots/mineheim-1-longhouse.png)
 
 ## What the pack plays like
 
@@ -27,11 +27,21 @@ stamina, comfort, sailing and portal rules in Minecraft.
 - **Graves.** When you die your items stay in a grave where you fell.
 - **Exploration.** Press M for a world map that fills in as you travel.
 
-| | |
-| --- | --- |
-| ![Eating by the hearth](docs/screenshots/mineheim-2-hearth.png) | ![Rested and three food effects](docs/screenshots/mineheim-3-rested.png) |
-| ![Food and Rested effects in the inventory](docs/screenshots/mineheim-4-inventory.png) | ![Metal cannot pass through portals](docs/screenshots/mineheim-5-portal.png) |
-| ![A ship at sea](docs/screenshots/mineheim-6-ship.png) | ![The world map](docs/screenshots/mineheim-7-map.png) |
+Eating by the hearth, with three food effects and the Rested buff in the corner:
+
+![Rested and three food effects](docs/screenshots/mineheim-3-rested.png)
+
+Carrying an iron ingot into a portal stops you at the edge:
+
+![Metal cannot pass through portals](docs/screenshots/mineheim-5-portal.png)
+
+A small ship on the coast:
+
+![A ship at sea](docs/screenshots/mineheim-6-ship.png)
+
+The world map fills in as you travel:
+
+![The world map](docs/screenshots/mineheim-7-map.png)
 
 ## Install
 
