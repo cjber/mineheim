@@ -9,8 +9,6 @@ Valheim's food, stamina, comfort, sailing and portal rules in Minecraft.
   parries the attack.
 - **Comfort and Rested.** Furnish your home to raise its comfort. Stay by the fire under a roof, or
   sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is.
-- **Smoke.** Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs
-  a smoke hole or a chimney.
 - **Metal stays in its world.** Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks
   cannot go through a portal. Leave them in a chest before you step through.
 - **Sailing.** Build ships and sail the coast to reach new land.
@@ -42,7 +40,6 @@ server.
 - [Shippy Ships](https://modrinth.com/mod/shippy-ships) by Caesius_Leo (Custom (modpacks allowed with credit))
 - [Ingenium API](https://modrinth.com/mod/ingeniumapi) by Caesius_Leo (MIT)
 - [Treeliable](https://modrinth.com/mod/treeliable) by evanbones (MIT)
-- [Smoky Firewood](https://modrinth.com/mod/smoky-firewood) by GeoRgiO (MIT)
 - [Frostiful](https://modrinth.com/mod/frostiful) by TheDeathlyCow (LGPL-3.0)
 - [Thermoo](https://modrinth.com/mod/thermoo) by TheDeathlyCow (LGPL-3.0)
 - [The Graveyard](https://modrinth.com/mod/the-graveyard-fabric) by finallion (GPL-3.0)

@@ -1,0 +1,112 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write # creates the GitHub release
+    env:
+      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
+      CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-disabled: true
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Install packwiz
+        run: |
+          go install github.com/packwiz/packwiz@v0.0.0-20261014010756-170b22d78595
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Check the tag, the project ids and the changelog
+        id: version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml)
+          minecraft=$(sed -n 's/^minecraft = "\(.*\)"$/\1/p' pack/pack.toml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version = $version in pack/pack.toml."
+            exit 1
+          fi
+          if [ -z "$MODRINTH_PROJECT_ID" ]; then
+            echo "::error::Set the MODRINTH_PROJECT_ID repository variable."
+            exit 1
+          fi
+          awk -v v="$version" '/^## \[/ { on = index($0, "## [" v "]") == 1; next } on' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no section for $version."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
+      - name: Build the Modrinth and CurseForge packs
+        run: scripts/build.sh
+      - name: Publish on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          files=("build/dist/MineHeim-$VERSION.mrpack")
+          if [ -n "$CURSEFORGE_PROJECT_ID" ]; then
+            files+=("build/dist/MineHeim-$VERSION-curseforge.zip")
+          fi
+          gh release create "$GITHUB_REF_NAME" --title "MineHeim $VERSION" --notes-file notes.md "${files[@]}"
+      - name: Upload to Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          MINECRAFT: ${{ steps.version.outputs.minecraft }}
+        run: |
+          data=$(jq -n --rawfile notes notes.md --arg project "$MODRINTH_PROJECT_ID" --arg version "$VERSION" \
+            --arg mc "$MINECRAFT" '{
+              project_id: $project, name: ("MineHeim " + $version), version_number: $version, changelog: $notes,
+              dependencies: [], game_versions: [$mc], version_type: "release", loaders: ["fabric"],
+              featured: true, file_parts: ["file"]}')
+          curl -fsS -H "Authorization: $MODRINTH_TOKEN" -H "User-Agent: cjber/mineheim release workflow" \
+            --form-string "data=$data" -F "file=@build/dist/MineHeim-$VERSION.mrpack;type=application/x-modrinth-modpack+zip" \
+            https://api.modrinth.com/v2/version
+      - name: Upload to CurseForge
+        if: env.CURSEFORGE_PROJECT_ID != ''
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+          MINECRAFT: ${{ steps.version.outputs.minecraft }}
+        run: |
+          api=https://minecraft.curseforge.com/api
+          types=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/version-types")
+          versions=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/versions")
+          # The file is tagged with its Minecraft version and its loader.
+          ids=$(jq -c --argjson types "$types" --arg mc "$MINECRAFT" '
+            ($types | map({key: (.id | tostring), value: .slug}) | from_entries) as $slug
+            | map(select(
+                ($slug[.gameVersionTypeID | tostring] // "" | startswith("minecraft-")) and .name == $mc
+                or ($slug[.gameVersionTypeID | tostring] == "modloader" and .name == "Fabric")))
+            | map(.id)' <<< "$versions")
+          if [ "$(jq length <<< "$ids")" -ne 2 ]; then
+            echo "::error::Expected 2 CurseForge game versions for Minecraft $MINECRAFT and Fabric; found $ids."
+            exit 1
+          fi
+          metadata=$(jq -n --rawfile notes notes.md --argjson ids "$ids" --arg name "MineHeim $VERSION" '{
+            changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release"}')
+          curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" \
+            -F "file=@build/dist/MineHeim-$VERSION-curseforge.zip" "$api/projects/$CURSEFORGE_PROJECT_ID/upload-file"

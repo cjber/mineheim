@@ -5,6 +5,8 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
 ### Added
 
 - The MineHeim pack for Minecraft 26.1.2 on Fabric: food effects in place of hunger, stamina and
