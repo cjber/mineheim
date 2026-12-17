@@ -17,6 +17,8 @@ Valheim's food, stamina, comfort, sailing and portal rules in Minecraft.
 - **Cold.** Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
 - **Graves.** When you die your items stay in a grave where you fell.
 - **Exploration.** Press M for a world map that fills in as you travel.
+- **A shader, if you want it.** Iris and the Complementary Reimagined shader by EminGT come with the
+  pack, switched off. Press K in a world to turn the shader on or off.
 
 ## Install
 
@@ -56,7 +58,11 @@ server.
 - [Fzzy Config](https://modrinth.com/mod/fzzy-config) by fzzyhmstrs (TDL-M)
 - [Mod Menu](https://modrinth.com/mod/modmenu) by TerraformersMC (MIT)
 - [Sodium](https://modrinth.com/mod/sodium) by CaffeineMC (Polyform Shield 1.0.0)
+- [Iris Shaders](https://modrinth.com/mod/iris) by coderbot and IMS (LGPL-3.0)
+- [Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined) by EminGT ([Complementary License 1.8](https://github.com/ComplementaryDevelopment/ComplementaryReimagined/blob/main/License.txt))
 - [Lithium](https://modrinth.com/mod/lithium) by CaffeineMC (LGPL-3.0)
 - [FerriteCore](https://modrinth.com/mod/ferrite-core) by malte0811 (MIT)
+
+Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 Each mod keeps its own licence. Thank you to every author above.

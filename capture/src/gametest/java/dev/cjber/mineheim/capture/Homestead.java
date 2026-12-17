@@ -294,6 +294,33 @@ final class Homestead {
         set(x, FLOOR + 5, RIDGE + 2 * side, "dark_oak_slab[type=top]");
       }
     }
+    // Benches face the fire from both sides.
+    for (int x = HEARTH - 2; x <= HEARTH + 2; x++) {
+      set(x, FLOOR + 1, RIDGE - 2, "spruce_stairs[facing=north]");
+      set(x, FLOOR + 1, RIDGE + 2, "spruce_stairs[facing=south]");
+    }
+    // Beds, stores and the chieftain's banner at the far end.
+    for (int side = -1; side <= 1; side += 2) {
+      set(EAST - 2, FLOOR + 1, RIDGE + 3 * side, "red_bed[facing=east,part=foot]");
+      set(EAST - 1, FLOOR + 1, RIDGE + 3 * side, "red_bed[facing=east,part=head]");
+      set(EAST - 1, FLOOR + 1, RIDGE + side, "barrel[facing=up]");
+      set(EAST - 1, FLOOR + 2, RIDGE + side, "lantern");
+    }
+    set(EAST - 1, FLOOR + 1, RIDGE, "chest[facing=west]");
+    banner(EAST - 1, FLOOR + 3, RIDGE, "west");
+    // Shields, axes and trophies on the top beam of both long walls, over the windows.
+    for (int z : new int[] {NORTH + 1, SOUTH - 1}) {
+      int facing = z < RIDGE ? 3 : 2;
+      String skull = "skeleton_wall_skull[facing=" + (z < RIDGE ? "south" : "north") + "]";
+      for (int x = WEST + 6; x < EAST - 1; x += 4) {
+        if ((x - WEST) % 8 == 6) {
+          frame(x, FLOOR + 4, z, facing);
+        } else {
+          hang(x, FLOOR + 4, z, facing, "{id:iron_axe}", 1);
+        }
+        set(x - 2, FLOOR + 4, z, skull);
+      }
+    }
   }
 
   /** A thatched store with crossed gable beams. */
@@ -479,8 +506,11 @@ final class Homestead {
     }
   }
 
-  /** Two raiders on the jetty and one at the door, standing still. */
+  /** Raiders by the hearth, on the jetty and at the door, standing still. */
   void raiders() {
+    // Two of the crew by the hearth, facing down the hall.
+    raider(HEARTH + 3.5, FLOOR + 1, RIDGE - 0.5, 90, "iron", "iron_axe");
+    raider(HEARTH + 3.5, FLOOR + 1, RIDGE + 2.5, 90, "chainmail", "iron_axe");
     raider(JETTY + 0.4, DECK + 1, -9563.5, 150, "iron", "diamond_axe");
     raider(JETTY - 0.3, DECK + 1, -9566.5, -20, "chainmail", "iron_axe");
     raider(WEST - 3.5, FLOOR + 1, RIDGE + 1.5, 60, "iron", "iron_axe");
@@ -502,10 +532,22 @@ final class Homestead {
             + "]{patterns:[{pattern:\"minecraft:border\",color:black},{pattern:\"minecraft:rhombus\",color:white},{pattern:\"minecraft:straight_cross\",color:black}]}");
   }
 
+  /** A painted shield in an invisible frame. */
   private void frame(int x, int y, int z, int facing) {
+    hang(
+        x,
+        y,
+        z,
+        facing,
+        "{id:shield,components:{base_color:%s,banner_patterns:[{pattern:cross,color:black}]}}"
+            .formatted(random.nextBoolean() ? "red" : "white"),
+        0);
+  }
+
+  private void hang(int x, int y, int z, int facing, String item, int rotation) {
     run(
-        "summon item_frame %d %d %d {Invisible:1b,Facing:%db,Item:{id:shield,components:{base_color:%s,banner_patterns:[{pattern:cross,color:black}]}}}"
-            .formatted(x, y, z, facing, random.nextBoolean() ? "red" : "white"));
+        "summon item_frame %d %d %d {Invisible:1b,Facing:%db,ItemRotation:%db,Item:%s}"
+            .formatted(x, y, z, facing, rotation, item));
   }
 
   private String stone() {

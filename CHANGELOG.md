@@ -12,6 +12,7 @@ All notable changes to this pack are documented here. The format follows
 ### Changed
 
 - Sodium 0.9.2 in place of 0.9.4, the newest version that works with Iris.
+- A new pack icon: a painted round shield over two crossed axes.
 
 ### Fixed
 

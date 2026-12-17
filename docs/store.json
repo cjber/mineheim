@@ -20,44 +20,44 @@
   "license": "MIT",
   "gallery": [
     {
-      "file": "docs/screenshots/mineheim-1-longhouse.png",
-      "title": "A spruce longhouse with smoke rising from the roof"
+      "file": "docs/screenshots/mineheim-1-homestead.png",
+      "title": "A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-2-hearth.png",
-      "title": "Resting by the hearth with three food effects"
+      "title": "Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-3-inventory.png",
-      "title": "Food and Rested effects in the inventory"
+      "title": "Three food effects and Rested in the inventory"
     },
     {
       "file": "docs/screenshots/mineheim-4-stamina.png",
-      "title": "Fighting with the stamina bar part spent"
+      "title": "A fight below the longhouse, the stamina bar part spent"
     },
     {
       "file": "docs/screenshots/mineheim-5-portal.png",
-      "title": "Metal cannot pass through portals"
+      "title": "Iron is stopped at a portal in a ring of standing stones"
     },
     {
       "file": "docs/screenshots/mineheim-6-ship.png",
-      "title": "A cog under sail off the coast"
+      "title": "A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-7-skills.png",
-      "title": "The skills screen"
+      "title": "The skills screen, opened with R"
     },
     {
       "file": "docs/screenshots/mineheim-8-cold.png",
-      "title": "Freezing in the snow"
+      "title": "Freezing in a snowstorm on the mountains above the fjord, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-9-grave.png",
-      "title": "A grave holding what you dropped when you died"
+      "title": "A grave in the dark woods, holding what you carried when you died, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-10-map.png",
-      "title": "The world map"
+      "title": "The world map, opened with M"
     }
   ]
 }
