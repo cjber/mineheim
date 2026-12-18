@@ -11,4 +11,4 @@ if [ ! -d build/regional-resources ]; then
 fi
 git -C build/regional-resources fetch --quiet origin "$regional_ref"
 git -C build/regional-resources -c advice.detachedHead=false checkout --quiet "$regional_ref"
-(cd build/regional-resources && ./gradlew --no-daemon --console=plain build)
+(cd build/regional-resources && ./gradlew --no-daemon --console=plain jar)
