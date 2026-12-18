@@ -2,8 +2,6 @@ package dev.cjber.mineheimislands.gametest;
 
 import dev.cjber.mineheimislands.IslandSpawn;
 import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -36,75 +34,6 @@ public final class IslandsGameTest {
   private static final int GRID_RADIUS = 2048;
   private static final int MIN_OPEN_SEA = 64;
 
-  private static final Map<String, String> TIER = new HashMap<>();
-
-  static {
-    for (String b :
-        new String[] {
-          "plains",
-          "sunflower_plains",
-          "meadow",
-          "forest",
-          "flower_forest",
-          "birch_forest",
-          "old_growth_birch_forest",
-          "cherry_grove",
-          "beach",
-          "snowy_beach",
-          "snowy_plains",
-          "ice_spikes",
-          "stony_shore",
-          "mushroom_fields"
-        }) {
-      TIER.put("minecraft:" + b, "Meadows");
-    }
-    for (String b :
-        new String[] {
-          "dark_forest",
-          "pale_garden",
-          "taiga",
-          "old_growth_pine_taiga",
-          "old_growth_spruce_taiga",
-          "snowy_taiga"
-        }) {
-      TIER.put("minecraft:" + b, "Black Forest");
-    }
-    for (String b : new String[] {"swamp", "mangrove_swamp"}) {
-      TIER.put("minecraft:" + b, "Swamp");
-    }
-    for (String b :
-        new String[] {
-          "grove",
-          "snowy_slopes",
-          "jagged_peaks",
-          "frozen_peaks",
-          "stony_peaks",
-          "windswept_hills",
-          "windswept_forest",
-          "windswept_gravelly_hills",
-          "deep_dark",
-          "dripstone_caves",
-          "lush_caves"
-        }) {
-      TIER.put("minecraft:" + b, "Mountains");
-    }
-    for (String b :
-        new String[] {
-          "savanna",
-          "savanna_plateau",
-          "windswept_savanna",
-          "badlands",
-          "eroded_badlands",
-          "wooded_badlands",
-          "desert",
-          "jungle",
-          "sparse_jungle",
-          "bamboo_jungle"
-        }) {
-      TIER.put("minecraft:" + b, "Plains");
-    }
-  }
-
   @GameTest(maxTicks = 2400)
   public void spawnIsOnMeadowsLand(GameTestHelper test) {
     ServerLevel level = islandsLevel(test);
@@ -131,7 +60,7 @@ public final class IslandsGameTest {
       Identifier biome =
           biome(generator.getBiomeSource(), random, spawn.getX(), height, spawn.getZ());
       test.assertTrue(
-          "Meadows".equals(TIER.get(biome.toString())),
+          Tiers.MEADOWS.equals(Tiers.TIER_OF.get(biome.toString())),
           "seed " + seed + " spawn biome is " + biome + ", not a Meadows biome");
     }
     test.succeed();
@@ -178,7 +107,7 @@ public final class IslandsGameTest {
       }
     }
 
-    for (String tier : new String[] {"Black Forest", "Swamp", "Mountains", "Plains"}) {
+    for (String tier : Tiers.LATER) {
       Cell nearest = null;
       long nearestSq = Long.MAX_VALUE;
       for (int i = 0; i < size; i++) {
@@ -279,7 +208,7 @@ public final class IslandsGameTest {
     int height = height(generator, level, random, x, z);
     int y = Math.max(height, generator.getSeaLevel() + 1);
     Identifier biome = biome(generator.getBiomeSource(), random, x, y, z);
-    return new Cell(x, z, height, biome.toString(), TIER.get(biome.toString()));
+    return new Cell(x, z, height, biome.toString(), Tiers.TIER_OF.get(biome.toString()));
   }
 
   private static ServerLevel islandsLevel(GameTestHelper test) {

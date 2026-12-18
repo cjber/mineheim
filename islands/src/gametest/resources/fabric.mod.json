@@ -6,7 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "dev.cjber.mineheimislands.gametest.IslandsGameTest"
+      "dev.cjber.mineheimislands.gametest.IslandsGameTest",
+      "dev.cjber.mineheimislands.gametest.TierOresGameTest"
     ]
   }
 }

@@ -1,7 +1,8 @@
 ![Mineheim, the longhouse and its jetty on a fjord at dusk: an in-game capture with the title set over it](media/header.png)
 
-A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buffs instead of hunger,
-stamina, comfort and Rested, sailing, skills, mead to brew, and no metal through portals.
+A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: an island world with ores tied to
+biome tiers, timed food buffs instead of hunger, stamina, comfort and Rested, sailing, skills, mead to
+brew, and no metal through portals.
 
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
 [![Modrinth](https://img.shields.io/modrinth/dt/mineheim?logo=modrinth&label=Modrinth)](https://modrinth.com/modpack/mineheim)
@@ -55,6 +56,22 @@ Build ships and sail the coast to reach new land.
 ![A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-6-ship.png)
 
 A cog under sail by the jetty.
+
+## Islands
+
+Every new world is an archipelago of islands a few hundred to a couple of thousand blocks across, separated by open sea. You start on land near the Meadows tier, and the later tiers lie on islands across the water, so reaching them takes a cog.
+
+![An island coast seen from the deck of a cog under sail, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-12-island-coast.png)
+
+An island coast from the deck of a cog.
+
+## Ores by biome
+
+Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore.
+
+![Copper ore in a taiga outcrop on a Black Forest island](docs/screenshots/mineheim-13-copper-ore.png)
+
+Copper ore in a taiga outcrop, the first metal tier.
 
 ## Skills
 
@@ -133,6 +150,8 @@ Every player needs the same pack version as the server.
 | [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
+| [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |
+| [Regional Resources](https://github.com/cjber/regional-resources) | cjber | MIT | Locks ores to seeded regions and the biome tiers |
 | [Food Overhaul](https://modrinth.com/mod/food-overhaul) | TheRedBrain | MIT | Foods give timed effects instead of filling a hunger bar; up to three at once |
 | [Food Overhaul - Vanilla Foods](https://modrinth.com/mod/food-overhaul-vanilla-foods) | TheRedBrain | MIT | Food Overhaul effects for vanilla foods |
 | [Food Overhaul - Farmer's Delight](https://modrinth.com/mod/food-overhaul-farmers-delight) | TheRedBrain | MIT | Food Overhaul effects for Farmer's Delight meals |
@@ -172,20 +191,20 @@ Sodium is held at 0.9.2, because newer versions do not start with the bundled Ir
 The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the three mods made for Mineheim, which ship inside the pack until they are
+official download, except the five mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the three Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+builds the five Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
 `build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 
 ## Licence
 
-The pack's own files, No Ore Through Portals and Mineheim Mead are under the MIT licence. Each mod keeps its own
+The pack's own files, No Ore Through Portals, Mineheim Islands and Mineheim Mead are under the MIT licence. Each mod keeps its own
 licence, listed above.
 
 ## Support

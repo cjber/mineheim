@@ -15,10 +15,14 @@ fabricApi {
 	}
 }
 
+def regionalJar = fileTree(dir: '../build/regional-resources/build/libs', include: 'regional-resources-*.jar')
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	gametestImplementation regionalJar
+	gametestRuntimeOnly regionalJar
 }
 
 processResources {
@@ -55,6 +59,20 @@ spotless {
 		target 'src/**/*.java'
 		googleJavaFormat('2.0.0')
 	}
+}
+
+// Each run starts from fresh terrain, with the pack's Regional Resources config.
+tasks.register('freshGameTestWorld', Delete) {
+	delete 'build/run/gameTest/world'
+}
+tasks.register('prepareGameTestConfig', Copy) {
+	dependsOn 'freshGameTestWorld'
+	from '../pack/config/regional-resources.json'
+	into 'build/run/gameTest/config'
+}
+tasks.matching { it.name == 'runGameTest' }.configureEach {
+	dependsOn 'prepareGameTestConfig'
+	mustRunAfter 'prepareGameTestConfig'
 }
 
 // Every game started from Gradle is silent, whatever environment Gradle itself has.

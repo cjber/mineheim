@@ -43,6 +43,11 @@ jobs:
       - name: Check and test Mineheim Mead
         working-directory: mead
         run: ./gradlew --console=plain spotlessCheck runGametest
+      - name: Build Regional Resources for the Islands gametests
+        run: scripts/regional-source.sh
+      - name: Check and test Mineheim Islands
+        working-directory: islands
+        run: ./gradlew --console=plain spotlessCheck runGametest
       - name: Check the pack index matches its files
         working-directory: pack
         run: |

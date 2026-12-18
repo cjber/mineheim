@@ -70,7 +70,7 @@ public class Captures implements FabricClientGameTest {
           "weather clear",
           "time set 12000",
           "gamemode spectator @a",
-          tp(4855, 80, -9580));
+          tp(2950, 80, 1815));
       context.runOnClient(
           mc -> {
             mc.options.renderDistance().set(24);
@@ -114,9 +114,15 @@ public class Captures implements FabricClientGameTest {
 
         shaders(true);
         if (scene("homestead")) {
-          view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
-          view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
+          view("1-homestead", 12200, 2913, 75, 1825, 2961, 77, 1813);
+          view("6-ship", 12200, 2937, 65.5, 1843, 2963, 72, 1816);
           header();
+        }
+        if (scene("island")) {
+          island();
+        }
+        if (scene("ore")) {
+          ore();
         }
         if (scene("hearth")) {
           hearth();
@@ -162,7 +168,7 @@ public class Captures implements FabricClientGameTest {
    * longhouse up the bank on the right, open sky on the left for the title scripts/header.py sets.
    */
   private void header() {
-    run("gamemode spectator @a", "time set 12200", look(4882, 65, -9538, 4851, 75.4, -9582.5));
+    run("gamemode spectator @a", "time set 12200", look(2977, 65, 1857, 2946, 75.4, 1812.5));
     context.runOnClient(mc -> mc.options.fov().set(31));
     drawn();
     frame("header", false, 1920, 640, -1, -1);
@@ -261,14 +267,14 @@ public class Captures implements FabricClientGameTest {
 
   /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
   private void stamina() {
-    int ground = top(4837, -9593);
-    double ahead = Math.atan2(Homestead.RIDGE + 0.5 - -9592.5, Homestead.WEST + 0.5 - 4837.5);
+    int ground = top(2932, 1802);
+    double ahead = Math.atan2(Homestead.RIDGE + 0.5 - 1802.5, Homestead.WEST + 0.5 - 2932.5);
     // Cut the bank on the left down to a gentle slope and clear the stone beside the player, so the
     // ground between the camera and the house is open.
-    for (int bx = 4830; bx <= 4842; bx++) {
-      for (int bz = -9602; bz <= -9584; bz++) {
-        double dx = bx + 0.5 - 4837.5;
-        double dz = bz + 0.5 - -9592.5;
+    for (int bx = 2925; bx <= 2937; bx++) {
+      for (int bz = 1793; bz <= 1811; bz++) {
+        double dx = bx + 0.5 - 2932.5;
+        double dz = bz + 0.5 - 1802.5;
         double forward = dx * Math.cos(ahead) + dz * Math.sin(ahead);
         double left = dx * Math.sin(ahead) - dz * Math.cos(ahead);
         // On the right the raised edge of the path runs on toward the door.
@@ -284,31 +290,31 @@ public class Captures implements FabricClientGameTest {
       }
     }
     // The cut takes the homestead's torch post on the bank with it, so it goes back on the new ground.
-    int post = top(4837, -9596);
+    int post = top(2932, 1799);
     run(
-        f(4837, post + 1, -9596, 4837, post + 2, -9596, "spruce_fence"),
-        s(4837, post + 3, -9596, "torch"));
+        f(2932, post + 1, 1799, 2932, post + 2, 1799, "spruce_fence"),
+        s(2932, post + 3, 1799, "torch"));
     // The enemy closes in from the left, nearer the camera than the player, so the two stand apart
     // in the frame.
     double side = ahead - Math.toRadians(60);
-    double foeX = 4837.5 + 2 * Math.cos(side);
-    double foeZ = -9592.5 + 2 * Math.sin(side);
+    double foeX = 2932.5 + 2 * Math.cos(side);
+    double foeZ = 1802.5 + 2 * Math.sin(side);
     int foe = top((int) Math.floor(foeX), (int) Math.floor(foeZ));
-    float foeYaw = (float) Math.toDegrees(Math.atan2(-(4837.5 - foeX), -9592.5 - foeZ));
+    float foeYaw = (float) Math.toDegrees(Math.atan2(-(2932.5 - foeX), 1802.5 - foeZ));
     run(
         "time set 12900",
         // Nothing in the off hand, so the shield does not cover the enemy.
         "item replace entity @a weapon.offhand with air",
         "item replace entity @a hotbar.0 with iron_axe",
         // Bushes and tall grass on the bank would fill the corner of the frame behind the player.
-        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:leaves"),
-        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:replaceable"),
+        f(2926, ground - 2, 1796, 2934, ground + 6, 1807, "air replace #minecraft:leaves"),
+        f(2926, ground - 2, 1796, 2934, ground + 6, 1807, "air replace #minecraft:replaceable"),
         "attribute @p camera_distance base set 3.5",
         // Toward the door, with the enemy off to the left of the player rather than behind them.
         look(
-            4837.5,
+            2932.5,
             ground + 1,
-            -9592.5,
+            1802.5,
             Homestead.WEST + 0.5,
             Homestead.FLOOR + 2,
             Homestead.RIDGE + 0.5));
@@ -341,6 +347,82 @@ public class Captures implements FabricClientGameTest {
     camera(CameraType.FIRST_PERSON);
   }
 
+  /** An island coast seen from the deck of a cog standing offshore. */
+  private void island() {
+    int shipX = Homestead.JETTY - 20;
+    int shipZ = Homestead.JETTY_END + 45;
+    run(
+        "summon shippy-ships:spruce_cog "
+            + shipX
+            + " 63 "
+            + shipZ
+            + " {Rotation:[180f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}",
+        "gamemode spectator @a",
+        "time set 12300",
+        look(
+            shipX - 2.5,
+            68,
+            shipZ - 8,
+            Homestead.JETTY - 5,
+            Homestead.FLOOR + 4,
+            Homestead.JETTY_END - 22));
+    context.runOnClient(mc -> mc.options.fov().set(58));
+    drawn();
+    shot("12-island-coast", false);
+  }
+
+  /** Copper ore exposed in a taiga outcrop, the Black Forest tier's metal. */
+  private void ore() {
+    BlockPos site =
+        server.computeOnServer(
+            s -> clearing(s.overworld(), Homestead.WEST - 40, Homestead.RIDGE - 55, 4, false));
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    run(
+        f(x - 4, y + 1, z - 3, x + 4, y + 7, z + 10, "air replace #minecraft:leaves"),
+        f(x - 4, y + 1, z - 3, x + 4, y + 7, z + 10, "air replace #minecraft:replaceable"),
+        // A low mossy boulder with a copper vein showing on its south face.
+        f(x - 3, y, z - 3, x + 3, y + 2, z - 1, "stone"),
+        f(x - 2, y, z - 1, x + 2, y + 3, z, "stone"),
+        f(x - 1, y, z + 1, x + 1, y + 1, z + 1, "mossy_cobblestone"),
+        s(x - 2, y + 1, z, "mossy_cobblestone"),
+        s(x - 2, y + 2, z, "mossy_cobblestone"),
+        s(x + 2, y + 1, z, "mossy_cobblestone"),
+        s(x + 2, y + 2, z, "mossy_cobblestone"),
+        s(x, y, z, "copper_ore"),
+        s(x - 1, y + 1, z, "copper_ore"),
+        s(x, y + 1, z, "copper_ore"),
+        s(x + 1, y + 1, z, "copper_ore"),
+        s(x, y + 2, z, "copper_ore"),
+        s(x + 1, y + 2, z, "copper_ore"),
+        s(x, y + 3, z, "copper_ore"),
+        s(x + 2, y + 2, z - 1, "copper_ore"),
+        s(x - 1, y, z + 1, "copper_ore"),
+        "gamemode survival @a",
+        "clear @a",
+        "weather clear",
+        "time set 12500",
+        "item replace entity @a armor.head with copper_helmet",
+        "item replace entity @a armor.chest with copper_chestplate",
+        "item replace entity @a armor.legs with copper_leggings",
+        "item replace entity @a armor.feet with copper_boots",
+        "item replace entity @a weapon.offhand with air",
+        "item replace entity @a hotbar.0 with copper_pickaxe",
+        "item replace entity @a hotbar.1 with raw_copper 23",
+        "item replace entity @a hotbar.2 with copper_ingot 12",
+        "attribute @p camera_distance base set 4",
+        look(x + 0.5, y + 1, z + 5.5, x + 0.5, y + 2, z));
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    context.runOnClient(mc -> mc.options.fov().set(65));
+    settle(40);
+    run("swing @a mainhand");
+    shot("13-copper-ore", false);
+    run("attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+  }
+
   /** The share of the stamina bar left, read from Stamina Attributes on the client's player. */
   private float staminaLeft() {
     return context.computeOnClient(
@@ -361,7 +443,7 @@ public class Captures implements FabricClientGameTest {
   /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */
   private void portal() {
     // In the woods north of the homestead, out of sight of the wide views.
-    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4838, -9700, 7, false));
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2933, 1695, 7, false));
     int x = site.getX();
     int y = site.getY();
     int z = site.getZ();
@@ -422,11 +504,11 @@ public class Captures implements FabricClientGameTest {
     run("gamemode spectator @a", "weather clear");
     for (int dx = -192; dx <= 192; dx += 128) {
       for (int dz = -128; dz <= 128; dz += 128) {
-        run(tp(4855 + dx, 130, -9580 + dz));
+        run(tp(2950 + dx, 130, 1815 + dz));
         context.waitTicks(100);
       }
     }
-    run("gamemode survival @a", tp(4838.5, top(4838, -9594) + 1, -9593.5));
+    run("gamemode survival @a", tp(2933.5, top(2933, 1801) + 1, 1801.5));
     settle(40);
     context.getInput().pressKey(GLFW.GLFW_KEY_M);
     context.waitTicks(40);
@@ -486,7 +568,7 @@ public class Captures implements FabricClientGameTest {
   /** The grave a death leaves under the spruce, with everything the player carried. */
   private void grave() {
     // Under the spruce north of the homestead.
-    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4860, -9650, 3, true));
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2955, 1745, 3, true));
     int x = site.getX();
     int y = site.getY();
     int z = site.getZ();

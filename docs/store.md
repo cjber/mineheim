@@ -2,7 +2,7 @@
 
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/mineheim) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric. Food gives timed effects instead of filling a hunger bar, stamina limits sprinting, a warm longhouse makes you Rested, mead ferments by the wall, and metal stays on its side of a portal, so ore goes home by ship.
+Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric. Every world is an archipelago with ores tied to biome tiers, food gives timed effects instead of filling a hunger bar, stamina limits sprinting, a warm longhouse makes you Rested, mead ferments by the wall, and metal stays on its side of a portal, so ore goes home by ship.
 
 ![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-1-homestead.png)
 
@@ -54,6 +54,22 @@ Build ships and sail the coast to reach new land.
 
 A cog under sail by the jetty.
 
+## Islands
+
+Every new world is an archipelago of islands a few hundred to a couple of thousand blocks across, separated by open sea. You start on land near the Meadows tier, and the later tiers lie on islands across the water, so reaching them takes a cog.
+
+![An island coast seen from the deck of a cog under sail, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-12-island-coast.png)
+
+An island coast from the deck of a cog.
+
+## Ores by biome
+
+Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore.
+
+![Copper ore in a taiga outcrop on a Black Forest island](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-13-copper-ore.png)
+
+Copper ore in a taiga outcrop, the first metal tier.
+
 ## Skills
 
 Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress.
@@ -95,6 +111,8 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 - [Mineheim Mead](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
 - [No Ore Through Portals](https://github.com/cjber/mineheim) by cjber (MIT)
+- [Mineheim Islands](https://github.com/cjber/mineheim) by cjber (MIT)
+- [Regional Resources](https://github.com/cjber/regional-resources) by cjber (MIT)
 - [Food Overhaul](https://modrinth.com/mod/food-overhaul) by TheRedBrain (MIT)
 - [Food Overhaul - Vanilla Foods](https://modrinth.com/mod/food-overhaul-vanilla-foods) by TheRedBrain (MIT)
 - [Food Overhaul - Farmer's Delight](https://modrinth.com/mod/food-overhaul-farmers-delight) by TheRedBrain (MIT)

@@ -117,9 +117,9 @@
       "deepslateBlock": "minecraft:deepslate_emerald_ore",
       "weight": 1.0,
       "minY": -16,
-      "maxY": 256,
+      "maxY": 128,
       "clusterSize": 6,
-      "clustersPerChunk": 1,
+      "clustersPerChunk": 2,
       "replace": [
         "minecraft:ore_emerald"
       ],

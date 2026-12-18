@@ -22,19 +22,19 @@ import net.minecraft.world.level.levelgen.Heightmap;
  */
 final class Homestead {
   /** The longhouse runs west to east; these are the outer faces of its walls. */
-  static final int WEST = 4846;
+  static final int WEST = 2941;
 
-  static final int EAST = 4868;
-  static final int NORTH = -9600;
-  static final int SOUTH = -9590;
+  static final int EAST = 2963;
+  static final int NORTH = 1795;
+  static final int SOUTH = 1805;
   static final int RIDGE = (NORTH + SOUTH) / 2;
   static final int FLOOR = 72;
   static final int HEARTH = (WEST + EAST) / 2;
 
   /** The jetty runs south from the shore. */
-  static final int JETTY = 4860;
+  static final int JETTY = 2955;
 
-  static final int JETTY_END = -9558;
+  static final int JETTY_END = 1837;
   static final int DECK = 63;
 
   /** Roof height above the floor by distance from the ridge: shallow eaves, steep crown. */
@@ -52,8 +52,8 @@ final class Homestead {
   /** Fells every tree standing in the yard; the orphaned leaves are left to decay. */
   void fellTrees() {
     List<BlockPos> open = new ArrayList<>();
-    for (int x = 4822; x <= 4890; x++) {
-      for (int z = -9608; z <= -9572; z++) {
+    for (int x = 2917; x <= 2985; x++) {
+      for (int z = 1787; z <= 1823; z++) {
         for (int y = 60; y <= 110; y++) {
           BlockPos pos = new BlockPos(x, y, z);
           if (level.getBlockState(pos).is(BlockTags.LOGS)) {
@@ -76,18 +76,18 @@ final class Homestead {
 
   void build() {
     longhouse();
-    store(4876, -9592);
+    store(2971, 1803);
     jetty();
     path();
-    garden(4834, -9588);
+    garden(2929, 1807);
     yard();
     bank();
   }
 
   /** Overgrows the cut faces of the bank with moss, boulders and undergrowth. */
   private void bank() {
-    for (int x = 4806; x <= 4896; x++) {
-      for (int z = -9606; z <= -9572; z++) {
+    for (int x = 2901; x <= 2991; x++) {
+      for (int z = 1789; z <= 1823; z++) {
         int top = top(x, z);
         // Boulders come in patches, not as single blocks.
         boolean rock = Math.sin(x * 0.55 + z * 0.2) + Math.cos(z * 0.7 - x * 0.25) > 1.45;
@@ -393,7 +393,7 @@ final class Homestead {
   }
 
   private void jetty() {
-    for (int z = JETTY_END; z >= -9584; z--) {
+    for (int z = JETTY_END; z >= 1811; z--) {
       for (int dx = -1; dx <= 1; dx++) {
         if (top(JETTY + dx, z) > DECK) {
           continue;
@@ -424,8 +424,8 @@ final class Homestead {
   /** A trodden path from the jetty up the bank to the door. */
   private void path() {
     double[][] way = {
-      {JETTY, DECK, -9582}, {4856, 66, -9585}, {4848, 69, -9586}, {4842, 71, -9589},
-      {4840, FLOOR, -9594}, {WEST - 2, FLOOR, RIDGE},
+      {JETTY, DECK, 1813}, {2951, 66, 1810}, {2943, 69, 1809}, {2937, 71, 1806},
+      {2935, FLOOR, 1801}, {WEST - 2, FLOOR, RIDGE},
     };
     for (int leg = 1; leg < way.length; leg++) {
       double[] from = way[leg - 1];
@@ -451,7 +451,7 @@ final class Homestead {
         }
       }
     }
-    for (int[] torch : new int[][] {{4857, -9587}, {4849, -9583}, {4839, -9587}, {4837, -9596}}) {
+    for (int[] torch : new int[][] {{2952, 1808}, {2944, 1812}, {2934, 1808}, {2932, 1799}}) {
       int y = top(torch[0], torch[1]);
       set(torch[0], y + 1, torch[1], "spruce_fence");
       set(torch[0], y + 2, torch[1], "spruce_fence");
@@ -485,26 +485,26 @@ final class Homestead {
 
   /** Firewood along the south wall and drying racks by the shore. */
   private void yard() {
-    for (int x = 4863; x <= 4866; x++) {
+    for (int x = 2958; x <= 2961; x++) {
       int y = top(x, SOUTH + 3);
       set(x, y + 1, SOUTH + 3, "spruce_log[axis=z]");
       if (x % 2 == 0) {
         set(x, y + 2, SOUTH + 3, "spruce_log[axis=z]");
       }
     }
-    int block = top(4869, SOUTH + 5);
-    set(4869, block + 1, SOUTH + 5, "firewood:chopping_block");
-    set(4871, top(4871, SOUTH + 4) + 1, SOUTH + 4, "firewood:firewood_pile");
-    for (int x = 4866; x <= 4874; x += 8) {
-      int y = Math.max(top(x, -9582), top(x + 4, -9582));
+    int block = top(2964, SOUTH + 5);
+    set(2964, block + 1, SOUTH + 5, "firewood:chopping_block");
+    set(2966, top(2966, SOUTH + 4) + 1, SOUTH + 4, "firewood:firewood_pile");
+    for (int x = 2961; x <= 2969; x += 8) {
+      int y = Math.max(top(x, 1813), top(x + 4, 1813));
       for (int post = 0; post <= 4; post += 4) {
-        for (int up = top(x + post, -9582) + 1; up <= y + 3; up++) {
-          set(x + post, up, -9582, "spruce_fence");
+        for (int up = top(x + post, 1813) + 1; up <= y + 3; up++) {
+          set(x + post, up, 1813, "spruce_fence");
         }
       }
-      fill(x, y + 3, -9582, x + 4, y + 3, -9582, "spruce_fence");
+      fill(x, y + 3, 1813, x + 4, y + 3, 1813, "spruce_fence");
       for (int hide = 1; hide <= 3; hide++) {
-        set(x + hide, y + 2, -9582, hide == 2 ? "brown_wool" : "farmersdelight:rope");
+        set(x + hide, y + 2, 1813, hide == 2 ? "brown_wool" : "farmersdelight:rope");
       }
     }
   }
@@ -514,8 +514,8 @@ final class Homestead {
     // Two of the crew by the hearth, facing down the hall.
     raider(HEARTH + 3.5, FLOOR + 1, RIDGE - 0.5, 90, "iron", "iron_axe");
     raider(HEARTH + 3.5, FLOOR + 1, RIDGE + 2.5, 90, "chainmail", "iron_axe");
-    raider(JETTY + 0.4, DECK + 1, -9563.5, 150, "iron", "diamond_axe");
-    raider(JETTY - 0.3, DECK + 1, -9566.5, -20, "chainmail", "iron_axe");
+    raider(JETTY + 0.4, DECK + 1, 1831.5, 150, "iron", "diamond_axe");
+    raider(JETTY - 0.3, DECK + 1, 1828.5, -20, "chainmail", "iron_axe");
     raider(WEST - 3.5, FLOOR + 1, RIDGE + 1.5, 60, "iron", "iron_axe");
   }
 
