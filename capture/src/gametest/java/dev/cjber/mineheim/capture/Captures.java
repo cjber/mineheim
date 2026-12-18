@@ -145,7 +145,7 @@ public class Captures implements FabricClientGameTest {
   /** Whether a scene runs: all of them, or only the one named by CAPTURE_ONLY while iterating. */
   private static boolean scene(String name) {
     String only = System.getenv("CAPTURE_ONLY");
-    return only == null || only.equals(name);
+    return only == null || only.isEmpty() || only.equals(name);
   }
 
   /** A wide view of the homestead without the HUD. */

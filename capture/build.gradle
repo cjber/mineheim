@@ -45,8 +45,12 @@ tasks.register('installPack', Copy) {
 	into 'build/run/clientGameTest'
 }
 
+// The configuration cache stores the run's environment, so CAPTURE_ONLY is read as a tracked input: a change
+// reconfigures the run instead of replaying the scene filter of the previous one.
+def captureOnly = providers.environmentVariable('CAPTURE_ONLY').getOrElse('')
 tasks.named('runClientGameTest') {
 	dependsOn 'installPack'
+	environment 'CAPTURE_ONLY', captureOnly
 }
 
 tasks.withType(JavaCompile).configureEach {
