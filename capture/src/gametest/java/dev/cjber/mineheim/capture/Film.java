@@ -135,6 +135,13 @@ public final class Film {
       // then on to the portal.
       case "fight" -> {
         BlockPos site = captures.ring();
+        int gx = site.getX();
+        int gy = site.getY();
+        int gz = site.getZ();
+        // The ring stands in woods: fell the open quarter out to where the player starts.
+        String wood = " " + (gx - 16) + " " + (gy - 6) + " " + gz + " " + gx + " " + (gy + 40) + " "
+            + (gz + 16) + " air replace #minecraft:";
+        captures.run("fill" + wood + "logs", "fill" + wood + "leaves", "kill @e[type=item]");
         play(12600);
         captures.run(
             "clear @a",
@@ -145,8 +152,8 @@ public final class Film {
             "item replace entity @a hotbar.4 with iron_pickaxe",
             "item replace entity @a hotbar.5 with torch 32");
         captures.dress();
-        double cx = site.getX() + 0.5;
-        double cz = site.getZ() + 0.5;
+        double cx = gx + 0.5;
+        double cz = gz + 0.5;
         // In from the open side of the ring, the zombie between the player and the portal.
         double way = Math.toRadians(135);
         double px = cx + 11 * Math.cos(way);
@@ -160,7 +167,7 @@ public final class Film {
                 foeX, foeY + 1.6, foeZ),
             "summon zombie " + foeX + " " + foeY + " " + foeZ
                 + " {NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:0b,Rotation:[" + foeYaw + "f,0f],"
-                + "equipment:{head:{id:\"minecraft:iron_helmet\"},mainhand:{id:\"minecraft:iron_axe\"}}}");
+                + "equipment:{head:{id:\"minecraft:iron_helmet\"}}}");
         prepare(null);
         int[] swung = {-99};
         int[] down = {-1};
