@@ -1,26 +1,26 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "cf7c3dab49059cef38383b3ecf3b0476ff5041ffafc34060aebd1234d11991b6",
-  "source_commit": "fa32626c3a1a40812a51e0d20c74dfb66a33b8a7",
+  "input_digest": "6e83e053c057a0dceb6ff6e8f6887f053e952aed59edb725d31b9b41f4711fa6",
+  "source_commit": "69107e652290f6a2ac1182ba402d7caea3a843d7",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/50208082219",
-    "finished_at": "2026-12-18T02:33:10Z"
+    "where": "local",
+    "finished_at": "2026-12-18T09:52:30Z"
   },
   "review": {
-    "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T02:34:35Z",
+    "reviewer": "model:claude-sonnet-5-5",
+    "reviewed_at": "2026-12-18T09:53:34Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Every README feature has an image: food and Rested, stamina, skills, the metal portal rule, cold, graves, the map, the homestead and ship builds, and the bundled shader (shaded images say so in their captions)."
+      "note": "The 11 captures cover every feature the README lists, including the new mead fermenters, with no near-duplicates."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "92b1316feba2df1a84b71f5a63812d9695aba41c5b1fe2dc081cf5bb95f67c1e",
+      "sha256": "f51ad615c330618c09d3c1105ba9c0bdef1d6959ccebb05f748713645009d084",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -31,12 +31,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Shaded lead: the longhouse on its terraced bank above the fjord at dusk, smoke from the roof, raiders on the jetty beside the moored cog. HUD hidden."
+      "note": "Homestead at dusk with the pack HUD."
     },
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "a721907a827305179cc292e584aa859255658e092ccd937272f464ff6f426dc3",
+      "sha256": "ae4abe97ce2b5496d54418d20c1685fc59fc8feb496473d37ba0824c27fb1ee1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -47,12 +47,28 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Unshaded: the world map opened with M, showing the homestead, jetty and fjord with coordinates and biome."
+      "note": "Map view."
+    },
+    {
+      "path": "docs/screenshots/mineheim-11-mead.png",
+      "kind": "capture",
+      "sha256": "3cd74eaf698cfeaa2a1e7674a60bcee2b0893cb9444c9c7efa48dff247b934a2",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Four fermenters, three ready, clear tops."
     },
     {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "6a574beabb8c7e4dc35ef06a60a25d2a5dc0b51f100f33a8dd1d0e389a962f84",
+      "sha256": "608c914f170d9fb94e0f5b8c53fd7bd77e7f10c587ea1fb0641ced642135deb5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -63,12 +79,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Shaded: the longhouse hall at night, firelit, two raiders on the benches by the hearth, smoke rising to the smoke hole, skull trophies and lanterns on the walls. HUD hidden."
+      "note": "Hearth and comfort bonus."
     },
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "5a47671dccd16baac6214059702faf68a9b26da3b5d9c2a50f15a495c23db523",
+      "sha256": "f8d48bf11d2258ee363f8aa3f1e94aebf98e5944979f26053d597d540c84e702",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -79,12 +95,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Unshaded: the inventory in raider kit (fur hood, fur-lined mail, painted shield) with Rested, Baked Potato, Cooked Salmon and Bread effects listed. The HUD is the subject."
+      "note": "Inventory with food and skills."
     },
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "e664bb568518378799a1d3acfd6fcceac2e7a8b63e6145542325df789d340bac",
+      "sha256": "5e96306dfa24f1df8af6877cbe39afb065a28bfc9091d03a37ef7289b00e97c1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -95,12 +111,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Unshaded: night at the longhouse, seen from behind the player in a fur hood, an axe-armed zombie closing in from the left, clear of the player. The stamina bar is about half spent, with the torch post and the moored cog in frame. No crosshair in third person."
+      "note": "Stamina bar."
     },
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "561c7b58d7576b3a404958266568c566ee44e052104fc75b04f2720b4fd78dae",
+      "sha256": "4640922f642527262de0dfe8e8722342216bb9c4da21e669ceb3167da43b2913",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -111,12 +127,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Unshaded: a raider carrying iron beside a lit portal in a spruce clearing at dusk, among mossy standing stones, with a chest, barrel and lanterns. The message Metal cannot pass through portals is readable. Only a few of the stones are in view."
+      "note": "Portal message above stamina bar."
     },
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "3b2b3e8295e7110c664b5ad14af5ac10aa85b50958dbcb30d606ec997cd230b8",
+      "sha256": "9ad1cbae6240536453cdb5074080bb575d7bff9394b0dfd12e064544f38fc1c9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -127,12 +143,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Shaded: the cog with a striped sail at the end of the jetty, the longhouse above, snowy mountains behind."
+      "note": "Sailing a ship."
     },
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "49abcc637a7a22f166e000f52125cbc079f18ca7925f83f06f5f4e7ed0f15dd7",
+      "sha256": "98577a873e25df8eac555a839a3080d45d9377286d06dff4d6f239c61b5bd707",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -143,12 +159,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Unshaded: the skills screen opened with R, levels and bonuses readable."
+      "note": "Skills screen."
     },
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "34598bc954042c7a637b23cf708b41f7c4a01df645537e6b0c567800807893f1",
+      "sha256": "97d85d20dca1454b1d55a06976bc6e3d907adffcccb1671ac4686eee9ab63f0a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -159,12 +175,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Shaded: third person, walking through a snowstorm toward the lit longhouse door where a crew member stands, frost overlay and hotbar items, the cog in the fog below. The player is a dark figure against the snow, and a snow-covered berry bush blurs at the left edge."
+      "note": "Cold effect, toast cleared."
     },
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "5184f3ad29525d932eb1a3d4e60b0caab5d76e8cb631cc1e4e8bc2b21669e9f0",
+      "sha256": "47efc84efadd50636f928b38f195db6b94ca7914f4b25564fed16d2030dfc76e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -175,16 +191,16 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Shaded: a grave under dark spruce at night, lit by a soul lantern beside it, its label (killed, items, XP, protection time) readable, dropped items next to it."
+      "note": "Grave under spruce with soul lantern."
     },
     {
       "path": "media/icon-400.png",
       "kind": "icon",
-      "sha256": "6de2cc515b01c95fc4df925af784f705fe15e88ada74e79eb21914e4dc870aeb",
+      "sha256": "667b5cfe65e6d418d89589a46b59a5fefe4bbf82d19a6fecade8b4ad29a20c24",
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Hand-placed pixel art: a red and white round shield with gold rivets over two crossed axes, reads at 64 px."
+      "note": "Healing mead bottle sprite scaled 25x nearest-neighbour."
     }
   ]
 }
