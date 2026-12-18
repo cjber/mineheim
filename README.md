@@ -1,5 +1,3 @@
-# Mineheim
-
 ![Mineheim, the longhouse and its jetty on a fjord at dusk: an in-game capture with the title set over it](media/header.png)
 
 A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buffs instead of hunger,
