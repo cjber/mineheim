@@ -21,9 +21,12 @@ loom.runs.named('clientGameTest') {
 }
 
 repositories {
-	maven {
-		url = 'https://api.modrinth.com/maven'
-		content { includeGroup 'maven.modrinth' }
+	// Only Modrinth is asked for its artifacts, so a lookup never reaches the other repositories.
+	exclusiveContent {
+		forRepository {
+			maven { url = 'https://api.modrinth.com/maven' }
+		}
+		filter { includeGroup 'maven.modrinth' }
 	}
 }
 
