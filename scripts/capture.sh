@@ -21,6 +21,8 @@ python3 -I scripts/install.py "$pack" capture/build/pack-client --side client \
   xvfb-run -n "$((400 + RANDOM % 400))" -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
     env SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null ./gradlew --no-daemon --console=plain runClientGameTest
 )
+# A film run leaves its frames for scripts/film.sh to encode.
+[ -z "${CAPTURE_FILM:-}" ] || exit 0
 
 mkdir -p docs/screenshots
 cp capture/build/run/clientGameTest/screenshots/mineheim-*.png docs/screenshots/
