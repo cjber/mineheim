@@ -16,9 +16,14 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.biome.Biome;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.lwjgl.glfw.GLFW;
@@ -108,8 +113,9 @@ public class Captures implements FabricClientGameTest {
         view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
         hearth();
         grave();
-        cold();
         map();
+        // Last, as it turns the homestead's bank snowy.
+        cold();
       } catch (Throwable failure) {
         failure.printStackTrace();
         Runtime.getRuntime().halt(1);
@@ -215,44 +221,75 @@ public class Captures implements FabricClientGameTest {
     context.setScreen(() -> null);
   }
 
-  /** A fight on the path below the longhouse door at dusk, the stamina bar part spent. */
+  /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
   private void stamina() {
-    int ground = top(4835, -9593);
+    int ground = top(4837, -9593);
     int foe = top(4840, -9594);
     run(
         "time set 12900",
         // Nothing in the off hand, so the shield does not cover the enemy.
         "item replace entity @a weapon.offhand with air",
         "item replace entity @a hotbar.0 with iron_axe",
-        // The bank's berry bushes would fill the near corner of the frame.
-        f(4833, ground, -9596, 4838, ground + 2, -9590, "air replace sweet_berry_bush"),
-        look(4835.5, ground + 1, -9592.5, Homestead.WEST, Homestead.FLOOR + 2.4, Homestead.RIDGE + 0.5));
+        // Bushes on the bank would fill the corner of the frame behind the player.
+        f(4831, ground, -9598, 4839, ground + 6, -9589, "air replace #minecraft:leaves"),
+        f(4831, ground, -9598, 4839, ground + 6, -9589, "air replace sweet_berry_bush"),
+        "attribute @p camera_distance base set 3.5",
+        look(4837.5, ground + 1, -9593, 4840.5, foe + 1.8, -9593.5));
     select(0);
+    // Seen from behind, the game draws no crosshair.
+    camera(CameraType.THIRD_PERSON_BACK);
     settle(40);
-    context.getInput().holdKeyFor(options -> options.keyJump, 300);
+    // Jump until about half the bar is spent.
+    for (int round = 0; round < 60 && staminaLeft() > 0.45f; round++) {
+      context.getInput().holdKeyFor(options -> options.keyJump, 10);
+    }
     run(
         "summon zombie 4840.5 "
             + (foe + 1)
-            + " -9593.5 {NoAI:1b,Rotation:[110f,0f],"
+            + " -9593.5 {NoAI:1b,Rotation:[100f,0f],"
             + "equipment:{head:{id:\"minecraft:chainmail_helmet\"},"
             + "mainhand:{id:\"minecraft:iron_axe\"}}}");
     context.waitTicks(16);
     run("swing @e[type=zombie] mainhand");
     shot("4-stamina", true);
-    run("kill @e[type=zombie]", "item replace entity @a weapon.offhand with " + SHIELD);
+    run(
+        "kill @e[type=zombie]",
+        "item replace entity @a weapon.offhand with " + SHIELD,
+        "attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+  }
+
+  /** The share of the stamina bar left, read from Stamina Attributes on the client's player. */
+  private float staminaLeft() {
+    return context.computeOnClient(
+        mc -> {
+          try {
+            Object player = mc.player;
+            float stamina =
+                (float) player.getClass().getMethod("staminaattributes$getStamina").invoke(player);
+            float max =
+                (float) player.getClass().getMethod("staminaattributes$getMaxStamina").invoke(player);
+            return stamina / max;
+          } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+          }
+        });
   }
 
   /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */
   private void portal() {
-    int x = 4802;
-    int z = -9578;
-    int y = top(x, z);
-    buildPortal(new BlockPos(x, y, z));
-    // Clear the trees over the site and behind the camera, then raise standing stones in a ring,
-    // open on the side the camera looks from.
+    // In the woods north of the homestead, out of sight of the wide views.
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4838, -9700, 7, false));
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    // Fell the trees inside the ring, then raise standing stones around the portal, open on the
+    // side the camera looks from.
     run(
-        f(x - 8, y + 1, z - 4, x + 3, y + 20, z + 9, "air replace #minecraft:logs"),
-        f(x - 8, y + 1, z - 4, x + 3, y + 20, z + 9, "air replace #minecraft:leaves"));
+        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
+        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
+        "kill @e[type=item]");
+    buildPortal(site);
     for (int stone = 0; stone < 10; stone++) {
       double angle = stone * Math.PI / 5;
       int sx = x + (int) Math.round(Math.cos(angle) * 6);
@@ -267,18 +304,19 @@ public class Captures implements FabricClientGameTest {
           s(sx, sy + height + 1, sz, "mossy_cobblestone_wall"));
     }
     run(
-        "time set 12700",
+        "time set 12300",
         "item replace entity @a hotbar.0 with iron_ingot 12",
         "item replace entity @a hotbar.1 with raw_copper 20",
         "attribute @p camera_distance base set 4",
-        look(x - 1.8, y + 2, z + 2.6, x + 0.5, y + 3.2, z + 0.6));
+        // Beside the portal rather than in front of it, so the lit frame shows next to the player.
+        look(x - 1.5, y + 2, z + 3, x + 6, y + 3, z + 2.2));
     select(0);
     camera(CameraType.THIRD_PERSON_BACK);
     settle(80);
     run("execute as @a at @s run tp @s " + (x + 0.5) + " " + (y + 2) + " " + (z + 0.5) + " ~ ~");
     context.waitTicks(5);
     run(
-        "execute as @a at @s run tp @s " + (x - 1.8) + " " + (y + 2) + " " + (z + 2.6) + " ~ ~");
+        "execute as @a at @s run tp @s " + (x - 1.5) + " " + (y + 2) + " " + (z + 3) + " ~ ~");
     context.waitTicks(20);
     shot("5-portal", true);
     run("attribute @p camera_distance base reset");
@@ -340,19 +378,23 @@ public class Captures implements FabricClientGameTest {
     particles(ParticleStatus.ALL);
   }
 
-  /** The grave a death leaves in the dark woods, with everything the player carried. */
+  /** The grave a death leaves under the spruce, with everything the player carried. */
   private void grave() {
-    int x = 4810;
-    int z = -9612;
-    int y = top(x, z);
+    // Under the spruce north of the homestead.
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4860, -9650, 3, true));
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
     run(
-        "time set 12300",
+        "time set 13000",
         "gamemode survival @a",
         // Plants and low branches around the grave would show through its label.
         f(x - 3, y + 1, z - 2, x + 3, y + 4, z + 4, "air replace #minecraft:replaceable"),
         f(x - 3, y + 1, z - 2, x + 3, y + 4, z + 4, "air replace #minecraft:leaves"),
         f(x - 3, y + 1, z - 2, x + 3, y + 4, z + 4, "air replace #minecraft:flowers"),
         "give @a bread 12",
+        // The only light under the trees.
+        s(x + 1, y + 1, z, "soul_lantern"),
         "spawnpoint @a " + x + " " + (y + 1) + " " + (z + 6),
         tp(x + 0.5, y + 1, z + 0.5));
     settle(20);
@@ -366,47 +408,128 @@ public class Captures implements FabricClientGameTest {
     shot("9-grave", true);
   }
 
-  /** Freezing in a snowstorm on a mountain pass above the fjord. */
+  /** Freezing in a snowstorm on the way back to the longhouse door, seen from behind. */
   private void cold() {
-    BlockPos pass = server.computeOnServer(s -> pass(s.overworld()));
-    double x = pass.getX() + 0.5;
-    double z = pass.getZ() + 0.5;
+    int west = Homestead.WEST;
+    int ridge = Homestead.RIDGE;
+    // The homestead's bank is rainy taiga. Snowy ground and a snowy biome on the path to the door
+    // make the storm snow here, for the last shot only.
+    for (int z = ridge - 16; z < ridge + 16; z += 8) {
+      // In strips, under the command's block limit.
+      run(
+          "fillbiome " + (west - 34) + " 60 " + z + " " + (west + 4) + " 100 " + (z + 7)
+              + " minecraft:snowy_taiga");
+    }
+    server.runOnServer(s -> snow(s.overworld(), west - 30, ridge - 12, west - 3, ridge + 12));
+    int ground = top(west - 15, ridge);
     run(
-        "weather rain",
-        "time set 9000",
+        f(
+            west - 24,
+            ground - 3,
+            ridge - 5,
+            west - 6,
+            ground + 8,
+            ridge + 5,
+            "air replace #minecraft:leaves"),
         "gamemode survival @a",
         "clear @a",
-        "item replace entity @a armor.head with iron_helmet",
-        "item replace entity @a armor.chest with frostiful:fur_padded_chainmail_chestplate",
-        "effect give @a invisibility 60 0 true",
-        look(x, pass.getY() + 1, z, 4850, 70, -9575));
-    context.runOnClient(mc -> mc.options.fov().set(70));
+        "weather rain",
+        "time set 12500",
+        "item replace entity @a hotbar.0 with iron_axe",
+        "item replace entity @a hotbar.1 with bread 7",
+        "item replace entity @a hotbar.2 with baked_potato 7",
+        "item replace entity @a hotbar.3 with cooked_salmon 7",
+        "item replace entity @a hotbar.4 with iron_pickaxe",
+        "item replace entity @a hotbar.5 with bow",
+        "item replace entity @a hotbar.6 with arrow 48",
+        "item replace entity @a hotbar.7 with torch 32",
+        "attribute @p camera_distance base set 4",
+        look(west - 14.5, ground + 1, ridge + 0.5, west + 0.5, Homestead.FLOOR + 2, ridge + 0.5));
+    dress();
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    shaders(true);
+    context.runOnClient(
+        mc -> {
+          mc.options.fov().set(70);
+          // Up the bank's steps without stopping.
+          mc.options.autoJump().set(true);
+        });
     drawn();
     run("thermoo temperature set @a -6000");
-    context.waitTicks(15);
+    context.getInput().holdKey(options -> options.keyUp);
+    context.waitTicks(20);
     shot("8-cold", true);
+    context.getInput().releaseKey(options -> options.keyUp);
   }
 
-  /**
-   * Snowy ground on the mountains east of the bay, high enough to look down on it and low enough
-   * to be a pass rather than a summit.
-   */
-  private static BlockPos pass(ServerLevel level) {
-    for (int reach = 160; reach <= 360; reach += 8) {
-      for (int yaw = -100; yaw >= -150; yaw -= 5) {
-        int x = 4850 + (int) Math.round(-Math.sin(Math.toRadians(yaw)) * reach);
-        int z = -9550 + (int) Math.round(Math.cos(Math.toRadians(yaw)) * reach);
-        int y = ground(level, x, z);
-        BlockPos at = new BlockPos(x, y, z);
-        if (y >= 105
-            && y <= 150
-            && level.getBiome(at).value().getPrecipitationAt(at, level.getSeaLevel())
-                == Biome.Precipitation.SNOW) {
-          return at;
+  /** Two layers of snow on the open ground of an area. */
+  private static void snow(ServerLevel level, int x1, int z1, int x2, int z2) {
+    BlockState layer = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 2);
+    for (int x = x1; x <= x2; x++) {
+      for (int z = z1; z <= z2; z++) {
+        BlockPos at = new BlockPos(x, ground(level, x, z), z);
+        if (level.getBlockState(at).isFaceSturdy(level, at, Direction.UP)
+            && level.getFluidState(at.above()).isEmpty()
+            && level.getBlockState(at.above()).canBeReplaced()) {
+          level.setBlockAndUpdate(at.above(), layer);
         }
       }
     }
-    throw new AssertionError("no snowy pass above the bay for seed " + SEED);
+  }
+
+  /**
+   * The flattest dry ground in the taiga near a point, judged over a radius around it. A shaded
+   * spot also has a tree's crown over it and no trunk inside the radius.
+   */
+  private static BlockPos clearing(ServerLevel level, int cx, int cz, int radius, boolean shaded) {
+    BlockPos best = null;
+    int bestSpread = Integer.MAX_VALUE;
+    for (int x = cx - 32; x <= cx + 32; x += 2) {
+      for (int z = cz - 32; z <= cz + 32; z += 2) {
+        int y = floor(level, x, z);
+        BlockPos at = new BlockPos(x, y, z);
+        if (!level.getBiome(at).is(BiomeTags.IS_TAIGA)
+            || (shaded && level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1 < y + 6)) {
+          continue;
+        }
+        int low = y;
+        int high = y;
+        boolean fits = true;
+        for (int dx = -radius; dx <= radius && fits; dx++) {
+          for (int dz = -radius; dz <= radius && fits; dz++) {
+            if (dx * dx + dz * dz > radius * radius) {
+              continue;
+            }
+            int h = floor(level, x + dx, z + dz);
+            BlockPos ground = new BlockPos(x + dx, h, z + dz);
+            low = Math.min(low, h);
+            high = Math.max(high, h);
+            fits =
+                level.getFluidState(ground).isEmpty()
+                    && level.getFluidState(ground.above()).isEmpty()
+                    && !(shaded && level.getBlockState(ground.above()).is(BlockTags.LOGS));
+          }
+        }
+        if (fits && high - low < bestSpread) {
+          best = at;
+          bestSpread = high - low;
+        }
+      }
+    }
+    if (best == null) {
+      throw new AssertionError("no dry taiga ground near " + cx + " " + cz + " for seed " + SEED);
+    }
+    return best;
+  }
+
+  /** The ground under any tree trunk standing on it. */
+  private static int floor(ServerLevel level, int x, int z) {
+    int y = ground(level, x, z);
+    while (level.getBlockState(new BlockPos(x, y, z)).is(BlockTags.LOGS)) {
+      y--;
+    }
+    return y;
   }
 
   private void shot(String name, boolean hud) {
