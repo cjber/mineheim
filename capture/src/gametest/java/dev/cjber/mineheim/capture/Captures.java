@@ -39,7 +39,7 @@ public class Captures implements FabricClientGameTest {
   // Waiting is quicker in a small window; every shot is taken at 1920x1080.
   private static final int FAST_WIDTH = 480;
   private static final int FAST_HEIGHT = 270;
-  private static final double EYE_HEIGHT = 1.62;
+  static final double EYE_HEIGHT = 1.62;
   private static final int HALL_X = Homestead.WEST + 2;
   private static final String SHIELD =
       "shield[base_color=red,banner_patterns=[{pattern:half_vertical,color:black},{pattern:cross,color:white}]]";
@@ -100,45 +100,54 @@ public class Captures implements FabricClientGameTest {
       // in IntegratedServer.halt while the server thread waits for the next test phase), so the
       // run ends here, failing if a scene threw.
       try {
-        // The shader is off at first launch, and for the screens.
-        if (scene("screens")) {
-          rest();
-          screens();
-        }
-        if (scene("stamina")) {
-          stamina();
-        }
-        if (scene("portal")) {
-          portal();
-        }
-
-        shaders(true);
-        if (scene("homestead")) {
-          view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
-          view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
-          header();
-        }
-        if (scene("hearth")) {
-          hearth();
-        }
-        if (scene("mead")) {
-          mead();
-        }
-        if (scene("grave")) {
-          grave();
-        }
-        if (scene("map")) {
-          map();
-        }
-        // Last, as it turns the homestead's bank snowy.
-        if (scene("cold")) {
-          cold();
+        String film = System.getenv("CAPTURE_FILM");
+        if (film == null || film.isEmpty()) {
+          scenes();
+        } else {
+          new Film(this, context).shoot(film);
         }
       } catch (Throwable failure) {
         failure.printStackTrace();
         Runtime.getRuntime().halt(1);
       }
       Runtime.getRuntime().halt(0);
+    }
+  }
+
+  private void scenes() {
+    // The shader is off at first launch, and for the screens.
+    if (scene("screens")) {
+      rest();
+      screens();
+    }
+    if (scene("stamina")) {
+      stamina();
+    }
+    if (scene("portal")) {
+      portal();
+    }
+
+    shaders(true);
+    if (scene("homestead")) {
+      view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
+      view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
+      header();
+    }
+    if (scene("hearth")) {
+      hearth();
+    }
+    if (scene("mead")) {
+      mead();
+    }
+    if (scene("grave")) {
+      grave();
+    }
+    if (scene("map")) {
+      map();
+    }
+    // Last, as it turns the homestead's bank snowy.
+    if (scene("cold")) {
+      cold();
     }
   }
 
@@ -360,7 +369,35 @@ public class Captures implements FabricClientGameTest {
 
   /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */
   private void portal() {
-    // In the woods north of the homestead, out of sight of the wide views.
+    BlockPos site = ring();
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    run(
+        "time set 12300",
+        "item replace entity @a hotbar.0 with iron_ingot 12",
+        "item replace entity @a hotbar.1 with raw_copper 20",
+        "attribute @p camera_distance base set 4",
+        // Beside the portal rather than in front of it, so the lit frame shows next to the player.
+        look(x - 1.5, y + 2, z + 3, x + 6, y + 3, z + 2.2));
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    settle(80);
+    run("execute as @a at @s run tp @s " + (x + 0.5) + " " + (y + 2) + " " + (z + 0.5) + " ~ ~");
+    context.waitTicks(5);
+    run(
+        "execute as @a at @s run tp @s " + (x - 1.5) + " " + (y + 2) + " " + (z + 3) + " ~ ~");
+    context.waitTicks(20);
+    shot("5-portal", true);
+    run("attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+  }
+
+  /**
+   * A lit portal in a ring of standing stones, in the woods north of the homestead and out of sight
+   * of the wide views. Returns the ground under the portal.
+   */
+  BlockPos ring() {
     BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4838, -9700, 7, false));
     int x = site.getX();
     int y = site.getY();
@@ -388,24 +425,7 @@ public class Captures implements FabricClientGameTest {
           f(sx, sy + 1, sz, sx, sy + height, sz, "mossy_cobblestone"),
           s(sx, sy + height + 1, sz, "mossy_cobblestone_wall"));
     }
-    run(
-        "time set 12300",
-        "item replace entity @a hotbar.0 with iron_ingot 12",
-        "item replace entity @a hotbar.1 with raw_copper 20",
-        "attribute @p camera_distance base set 4",
-        // Beside the portal rather than in front of it, so the lit frame shows next to the player.
-        look(x - 1.5, y + 2, z + 3, x + 6, y + 3, z + 2.2));
-    select(0);
-    camera(CameraType.THIRD_PERSON_BACK);
-    settle(80);
-    run("execute as @a at @s run tp @s " + (x + 0.5) + " " + (y + 2) + " " + (z + 0.5) + " ~ ~");
-    context.waitTicks(5);
-    run(
-        "execute as @a at @s run tp @s " + (x - 1.5) + " " + (y + 2) + " " + (z + 3) + " ~ ~");
-    context.waitTicks(20);
-    shot("5-portal", true);
-    run("attribute @p camera_distance base reset");
-    camera(CameraType.FIRST_PERSON);
+    return site;
   }
 
   /**
@@ -468,6 +488,15 @@ public class Captures implements FabricClientGameTest {
    * hall, then a drink of healing mead from the bench in front of them.
    */
   private void mead() {
+    fermenters();
+    int wall = Homestead.RIDGE - 4;
+    int floor = Homestead.FLOOR + 1;
+    view("11-mead", 15000, Homestead.HEARTH + 3.2, floor + 1.4, wall + 3.6,
+        Homestead.HEARTH + 0.5, floor + 0.6, wall + 0.5);
+  }
+
+  /** Four fermenters along the longhouse's north wall, three ready and one still working. */
+  void fermenters() {
     int wall = Homestead.RIDGE - 4;
     int floor = Homestead.FLOOR + 1;
     String[] batches = {
@@ -479,8 +508,6 @@ public class Captures implements FabricClientGameTest {
     for (int i = 0; i < batches.length; i++) {
       run(s(Homestead.HEARTH - 3 + 2 * i, floor, wall, "mineheim_mead:mead_fermenter[" + batches[i] + "]"));
     }
-    view("11-mead", 15000, Homestead.HEARTH + 3.2, floor + 1.4, wall + 3.6,
-        Homestead.HEARTH + 0.5, floor + 0.6, wall + 0.5);
   }
 
   /** The grave a death leaves under the spruce, with everything the player carried. */
@@ -515,6 +542,18 @@ public class Captures implements FabricClientGameTest {
 
   /** Freezing in a snowstorm on the way back to the longhouse door, seen from behind. */
   private void cold() {
+    snowstorm();
+    // Walking only while the shot settles, so the player is still well short of the door.
+    context.getInput().holdKey(options -> options.keyUp);
+    shot("8-cold", true);
+    context.getInput().releaseKey(options -> options.keyUp);
+  }
+
+  /**
+   * A freezing player in a snowstorm on the bank west of the longhouse, facing its door, seen from
+   * behind.
+   */
+  void snowstorm() {
     int west = Homestead.WEST;
     int ridge = Homestead.RIDGE;
     // The homestead's bank is rainy taiga. Snowy ground and a snowy biome on the path to the door
@@ -566,10 +605,6 @@ public class Captures implements FabricClientGameTest {
     // Frostiful's advancement toast covers the effect icons for a few seconds.
     settle(140);
     run("thermoo temperature set @a -6000");
-    // Walking only while the shot settles, so the player is still well short of the door.
-    context.getInput().holdKey(options -> options.keyUp);
-    shot("8-cold", true);
-    context.getInput().releaseKey(options -> options.keyUp);
   }
 
   /** Two layers of snow on the open ground of an area. */
@@ -673,7 +708,7 @@ public class Captures implements FabricClientGameTest {
   }
 
   /** Waits until the view is meshed, which starts over each time the shader is switched. */
-  private void drawn() {
+  void drawn() {
     context.waitTicks(40);
     for (int round = 0; round < 60; round++) {
       if (context.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) {
@@ -699,7 +734,7 @@ public class Captures implements FabricClientGameTest {
     context.waitTicks(100);
   }
 
-  private void shaders(boolean on) {
+  void shaders(boolean on) {
     context.runOnClient(mc -> IrisApi.getInstance().getConfig().setShadersEnabledAndApply(on));
   }
 
@@ -739,7 +774,7 @@ public class Captures implements FabricClientGameTest {
         });
   }
 
-  private void run(String... commands) {
+  void run(String... commands) {
     for (String command : commands) {
       server.runCommand(command);
     }
