@@ -1,8 +1,8 @@
 """Sets the pack's title over the header frame the capture gametest took, for the top of the store pages and
 README. Reads capture/build/run/clientGameTest/screenshots/header.png and writes media/header.png.
 
-The frame is a real capture; this only sets the title and a tagline over its sky, with a soft glow behind
-the lettering, in Metamorphous by Sorkin Type (SIL Open Font License, scripts/fonts/OFL.txt)."""
+The frame is a real capture; this only sets the title and a tagline over its sky, with a subtle wash from the
+left and a soft glow behind the lettering, in Metamorphous by Sorkin Type (SIL Open Font License, scripts/fonts/OFL.txt)."""
 
 import sys
 from pathlib import Path
@@ -14,11 +14,12 @@ FRAME = ROOT / "capture/build/run/clientGameTest/screenshots/header.png"
 FONT = ROOT / "scripts/fonts/Metamorphous-Regular.ttf"
 OUT = ROOT / "media/header.png"
 TITLE = "Mineheim"
-TAGLINE = "A Valheim-style survival modpack"
+# Metamorphous draws "u" like "v", so the tagline avoids it.
+TAGLINE = "Food, stamina, sailing and mead"
 INK = (48, 26, 22)
 GLOW = (255, 236, 200)
 # The frame looks into the sunset: open sky on the left, the cog and longhouse on the right.
-CENTRE_X = 420
+CENTRE_X = 470
 TOP = 70
 
 
@@ -39,10 +40,14 @@ def main(frame: Path = FRAME, out: Path = OUT) -> None:
         draw.text(title_at, TITLE, font=title_font, fill=fill)
         draw.text(tag_at, TAGLINE, font=tag_font, fill=fill)
 
-    # A soft glow of the sky's own colour behind the dark lettering keeps it readable over clouds.
+    # A subtle wash of the sky's own light fades in from the left edge and calms the clouds behind the
+    # title, then a soft glow behind the dark lettering keeps it readable.
+    wash = Image.linear_gradient("L").rotate(90, expand=True).resize((width, height))
+    wash = wash.point(lambda v: int(70 * max(0.0, (0.58 - v / 255) / 0.58) ** 1.6))
+    image = Image.composite(Image.new("RGB", image.size, GLOW), image, wash)
     halo = Image.new("L", image.size, 0)
-    text(ImageDraw.Draw(halo), 150)
-    halo = halo.filter(ImageFilter.GaussianBlur(14))
+    text(ImageDraw.Draw(halo), 130)
+    halo = halo.filter(ImageFilter.GaussianBlur(16))
     image = Image.composite(Image.new("RGB", image.size, GLOW), image, halo)
     text(ImageDraw.Draw(image), INK)
 
