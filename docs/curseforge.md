@@ -58,7 +58,7 @@ A cog under sail by the jetty.
 
 Every new world is an archipelago of islands a few hundred to a couple of thousand blocks across, separated by open sea. You start on a Meadows island, and the later tiers lie on islands across the sea, so reaching them takes a cog.
 
-![Two islands across open sea at sunset, seen from above with the cog under sail between them, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-12-island-coast.png)
+![Two islands across open sea in the afternoon, seen from above with the cog under sail between them, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-12-island-coast.png)
 
 Two islands across open sea, seen from above with the cog under sail between them.
 
