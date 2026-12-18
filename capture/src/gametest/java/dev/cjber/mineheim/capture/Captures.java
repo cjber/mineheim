@@ -350,15 +350,20 @@ public class Captures implements FabricClientGameTest {
         });
   }
 
-  /** Two islands across open sea at sunset, seen from above with the cog under sail between them. */
+  /**
+   * Two islands across open sea in the afternoon, seen from above with the cog under sail between
+   * them. Sunset haze hides the far island at this distance.
+   */
   private void island() {
     run(
         "summon shippy-ships:spruce_cog 3266 63 1388"
             + " {Rotation:[90f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}",
         "gamemode spectator @a",
-        "time set 12200",
+        "time set 9000",
         "weather clear",
         look(3250, 118, 1300, 3310, 78, 1620));
+    // The cold scene leaves the camera behind the player, where a spectator shows as a floating head.
+    camera(CameraType.FIRST_PERSON);
     context.runOnClient(mc -> mc.options.fov().set(64));
     // The far island is a new area, so wait for the land to the horizon to load and mesh.
     horizon();
