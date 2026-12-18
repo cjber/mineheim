@@ -7,6 +7,8 @@ All notable changes to this pack are documented here. The format follows
 
 ### Added
 
+- Mineheim Mead: a mead fermenter, three mead bases and three meads (healing, swiftness, warding). Fill the
+  fermenter with a base and give it a roof; half a day later it holds six meads, each good for five minutes.
 - Iris and the Complementary Reimagined shader, switched off. Press K in a world to turn it on.
 
 ### Changed
