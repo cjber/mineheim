@@ -101,25 +101,50 @@ public class Captures implements FabricClientGameTest {
       // run ends here, failing if a scene threw.
       try {
         // The shader is off at first launch, and for the screens.
-        rest();
-        screens();
-        stamina();
-        portal();
+        if (scene("screens")) {
+          rest();
+          screens();
+        }
+        if (scene("stamina")) {
+          stamina();
+        }
+        if (scene("portal")) {
+          portal();
+        }
 
         shaders(true);
-        view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
-        view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
-        hearth();
-        grave();
-        map();
+        if (scene("homestead")) {
+          view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
+          view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
+        }
+        if (scene("hearth")) {
+          hearth();
+        }
+        if (scene("mead")) {
+          mead();
+        }
+        if (scene("grave")) {
+          grave();
+        }
+        if (scene("map")) {
+          map();
+        }
         // Last, as it turns the homestead's bank snowy.
-        cold();
+        if (scene("cold")) {
+          cold();
+        }
       } catch (Throwable failure) {
         failure.printStackTrace();
         Runtime.getRuntime().halt(1);
       }
       Runtime.getRuntime().halt(0);
     }
+  }
+
+  /** Whether a scene runs: all of them, or only the one named by CAPTURE_ONLY while iterating. */
+  private static boolean scene(String name) {
+    String only = System.getenv("CAPTURE_ONLY");
+    return only == null || only.equals(name);
   }
 
   /** A wide view of the homestead without the HUD. */
@@ -426,6 +451,26 @@ public class Captures implements FabricClientGameTest {
     particles(ParticleStatus.ALL);
   }
 
+  /**
+   * Four fermenters along the longhouse wall, three ready and one still working: a wide view from the
+   * hall, then a drink of healing mead from the bench in front of them.
+   */
+  private void mead() {
+    int wall = Homestead.RIDGE - 4;
+    int floor = Homestead.FLOOR + 1;
+    String[] batches = {
+      "kind=healing,ready=true",
+      "kind=swiftness,ready=true",
+      "kind=warding,ready=true",
+      "kind=healing,ready=false"
+    };
+    for (int i = 0; i < batches.length; i++) {
+      run(s(Homestead.HEARTH - 3 + 2 * i, floor, wall, "mineheim_mead:mead_fermenter[" + batches[i] + "]"));
+    }
+    view("11-mead", 15000, Homestead.HEARTH + 3.2, floor + 1.4, wall + 3.6,
+        Homestead.HEARTH + 0.5, floor + 0.6, wall + 0.5);
+  }
+
   /** The grave a death leaves under the spruce, with everything the player carried. */
   private void grave() {
     // Under the spruce north of the homestead.
@@ -505,6 +550,9 @@ public class Captures implements FabricClientGameTest {
           mc.options.autoJump().set(true);
         });
     drawn();
+    run("thermoo temperature set @a -6000");
+    // Frostiful's advancement toast covers the effect icons for a few seconds.
+    settle(140);
     run("thermoo temperature set @a -6000");
     // Walking only while the shot settles, so the player is still well short of the door.
     context.getInput().holdKey(options -> options.keyUp);

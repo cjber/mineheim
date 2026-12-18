@@ -1,8 +1,8 @@
 # AGENTS.md
 
 Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
-[packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals (a
-Fabric mod made for it), and `capture/` is a client gametest that takes the gallery screenshots.
+[packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals and
+`mead/` is Mineheim Mead (Fabric mods made for it), and `capture/` is a client gametest that takes the gallery screenshots.
 
 ## Commands
 
@@ -11,10 +11,13 @@ Java 25, Python 3 and packwiz on `PATH` (`go install github.com/packwiz/packwiz@
 ```sh
 (cd mod && ./gradlew spotlessApply)                     # format the mod
 (cd mod && ./gradlew spotlessCheck runGametest)         # the mod's gate: format, compile, 19 gametests
+(cd mead && ./gradlew spotlessCheck runGametest)        # Mineheim Mead's gate: format, compile, 10 gametests
+python3 scripts/mead_art.py                             # redraw Mineheim Mead's textures
 (cd pack && packwiz refresh)                            # after editing anything in pack/
 scripts/build.sh                                        # build both companion mods, export build/dist/*.mrpack and *-curseforge.zip
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
 scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/
+CAPTURE_ONLY=mead scripts/capture.sh                    # one scene while iterating (name as in Captures.java)
 python3 scripts/icon.py                                 # redraw media/icon-400.png
 ```
 
@@ -28,8 +31,8 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
   food, stamina or skills HUD.
 - Config files that differ from a mod's defaults live in `pack/config/`; keep everything else at
   defaults so mod updates carry their own fixes.
-- Hearth & Comfort and No Ore Through Portals are not on the stores yet, so `scripts/build.sh` builds
-  them from source into a staging copy of the pack. Once each is published, add it as a normal
+- Hearth & Comfort, No Ore Through Portals and Mineheim Mead are not on the stores yet, so
+  `scripts/build.sh` builds them from source into a staging copy of the pack. Once each is published, add it as a normal
   metafile and delete its build step. `hearth_ref` in `build.sh` pins the Hearth & Comfort commit.
 - CurseForge accepts a jar from outside CurseForge only when it is on its approved non-CurseForge list.
   Smoky Firewood is not, so the CurseForge zip leaves it out and `docs/curseforge.md` omits its smoke line.
@@ -43,7 +46,7 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 
 ## Release
 
-Set `version` in `pack/pack.toml` and `mod/gradle.properties`, move the Unreleased notes under a dated
+Set `version` in `pack/pack.toml`, `mod/gradle.properties` and `mead/gradle.properties`, move the Unreleased notes under a dated
 heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the packs, attaches
 both to the GitHub release and uploads them to Modrinth (`MODRINTH_TOKEN`, variable
 `MODRINTH_PROJECT_ID`) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).

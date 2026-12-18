@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "mineheim_mead:block/mead_fermenter_top_swiftness",
+    "side": "mineheim_mead:block/mead_fermenter_side",
+    "bottom": "mineheim_mead:block/mead_fermenter_bottom",
+    "particle": "mineheim_mead:block/mead_fermenter_side"
+  }
+}

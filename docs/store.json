@@ -1,6 +1,6 @@
 {
   "name": "Mineheim",
-  "summary": "A Valheim-style survival pack: food effects instead of hunger, stamina, comfort and Rested, sailing, and no metal through portals.",
+  "summary": "A Valheim-style survival pack: food effects instead of hunger, stamina, comfort and Rested, sailing, brewing mead, and no metal through portals.",
   "modrinth_project_id": "QFkLYfrG",
   "categories": [
     "adventure",
@@ -24,16 +24,20 @@
       "title": "A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)"
     },
     {
-      "file": "docs/screenshots/mineheim-2-hearth.png",
-      "title": "Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)"
-    },
-    {
       "file": "docs/screenshots/mineheim-3-inventory.png",
       "title": "Three food effects and Rested in the inventory"
     },
     {
       "file": "docs/screenshots/mineheim-4-stamina.png",
       "title": "A zombie with an axe closes in at the longhouse, the stamina bar half spent"
+    },
+    {
+      "file": "docs/screenshots/mineheim-2-hearth.png",
+      "title": "Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)"
+    },
+    {
+      "file": "docs/screenshots/mineheim-11-mead.png",
+      "title": "Three fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-5-portal.png",
@@ -53,7 +57,7 @@
     },
     {
       "file": "docs/screenshots/mineheim-9-grave.png",
-      "title": "A grave under the spruce, lit by a soul lantern, holding what you carried when you died, with the bundled Complementary shader (press K)"
+      "title": "A grave under the spruce, lit by a soul lantern, holding what you carried, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-10-map.png",

@@ -10,7 +10,7 @@ updates:
       actions:
         patterns: ["*"]
   - package-ecosystem: gradle
-    directories: [/mod, /capture]
+    directories: [/mod, /mead, /capture]
     schedule:
       interval: weekly
     cooldown:

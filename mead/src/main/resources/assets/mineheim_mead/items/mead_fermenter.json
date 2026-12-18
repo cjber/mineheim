@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "mineheim_mead:block/mead_fermenter_empty"
+  }
+}
