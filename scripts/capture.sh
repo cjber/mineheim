@@ -15,10 +15,20 @@ rm -rf capture/build/pack-client
 python3 -I scripts/install.py "$pack" capture/build/pack-client --side client \
   --skip mods/fabric-api-
 
+# Xvfb picks a free display itself (-displayfd): xvfb-run -a only sees lock files, and an Xvfb from
+# another session can hold a display without one in this /tmp.
+display_file=$(mktemp)
+Xvfb -displayfd 3 -screen 0 1920x1080x24 -nolisten tcp 3>"$display_file" &
+xvfb=$!
+trap 'kill "$xvfb" 2>/dev/null; rm -f "$display_file"' EXIT
+until [ -s "$display_file" ]; do
+  kill -0 "$xvfb" || { echo "Xvfb did not start" >&2; exit 1; }
+  sleep 0.2
+done
+
 (
   cd capture
-  SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
-    xvfb-run -a -s "-screen 0 1920x1080x24" \
+  DISPLAY=":$(head -n1 "$display_file")" SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null \
     ./gradlew --no-daemon --console=plain runClientGameTest
 )
 
