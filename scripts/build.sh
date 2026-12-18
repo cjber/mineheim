@@ -23,11 +23,11 @@ cp mod/build/libs/no-ore-through-portals-*.jar build/local-mods/
 (cd mead && ./gradlew --no-daemon --console=plain build)
 cp mead/build/libs/mineheim-mead-*.jar build/local-mods/
 
-(cd islands && ./gradlew --no-daemon --console=plain build)
-cp islands/build/libs/mineheim-islands-*.jar build/local-mods/
-
 scripts/regional-source.sh
 cp build/regional-resources/build/libs/regional-resources-*.jar build/local-mods/
+
+(cd islands && ./gradlew --no-daemon --console=plain build)
+cp islands/build/libs/mineheim-islands-*.jar build/local-mods/
 
 if [ ! -d build/hearth-and-comfort ]; then
   git clone --quiet https://github.com/cjber/hearth-and-comfort.git build/hearth-and-comfort
