@@ -1,6 +1,8 @@
+![Mineheim, the longhouse and its jetty on a fjord at dusk: an in-game capture with the title set over it](https://raw.githubusercontent.com/cjber/mineheim/main/media/header.png)
+
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/mineheim) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, for players who want Valheim's food, stamina, comfort, sailing and portal rules in Minecraft, now with mead to brew.
+Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric. Food gives timed effects instead of filling a hunger bar, stamina limits sprinting, a warm longhouse makes you Rested, mead ferments by the wall, and metal stays on its side of a portal, so ore goes home by ship.
 
 ![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-1-homestead.png)
 
@@ -32,9 +34,9 @@ The crew beside the hearth on a winter night.
 
 Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with a mead base (honey plus berries, sugar or iron nuggets) and it ferments for ten minutes under a roof, then gives six meads. Healing mead gives Regeneration II, swiftness mead gives Speed II and Jump Boost, and warding mead gives Resistance. Each lasts five minutes.
 
-![Three fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-11-mead.png)
+![Four fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-11-mead.png)
 
-Fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
+Four fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
 
 ## Metal stays in its world
 
@@ -88,11 +90,7 @@ The world map fills in as you travel.
 
 Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
 
-## Install
-
-Install the pack with the CurseForge app, then give the game at least 4 GB of memory. Server hosts that install CurseForge modpacks can install it directly.
-
-## Mods and credits
+## Mods in the pack
 
 - [Mineheim Mead](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
@@ -130,14 +128,13 @@ Install the pack with the CurseForge app, then give the game at least 4 GB of me
 - [Lithium](https://modrinth.com/mod/lithium) by CaffeineMC (LGPL-3.0)
 - [FerriteCore](https://modrinth.com/mod/ferrite-core) by malte0811 (MIT)
 
-Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
+- Header title set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type (SIL Open Font License 1.1)
 
 Each mod keeps its own licence. Thank you to every author above.
 
-
 ## Compatibility
 
-Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
+Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Install it with the CurseForge app, and give the game at least 4 GB of memory. Server hosts that install CurseForge modpacks can install it directly. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 ## Support
 

@@ -1,5 +1,7 @@
 # Mineheim
 
+![Mineheim, the longhouse and its jetty on a fjord at dusk: an in-game capture with the title set over it](media/header.png)
+
 A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buffs instead of hunger,
 stamina, comfort and Rested, sailing, skills, mead to brew, and no metal through portals.
 
@@ -36,9 +38,9 @@ The crew beside the hearth on a winter night.
 
 Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with a mead base (honey plus berries, sugar or iron nuggets) and it ferments for ten minutes under a roof, then gives six meads. Healing mead gives Regeneration II, swiftness mead gives Speed II and Jump Boost, and warding mead gives Resistance. Each lasts five minutes.
 
-![Three fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-11-mead.png)
+![Four fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-11-mead.png)
 
-Fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
+Four fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
 
 ## Metal stays in its world
 
@@ -168,6 +170,8 @@ Every player needs the same pack version as the server.
 | [FerriteCore](https://modrinth.com/mod/ferrite-core) | malte0811 | MIT | Lower memory use |
 
 Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
+
+The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
 official download, except the three mods made for Mineheim, which ship inside the pack until they are
