@@ -9,6 +9,10 @@ file = "config/iris.properties"
 hash = "776d8c1edbb41b54d029b02ec7c2718b75ebcb58f1feed753e474d9777243991"
 
 [[files]]
+file = "config/regional-resources.json"
+hash = "8e4b1cdcf85e01a81ecc492792c1eb54d9b3f7434dcc38f16914f99aa7c6dad4"
+
+[[files]]
 file = "config/staminaattributes/client.toml"
 hash = "b7dfa52b42e916e7327191e2d13a5f510136c9173bc1db73650907e978254cc4"
 

@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "724015c72f9c5ea9e03ac5f81fe9f8047a949a75bf0eb9ec8dbab16a832d0dba",
+  "input_digest": "a278fcd5ada217939dfc16bae5b198a5fb616872a8aa72bebfffbff0e26a3adb",
   "digest_scheme": 3,
-  "source_commit": "c98f4f38b2c4bbb59e543feadd0b346ab1ccbaec",
+  "source_commit": "67e676447dd1e999b452df29bcf5f78b71e26f99",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/50354027793",
-    "finished_at": "2026-12-18T18:13:08Z"
+    "where": "https://github.com/cjber/mineheim/actions/runs/50392917319",
+    "finished_at": "2026-12-18T22:09:49Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-5",
-    "reviewed_at": "2026-12-18T18:16:04Z",
+    "reviewed_at": "2026-12-18T22:10:15Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The header plus 11 captures cover every README feature: food, stamina, comfort and Rested, sailing, mead, portals, skills, cold, graves and the map, with no near-duplicates."
+      "note": "The header plus 13 captures cover every README feature: food, stamina, comfort and Rested, sailing, mead, portals, skills, cold, graves, the map, the island world and regional ores, with no near-duplicates."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "2d88b60f64235e556ba8ef72b16489f71441c3727e931db7ae1f8d795ec85be4",
+      "sha256": "fd85586533937ad08c5ceaa3b2329b87e2bf76ae43122dc9e84e711ca09b7e8f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Lead: longhouse above the fjord at dusk, cog moored at the jetty, shader on."
+      "note": "Lead, chosen over the ship and island-coast candidates: longhouse above the fjord at dusk, cog moored at the jetty, shader on."
     },
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "1d655eebfa22cf56efccbead388d0091e991effed3eb6bdc605fb8268f4fb2fd",
+      "sha256": "d6555eb0054b678bcf130b6227b09ebc6c203dffcfcdd5129264396bb8516d19",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "2c85fff162614551ffc95c1567d3f8544cb164cb9221c3f7689fdc61f8e6b3e6",
+      "sha256": "3e13985ebabae0ff1cd19f7b3353eb99bd2d6f2b6725b9dfaec1500db4139324",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -67,9 +67,41 @@
       "note": "Four fermenters by the longhouse wall, three ready and one still fermenting, matching the caption."
     },
     {
+      "path": "docs/screenshots/mineheim-12-island-coast.png",
+      "kind": "capture",
+      "sha256": "b3765bd4216de42639914fc9cf8d8ee83ca402f54579a2790685bbbb371ff616",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Two wooded islands across open sea in the afternoon, the cog under sail between them; light sea mist, nothing floating in frame."
+    },
+    {
+      "path": "docs/screenshots/mineheim-13-copper-ore.png",
+      "kind": "capture",
+      "sha256": "bbe3522e1a728198a1729a05a117f69c43163fcaa48f154ce2aae278ee462fae",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "First-person copper pickaxe at a copper vein lit by a torch, copper armor on the HUD, no frost overlay."
+    },
+    {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "77452634533572bc1f528ef6e363b22eca038c9d7e2bcdab755e1d39cb089489",
+      "sha256": "994bfa28d216bce6f7b627a0b08d0ea142b48b75afb27c9edf0a071cd081c021",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +117,7 @@
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "16befbfed0aaf409d28cd600bd11bfd173b452baf5145e67a5e95fc89186f86c",
+      "sha256": "8c21d23bfc4c17d150ed6083c2cb35262db93628bcc2098e995ba432574c76cc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +133,7 @@
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "81eb9511ff87c1c3dc2ed7ef7982b5dd80dfef7478195fa51dde470107d72e5f",
+      "sha256": "7d3c8a324fdd2f29b1ad83ed95b223a4deadf6fd9cd3ab19082a2449be120e68",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +149,7 @@
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "642a3696dcace085111d7b33ddf7ae31edea6bb1ac77368d70701619fdbd98ec",
+      "sha256": "dc63f2a51f6509b9202ed9059bc5bb7869cfc6a8913e81d9eb760d7394063289",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +165,7 @@
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "bb682c9c4502e7c189052551e5db35658962e252db29a57a92df73f0feb404f6",
+      "sha256": "3dbd566e80732f3ef378997764af489511b354e2ba91aa8e72a29ab45c096100",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +181,7 @@
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "667dbd32967c2ce3f697e0b1e72d291144b6c0149a344e05fd1639ef4cf28173",
+      "sha256": "9f52e5b8277e77e136cc48b8e43530e1d52194b51e058cf2fe6d0db0382e32fd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +197,7 @@
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "fe3874087143c740dc47e661c4dd455576ddec96230722ef5558d78007e600e3",
+      "sha256": "4fc881a7c0b361a7b15956506f223b016d37397f37447c81c4b6486ab54eb28b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +213,7 @@
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "641dafd47dc2920b83e02611156a29dae611e8970c6015db81821c70ff647806",
+      "sha256": "30c3428df63087c6a51883b8dac4854cabbe2dee5549c59647bae3ae2fd5fbf3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +229,7 @@
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "d7c846c382bf3c2b14dc6b4dac0135712ec3124c37485694f209a001cdaf8a9b",
+      "sha256": "789b1a1d9157f7f9531daab7361fc116536fe03ba66e69cbb306fb54dfcc890d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

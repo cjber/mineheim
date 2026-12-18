@@ -4,6 +4,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -25,7 +31,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -35,6 +43,9 @@ import org.lwjgl.glfw.GLFW;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class Captures implements FabricClientGameTest {
+  /** View distance in chunks, wide enough for the far views across the sea. */
+  private static final int RENDER_DISTANCE = 24;
+
   private static final String SEED = "fjord";
   // Waiting is quicker in a small window; every shot is taken at 1920x1080.
   private static final int FAST_WIDTH = 480;
@@ -70,10 +81,10 @@ public class Captures implements FabricClientGameTest {
           "weather clear",
           "time set 12000",
           "gamemode spectator @a",
-          tp(4855, 80, -9580));
+          tp(2950, 80, 1815));
       context.runOnClient(
           mc -> {
-            mc.options.renderDistance().set(24);
+            mc.options.renderDistance().set(RENDER_DISTANCE);
             mc.options.simulationDistance().set(8);
             mc.options.entityDistanceScaling().set(5.0);
             mc.options.bobView().set(false);
@@ -129,8 +140,8 @@ public class Captures implements FabricClientGameTest {
 
     shaders(true);
     if (scene("homestead")) {
-      view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
-      view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
+      view("1-homestead", 12200, 2913, 75, 1825, 2961, 77, 1813);
+      view("6-ship", 12200, 2937, 65.5, 1843, 2963, 72, 1816);
       header();
     }
     if (scene("hearth")) {
@@ -145,9 +156,16 @@ public class Captures implements FabricClientGameTest {
     if (scene("map")) {
       map();
     }
-    // Last, as it turns the homestead's bank snowy.
+    // After the other homestead scenes, as it turns the homestead's bank snowy.
     if (scene("cold")) {
       cold();
+    }
+    // Far views run after the homestead scenes, as they move the camera away.
+    if (scene("island")) {
+      island();
+    }
+    if (scene("ore")) {
+      ore();
     }
   }
 
@@ -171,7 +189,7 @@ public class Captures implements FabricClientGameTest {
    * longhouse up the bank on the right, open sky on the left for the title scripts/header.py sets.
    */
   private void header() {
-    run("gamemode spectator @a", "time set 12200", look(4882, 65, -9538, 4851, 75.4, -9582.5));
+    run("gamemode spectator @a", "time set 12200", look(2977, 65, 1857, 2946, 75.4, 1812.5));
     context.runOnClient(mc -> mc.options.fov().set(31));
     drawn();
     frame("header", false, 1920, 640, -1, -1);
@@ -270,59 +288,31 @@ public class Captures implements FabricClientGameTest {
 
   /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
   private void stamina() {
-    int ground = top(4837, -9593);
-    double ahead = Math.atan2(Homestead.RIDGE + 0.5 - -9592.5, Homestead.WEST + 0.5 - 4837.5);
-    // Cut the bank on the left down to a gentle slope and clear the stone beside the player, so the
-    // ground between the camera and the house is open.
-    for (int bx = 4830; bx <= 4842; bx++) {
-      for (int bz = -9602; bz <= -9584; bz++) {
-        double dx = bx + 0.5 - 4837.5;
-        double dz = bz + 0.5 - -9592.5;
-        double forward = dx * Math.cos(ahead) + dz * Math.sin(ahead);
-        double left = dx * Math.sin(ahead) - dz * Math.cos(ahead);
-        // On the right the raised edge of the path runs on toward the door.
-        boolean right = left < -1;
-        if (forward < -5 || forward > (right ? 5 : 3) || left < -3 || left > 7) {
-          continue;
-        }
-        // Level with the player on the right, rising gently with distance on the bank side.
-        int keep = right ? ground : ground + Math.max(0, (int) Math.ceil(forward) - 1);
-        run(
-            f(bx, keep + 1, bz, bx, ground + 8, bz, "air"),
-            f(bx, keep, bz, bx, keep, bz, "grass_block replace dirt"));
-      }
-    }
-    // The cut takes the homestead's torch post on the bank with it, so it goes back on the new ground.
-    int post = top(4837, -9596);
-    run(
-        f(4837, post + 1, -9596, 4837, post + 2, -9596, "spruce_fence"),
-        s(4837, post + 3, -9596, "torch"));
-    // The enemy closes in from the left, nearer the camera than the player, so the two stand apart
-    // in the frame.
-    double side = ahead - Math.toRadians(60);
-    double foeX = 4837.5 + 2 * Math.cos(side);
-    double foeZ = -9592.5 + 2 * Math.sin(side);
-    int foe = top((int) Math.floor(foeX), (int) Math.floor(foeZ));
-    float foeYaw = (float) Math.toDegrees(Math.atan2(-(4837.5 - foeX), -9592.5 - foeZ));
+    double px = 2934.5;
+    double pz = 1801.5;
+    int ground = standGround((int) Math.floor(px), (int) Math.floor(pz));
+    double tx = Homestead.WEST + 0.5;
+    double ty = Homestead.FLOOR + 2;
+    double tz = Homestead.RIDGE + 0.5;
+    // The enemy stands on the path to the player's right, so the two show apart.
+    double foeX = 2936.5;
+    double foeZ = 1803.5;
+    int foe = standGround((int) Math.floor(foeX), (int) Math.floor(foeZ));
+    float foeYaw = (float) Math.toDegrees(Math.atan2(-(px - foeX), pz - foeZ));
     run(
         "time set 12900",
+        "weather clear",
         // Nothing in the off hand, so the shield does not cover the enemy.
         "item replace entity @a weapon.offhand with air",
         "item replace entity @a hotbar.0 with iron_axe",
-        // Bushes and tall grass on the bank would fill the corner of the frame behind the player.
-        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:leaves"),
-        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:replaceable"),
-        "attribute @p camera_distance base set 3.5",
-        // Toward the door, with the enemy off to the left of the player rather than behind them.
-        look(
-            4837.5,
-            ground + 1,
-            -9592.5,
-            Homestead.WEST + 0.5,
-            Homestead.FLOOR + 2,
-            Homestead.RIDGE + 0.5));
+        // Bushes and leaves around the path would fill the corner of the frame.
+        f((int) Math.floor(px) - 7, ground - 1, (int) Math.floor(pz) - 7,
+            (int) Math.floor(px) + 7, ground + 10, (int) Math.floor(pz) + 7,
+            "air replace #minecraft:leaves"),
+        "attribute @p camera_distance base set 4.0",
+        look(px, ground + 1, pz, tx, ty, tz));
     select(0);
-    // Seen from behind, the game draws no crosshair.
+    context.runOnClient(mc -> mc.options.fov().set(72));
     camera(CameraType.THIRD_PERSON_BACK);
     settle(40);
     // Jump until about half the bar is spent.
@@ -330,15 +320,8 @@ public class Captures implements FabricClientGameTest {
       context.getInput().holdKeyFor(options -> options.keyJump, 10);
     }
     run(
-        "summon zombie "
-            + foeX
-            + " "
-            + (foe + 1)
-            + " "
-            + foeZ
-            + " {NoAI:1b,Rotation:["
-            + foeYaw
-            + "f,0f],"
+        "summon zombie " + foeX + " " + (foe + 1) + " " + foeZ
+            + " {NoAI:1b,Rotation:[" + foeYaw + "f,0f],"
             + "equipment:{mainhand:{id:\"minecraft:iron_axe\"}}}");
     context.waitTicks(16);
     run("swing @e[type=zombie] mainhand");
@@ -347,7 +330,347 @@ public class Captures implements FabricClientGameTest {
         "kill @e[type=zombie]",
         "item replace entity @a weapon.offhand with " + SHIELD,
         "attribute @p camera_distance base reset");
+    context.runOnClient(mc -> mc.options.fov().set(70));
     camera(CameraType.FIRST_PERSON);
+  }
+
+  /** The ground under a player's feet, below the longhouse's overhanging roof. */
+  private int standGround(int x, int z) {
+    return server.computeOnServer(
+        s -> {
+          ServerLevel level = s.overworld();
+          for (int y = 73; y > 35; y--) {
+            BlockState state = level.getBlockState(new BlockPos(x, y, z));
+            if (!state.isAir() && !state.canBeReplaced() && !state.is(BlockTags.LEAVES)
+                && !state.is(BlockTags.FLOWERS) && !state.is(BlockTags.LOGS)) {
+              return y;
+            }
+          }
+          return 60;
+        });
+  }
+
+  /**
+   * Two islands across open sea in the afternoon, seen from above with the cog under sail between
+   * them. Sunset haze hides the far island at this distance.
+   */
+  private void island() {
+    run(
+        "summon shippy-ships:spruce_cog 3266 63 1388"
+            + " {Rotation:[90f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}",
+        "gamemode spectator @a",
+        "time set 9000",
+        "weather clear",
+        look(3250, 118, 1300, 3310, 78, 1620));
+    // The cold scene leaves the camera behind the player, where a spectator shows as a floating head.
+    camera(CameraType.FIRST_PERSON);
+    context.runOnClient(mc -> mc.options.fov().set(64));
+    // The far island is a new area, so wait for the land to the horizon to load and mesh.
+    horizon();
+    drawn();
+    shot("12-island-coast", false);
+  }
+
+  /**
+   * A real generated copper vein in a taiga cave, found by scanning the loaded blocks around a
+   * spot in the Black Forest tier and framed first person, lit by a placed torch.
+   */
+  private void ore() {
+    CopperView view = copper();
+    BlockPos stand = view.stand();
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "weather clear",
+        "time set 12500",
+        "item replace entity @a armor.head with copper_helmet",
+        "item replace entity @a armor.chest with copper_chestplate",
+        "item replace entity @a armor.legs with copper_leggings",
+        "item replace entity @a armor.feet with copper_boots",
+        "item replace entity @a weapon.offhand with air",
+        "item replace entity @a hotbar.0 with copper_pickaxe",
+        "item replace entity @a hotbar.1 with raw_copper 23",
+        "item replace entity @a hotbar.2 with copper_ingot 12",
+        look(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5,
+            view.target().x, view.target().y, view.target().z));
+    select(0);
+    camera(CameraType.FIRST_PERSON);
+    context.runOnClient(mc -> mc.options.fov().set(72));
+    settle(40);
+    shot("13-copper-ore", true);
+  }
+
+  /**
+   * Finds the copper vein in the Black Forest tier, lights it with a torch and returns where to stand
+   * and look.
+   */
+  CopperView copper() {
+    BlockPos spot = new BlockPos(2216, 120, 40);
+    run("gamemode spectator @a", tp(spot.getX() + 0.5, 120, spot.getZ() + 0.5));
+    context.waitTicks(200);
+    drawn();
+    CopperView view = server.computeOnServer(s -> planCopper(s.overworld(), spot));
+    // The cold scene leaves the player freezing, which frosts the screen's edges.
+    run("thermoo temperature set @a 0");
+    if (view.torch() != null) {
+      run(s(view.torch().getX(), view.torch().getY(), view.torch().getZ(), "torch"));
+    }
+    return view;
+  }
+
+
+  record CopperView(BlockPos stand, Vec3 target, BlockPos torch) {}
+
+  private static CopperView planCopper(ServerLevel level, BlockPos spot) {
+    int chunkX = Math.floorDiv(spot.getX(), 16);
+    int chunkZ = Math.floorDiv(spot.getZ(), 16);
+    List<BlockPos> exposed = new ArrayList<>();
+    BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+    for (int dx = -5; dx <= 5; dx++) {
+      for (int dz = -5; dz <= 5; dz++) {
+        LevelChunk chunk = level.getChunk(chunkX + dx, chunkZ + dz);
+        for (int lx = 0; lx < 16; lx++) {
+          for (int lz = 0; lz < 16; lz++) {
+            int x = (chunkX + dx) * 16 + lx;
+            int z = (chunkZ + dz) * 16 + lz;
+            for (int y = 0; y <= 112; y++) {
+              pos.set(x, y, z);
+              if (!chunk.getBlockState(pos).is(Blocks.COPPER_ORE)) {
+                continue;
+              }
+              BlockPos base = pos.immutable();
+              for (Direction dir : Direction.values()) {
+                if (level.getBlockState(base.relative(dir)).isAir()) {
+                  exposed.add(base);
+                  break;
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    record Cluster(BlockPos pos, int count, int ymax, int surface, int score) {}
+    List<Cluster> clusters = new ArrayList<>();
+    for (BlockPos p : exposed) {
+      int count = 0;
+      int ymax = p.getY();
+      for (BlockPos q : exposed) {
+        if (q.distSqr(p) <= 64) {
+          count++;
+          ymax = Math.max(ymax, q.getY());
+        }
+      }
+      int sky = 999;
+      int sky0 = 0;
+      for (Direction dir : Direction.values()) {
+        BlockPos air = p.relative(dir);
+        if (!level.getBlockState(air).isAir()) {
+          continue;
+        }
+        int distance = skyDistance(level, air);
+        if (distance == 0) {
+          sky0++;
+        }
+        sky = Math.min(sky, distance);
+      }
+      int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, p.getX(), p.getZ());
+      int score = count * 10 - (sky > 20 ? 400 : sky * 3)
+          - Math.max(0, surface - ymax - 24) * 3 + sky0 * 2;
+      clusters.add(new Cluster(p, count, ymax, surface, score));
+    }
+    clusters.sort(Comparator.comparingInt(Cluster::count).reversed());
+    List<Cluster> chosen = new ArrayList<>();
+    for (Cluster cluster : clusters) {
+      boolean apart = true;
+      for (Cluster other : chosen) {
+        if (other.pos().distSqr(cluster.pos()) < 28 * 28) {
+          apart = false;
+          break;
+        }
+      }
+      if (!apart) {
+        continue;
+      }
+      chosen.add(cluster);
+      if (chosen.size() >= 24) {
+        break;
+      }
+    }
+    Cluster best = null;
+    for (Cluster cluster : chosen) {
+      if (best == null || cluster.score() > best.score()) {
+        best = cluster;
+      }
+    }
+    if (best == null) {
+      throw new AssertionError("no exposed copper vein near the taiga spot");
+    }
+    BlockPos center = best.pos();
+    List<BlockPos> near = new ArrayList<>();
+    for (BlockPos q : exposed) {
+      if (q.distSqr(center) <= 64) {
+        near.add(q);
+      }
+    }
+    if (near.size() > 48) {
+      near.sort(Comparator.comparingDouble(q -> q.distSqr(center)));
+      near = new ArrayList<>(near.subList(0, 48));
+    }
+    List<Vec3> targets = new ArrayList<>();
+    for (BlockPos q : near) {
+      targets.add(new Vec3(q.getX() + 0.5, q.getY() + 0.5, q.getZ() + 0.5));
+    }
+    record Ranked(BlockPos stand, Vec3 target, double score) {}
+    List<Ranked> views = new ArrayList<>();
+    int sx = center.getX();
+    int sy = center.getY();
+    int sz = center.getZ();
+    for (int x = sx - 6; x <= sx + 6; x++) {
+      for (int z = sz - 6; z <= sz + 6; z++) {
+        for (int y = sy - 4; y <= sy + 5; y++) {
+          BlockPos stand = new BlockPos(x, y, z);
+          if (!level.getBlockState(stand).isAir()
+              || !level.getBlockState(stand.above()).isAir()
+              || !level.getBlockState(stand.below()).isSolid()) {
+            continue;
+          }
+          Vec3 eye = new Vec3(x + 0.5, y + 1.62, z + 0.5);
+          int visible = 0;
+          double sumX = 0;
+          double sumY = 0;
+          double sumZ = 0;
+          for (Vec3 target : targets) {
+            if (visible(level, eye, target)) {
+              visible++;
+              sumX += target.x;
+              sumY += target.y;
+              sumZ += target.z;
+            }
+          }
+          if (visible < 3) {
+            continue;
+          }
+          Vec3 target = new Vec3(sumX / visible, sumY / visible, sumZ / visible);
+          double distance = eye.distanceTo(target);
+          if (distance < 2.0 || distance > 7.0) {
+            continue;
+          }
+          double score = visible * 10.0 - Math.abs(distance - 3.6) * 4.0;
+          views.add(new Ranked(stand, target, score));
+        }
+      }
+    }
+    views.sort(Comparator.comparingDouble(Ranked::score).reversed());
+    if (views.isEmpty()) {
+      throw new AssertionError("no standable view of the copper vein");
+    }
+    Ranked bestView = views.getFirst();
+    BlockPos torch = findTorch(level, bestView.stand(), bestView.target(), near, center);
+    return new CopperView(bestView.stand(), bestView.target(), torch);
+  }
+
+  private static boolean isSky(ServerLevel level, BlockPos air) {
+    for (int y = air.getY() + 1; y <= Math.min(level.getMaxY(), 180); y++) {
+      if (!level.getBlockState(new BlockPos(air.getX(), y, air.getZ())).isAir()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static int skyDistance(ServerLevel level, BlockPos start) {
+    if (isSky(level, start)) {
+      return 0;
+    }
+    Set<BlockPos> seen = new HashSet<>();
+    ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+    ArrayDeque<Integer> distances = new ArrayDeque<>();
+    queue.add(start);
+    distances.add(0);
+    seen.add(start);
+    while (!queue.isEmpty()) {
+      BlockPos at = queue.poll();
+      int distance = distances.poll();
+      if (distance >= 28) {
+        continue;
+      }
+      for (Direction dir : Direction.values()) {
+        BlockPos next = at.relative(dir);
+        if (!seen.add(next) || !level.getBlockState(next).isAir()) {
+          continue;
+        }
+        if (isSky(level, next)) {
+          return distance + 1;
+        }
+        queue.add(next);
+        distances.add(distance + 1);
+      }
+    }
+    return 999;
+  }
+
+  private static boolean visible(ServerLevel level, Vec3 from, Vec3 to) {
+    Vec3 delta = to.subtract(from);
+    double length = delta.length();
+    int steps = (int) (length / 0.12) + 1;
+    for (int i = 1; i < steps; i++) {
+      double distance = length * i / steps;
+      if (length - distance < 0.55) {
+        break;
+      }
+      Vec3 point = from.add(delta.scale((double) i / steps));
+      BlockState state = level.getBlockState(BlockPos.containing(point.x, point.y, point.z));
+      if (state.isSolid()) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static BlockPos findTorch(ServerLevel level, BlockPos stand, Vec3 target,
+      List<BlockPos> near, BlockPos center) {
+    Vec3 eye = new Vec3(stand.getX() + 0.5, stand.getY() + 1.62, stand.getZ() + 0.5);
+    BlockPos best = null;
+    double bestScore = Double.MAX_VALUE;
+    for (BlockPos ore : near) {
+      for (Direction dir : Direction.Plane.HORIZONTAL) {
+        BlockPos cell = ore.relative(dir);
+        if (!level.getBlockState(cell).isAir()
+            || !level.getBlockState(cell.below()).isSolid()
+            || cell.equals(stand) || cell.equals(stand.above())) {
+          continue;
+        }
+        if (blocksView(cell, eye, target)) {
+          continue;
+        }
+        double score = Math.abs(cell.getY() - (center.getY() - 1)) * 2.0
+            + cell.distSqr(stand) * 0.15
+            - ore.distSqr(center) * 0.02;
+        if (score < bestScore) {
+          bestScore = score;
+          best = cell;
+        }
+      }
+    }
+    if (best != null) {
+      return best;
+    }
+    for (Direction dir : Direction.Plane.HORIZONTAL) {
+      BlockPos cell = stand.relative(dir);
+      if (!level.getBlockState(cell).isAir()
+          || !level.getBlockState(cell.below()).isSolid()
+          || blocksView(cell, eye, target)) {
+        continue;
+      }
+      return cell;
+    }
+    return null;
+  }
+
+  private static boolean blocksView(BlockPos torch, Vec3 eye, Vec3 target) {
+    Vec3 mid = eye.add(target).scale(0.5);
+    return torch.distToCenterSqr(mid.x, mid.y + 0.2, mid.z) < 1.6;
   }
 
   /** The share of the stamina bar left, read from Stamina Attributes on the client's player. */
@@ -398,7 +721,7 @@ public class Captures implements FabricClientGameTest {
    * of the wide views. Returns the ground under the portal.
    */
   BlockPos ring() {
-    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4838, -9700, 7, false));
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2933, 1695, 7, false));
     int x = site.getX();
     int y = site.getY();
     int z = site.getZ();
@@ -442,11 +765,11 @@ public class Captures implements FabricClientGameTest {
     run("gamemode spectator @a", "weather clear");
     for (int dx = -192; dx <= 192; dx += 128) {
       for (int dz = -128; dz <= 128; dz += 128) {
-        run(tp(4855 + dx, 130, -9580 + dz));
+        run(tp(2950 + dx, 130, 1815 + dz));
         context.waitTicks(100);
       }
     }
-    run("gamemode survival @a", tp(4838.5, top(4838, -9594) + 1, -9593.5));
+    run("gamemode survival @a", tp(2933.5, top(2933, 1801) + 1, 1801.5));
     settle(40);
     context.getInput().pressKey(GLFW.GLFW_KEY_M);
     context.waitTicks(40);
@@ -455,6 +778,11 @@ public class Captures implements FabricClientGameTest {
     // At the right edge between the compass and the buttons, off the land, so no tile is lit.
     shot("10-map", true, 1919, 290);
     context.setScreen(() -> null);
+    context.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(RENDER_DISTANCE);
+          mc.options.broadcastOptions();
+        });
   }
 
   /** Inside the longhouse at night, looking down the hall to the fire and the crew beside it. */
@@ -513,7 +841,7 @@ public class Captures implements FabricClientGameTest {
   /** The grave a death leaves under the spruce, with everything the player carried. */
   private void grave() {
     // Under the spruce north of the homestead.
-    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4860, -9650, 3, true));
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2955, 1745, 3, true));
     int x = site.getX();
     int y = site.getY();
     int z = site.getZ();
