@@ -41,30 +41,6 @@ public class Captures implements FabricClientGameTest {
   private static final int FAST_HEIGHT = 270;
   private static final double EYE_HEIGHT = 1.62;
   private static final int HALL_X = Homestead.WEST + 2;
-  /** The blocks a ruined portal leaves in the overworld, other than its obsidian. */
-  private static final String[] RUINED_PORTAL = {
-    "gilded_blackstone",
-    "blackstone",
-    "blackstone_slab",
-    "blackstone_stairs",
-    "blackstone_wall",
-    "polished_blackstone",
-    "polished_blackstone_bricks",
-    "cracked_polished_blackstone_bricks",
-    "chiseled_polished_blackstone",
-    "polished_blackstone_slab",
-    "polished_blackstone_stairs",
-    "polished_blackstone_brick_slab",
-    "polished_blackstone_brick_stairs",
-    "polished_blackstone_brick_wall",
-    "magma_block",
-    "netherrack",
-    "crying_obsidian",
-    "gold_block",
-    "lava",
-    "fire",
-  };
-
   private static final String SHIELD =
       "shield[base_color=red,banner_patterns=[{pattern:half_vertical,color:black},{pattern:cross,color:white}]]";
 
@@ -195,10 +171,13 @@ public class Captures implements FabricClientGameTest {
                 .anyMatch(effect -> effect.getDescriptionId().endsWith(".rested")));
   }
 
-  /** The raider's kit: mail coif, fur-lined mail and a painted shield. */
+  /**
+   * The raider's kit: fur-lined mail and a painted shield. Bareheaded, because seen from behind a
+   * helm draws as a plain block.
+   */
   private void dress() {
     run(
-        "item replace entity @a armor.head with chainmail_helmet",
+        "item replace entity @a armor.head with air",
         "item replace entity @a armor.chest with frostiful:fur_padded_chainmail_chestplate",
         "item replace entity @a armor.legs with frostiful:fur_padded_chainmail_leggings",
         "item replace entity @a armor.feet with frostiful:fur_padded_chainmail_boots",
@@ -260,7 +239,8 @@ public class Captures implements FabricClientGameTest {
         if (forward < -5 || forward > 3 || left < -3 || left > 7) {
           continue;
         }
-        int keep = ground + Math.max(0, (int) Math.ceil(forward) - 1);
+        // Level with the player on the right, rising gently with distance on the bank side.
+        int keep = left < 0 ? ground : ground + Math.max(0, (int) Math.ceil(forward) - 1);
         run(
             f(bx, keep + 1, bz, bx, ground + 8, bz, "air"),
             f(bx, keep, bz, bx, keep, bz, "grass_block replace dirt"));
@@ -308,8 +288,7 @@ public class Captures implements FabricClientGameTest {
             + " {NoAI:1b,Rotation:["
             + foeYaw
             + "f,0f],"
-            + "equipment:{head:{id:\"minecraft:chainmail_helmet\"},"
-            + "mainhand:{id:\"minecraft:iron_axe\"}}}");
+            + "equipment:{mainhand:{id:\"minecraft:iron_axe\"}}}");
     context.waitTicks(16);
     run("swing @e[type=zombie] mainhand");
     shot("4-stamina", true);
@@ -350,13 +329,9 @@ public class Captures implements FabricClientGameTest {
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
         "kill @e[type=item]");
-    // A ruined portal buried by the clearing shows as glowing gilded blackstone and magma, which
-    // reads as lava beside the real portal.
-    for (String ruin : RUINED_PORTAL) {
-      run(
-          f(x - 14, y + 1, z - 14, x + 14, y + 8, z + 14, "air replace " + ruin),
-          f(x - 14, y - 4, z - 14, x + 14, y, z + 14, "grass_block replace " + ruin));
-    }
+    // Frostiful's glowing sun lichen on the rocks around the clearing reads as lava beside the
+    // portal.
+    run(f(x - 14, y - 2, z - 14, x + 14, y + 8, z + 14, "air replace #frostiful:sun_lichens"));
     buildPortal(site);
     for (int stone = 0; stone < 10; stone++) {
       double angle = stone * Math.PI / 5;
