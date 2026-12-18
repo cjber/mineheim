@@ -43,6 +43,9 @@ import org.lwjgl.glfw.GLFW;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class Captures implements FabricClientGameTest {
+  /** View distance in chunks, wide enough for the far views across the sea. */
+  private static final int RENDER_DISTANCE = 24;
+
   private static final String SEED = "fjord";
   // Waiting is quicker in a small window; every shot is taken at 1920x1080.
   private static final int FAST_WIDTH = 480;
@@ -81,7 +84,7 @@ public class Captures implements FabricClientGameTest {
           tp(2950, 80, 1815));
       context.runOnClient(
           mc -> {
-            mc.options.renderDistance().set(24);
+            mc.options.renderDistance().set(RENDER_DISTANCE);
             mc.options.simulationDistance().set(8);
             mc.options.entityDistanceScaling().set(5.0);
             mc.options.bobView().set(false);
@@ -357,8 +360,8 @@ public class Captures implements FabricClientGameTest {
         "weather clear",
         look(3250, 118, 1300, 3310, 78, 1620));
     context.runOnClient(mc -> mc.options.fov().set(64));
-    // The camera is north of the homestead's initial view, so wait for its chunks.
-    context.waitTicks(180);
+    // The far island is a new area, so wait for the land to the horizon to load and mesh.
+    horizon();
     drawn();
     shot("12-island-coast", false);
   }
@@ -402,6 +405,8 @@ public class Captures implements FabricClientGameTest {
     context.waitTicks(200);
     drawn();
     CopperView view = server.computeOnServer(s -> planCopper(s.overworld(), spot));
+    // The cold scene leaves the player freezing, which frosts the screen's edges.
+    run("thermoo temperature set @a 0");
     if (view.torch() != null) {
       run(s(view.torch().getX(), view.torch().getY(), view.torch().getZ(), "torch"));
     }
@@ -768,6 +773,11 @@ public class Captures implements FabricClientGameTest {
     // At the right edge between the compass and the buttons, off the land, so no tile is lit.
     shot("10-map", true, 1919, 290);
     context.setScreen(() -> null);
+    context.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(RENDER_DISTANCE);
+          mc.options.broadcastOptions();
+        });
   }
 
   /** Inside the longhouse at night, looking down the hall to the fire and the crew beside it. */
