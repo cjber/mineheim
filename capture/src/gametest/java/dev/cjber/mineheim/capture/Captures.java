@@ -551,6 +551,9 @@ public class Captures implements FabricClientGameTest {
         });
     drawn();
     run("thermoo temperature set @a -6000");
+    // Frostiful's advancement toast covers the effect icons for a few seconds.
+    settle(140);
+    run("thermoo temperature set @a -6000");
     // Walking only while the shot settles, so the player is still well short of the door.
     context.getInput().holdKey(options -> options.keyUp);
     shot("8-cold", true);
