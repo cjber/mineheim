@@ -45,12 +45,15 @@ tasks.register('installPack', Copy) {
 	into 'build/run/clientGameTest'
 }
 
-// The configuration cache stores the run's environment, so CAPTURE_ONLY is read as a tracked input: a change
-// reconfigures the run instead of replaying the scene filter of the previous one.
-def captureOnly = providers.environmentVariable('CAPTURE_ONLY').getOrElse('')
+// The configuration cache stores the run's environment, so the variables that change between runs are read as
+// tracked inputs: a change reconfigures the run instead of replaying the previous run's scene filter, or the X
+// display of an Xvfb that has since exited.
+def runEnvironment = ['CAPTURE_ONLY', 'DISPLAY', 'XAUTHORITY'].collectEntries {
+	[(it): providers.environmentVariable(it).getOrElse('')]
+}
 tasks.named('runClientGameTest') {
 	dependsOn 'installPack'
-	environment 'CAPTURE_ONLY', captureOnly
+	environment runEnvironment
 }
 
 tasks.withType(JavaCompile).configureEach {
