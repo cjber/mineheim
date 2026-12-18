@@ -18,7 +18,7 @@ python3 -I scripts/install.py "$pack" capture/build/pack-client --side client \
 # A random start far above :1 keeps sessions from racing for one display; -displayfd can return the user's :1.
 (
   cd capture
-  xvfb-run -a -n "$((400 + RANDOM % 400))" -s "-screen 0 1920x1080x24 -nolisten tcp" \
+  xvfb-run -n "$((400 + RANDOM % 400))" -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
     env SDL_AUDIODRIVER=dummy ALSOFT_DRIVERS=null ./gradlew --no-daemon --console=plain runClientGameTest
 )
 
