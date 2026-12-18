@@ -41,6 +41,30 @@ public class Captures implements FabricClientGameTest {
   private static final int FAST_HEIGHT = 270;
   private static final double EYE_HEIGHT = 1.62;
   private static final int HALL_X = Homestead.WEST + 2;
+  /** The blocks a ruined portal leaves in the overworld, other than its obsidian. */
+  private static final String[] RUINED_PORTAL = {
+    "gilded_blackstone",
+    "blackstone",
+    "blackstone_slab",
+    "blackstone_stairs",
+    "blackstone_wall",
+    "polished_blackstone",
+    "polished_blackstone_bricks",
+    "cracked_polished_blackstone_bricks",
+    "chiseled_polished_blackstone",
+    "polished_blackstone_slab",
+    "polished_blackstone_stairs",
+    "polished_blackstone_brick_slab",
+    "polished_blackstone_brick_stairs",
+    "polished_blackstone_brick_wall",
+    "magma_block",
+    "netherrack",
+    "crying_obsidian",
+    "gold_block",
+    "lava",
+    "fire",
+  };
+
   private static final String SHIELD =
       "shield[base_color=red,banner_patterns=[{pattern:half_vertical,color:black},{pattern:cross,color:white}]]";
 
@@ -171,10 +195,10 @@ public class Captures implements FabricClientGameTest {
                 .anyMatch(effect -> effect.getDescriptionId().endsWith(".rested")));
   }
 
-  /** The raider's kit: iron helm, fur-lined mail and a painted shield. */
+  /** The raider's kit: mail coif, fur-lined mail and a painted shield. */
   private void dress() {
     run(
-        "item replace entity @a armor.head with iron_helmet",
+        "item replace entity @a armor.head with chainmail_helmet",
         "item replace entity @a armor.chest with frostiful:fur_padded_chainmail_chestplate",
         "item replace entity @a armor.legs with frostiful:fur_padded_chainmail_leggings",
         "item replace entity @a armor.feet with frostiful:fur_padded_chainmail_boots",
@@ -224,12 +248,29 @@ public class Captures implements FabricClientGameTest {
   /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
   private void stamina() {
     int ground = top(4837, -9593);
-    // The enemy stands two and a half blocks ahead and a little to the left, facing the player, so
-    // the camera behind the player sees both side by side.
     double ahead = Math.atan2(Homestead.RIDGE + 0.5 - -9592.5, Homestead.WEST + 0.5 - 4837.5);
-    double side = ahead - Math.toRadians(25);
-    double foeX = 4837.5 + 2.5 * Math.cos(side);
-    double foeZ = -9592.5 + 2.5 * Math.sin(side);
+    // Cut the bank on the left down to a gentle slope and clear the stone beside the player, so the
+    // ground between the camera and the house is open.
+    for (int bx = 4830; bx <= 4842; bx++) {
+      for (int bz = -9602; bz <= -9584; bz++) {
+        double dx = bx + 0.5 - 4837.5;
+        double dz = bz + 0.5 - -9592.5;
+        double forward = dx * Math.cos(ahead) + dz * Math.sin(ahead);
+        double left = dx * Math.sin(ahead) - dz * Math.cos(ahead);
+        if (forward < -5 || forward > 3 || left < -3 || left > 7) {
+          continue;
+        }
+        int keep = ground + Math.max(0, (int) Math.ceil(forward) - 1);
+        run(
+            f(bx, keep + 1, bz, bx, ground + 8, bz, "air"),
+            f(bx, keep, bz, bx, keep, bz, "grass_block replace dirt"));
+      }
+    }
+    // The enemy closes in from the left, nearer the camera than the player, so the two stand apart
+    // in the frame.
+    double side = ahead - Math.toRadians(60);
+    double foeX = 4837.5 + 2 * Math.cos(side);
+    double foeZ = -9592.5 + 2 * Math.sin(side);
     int foe = top((int) Math.floor(foeX), (int) Math.floor(foeZ));
     float foeYaw = (float) Math.toDegrees(Math.atan2(-(4837.5 - foeX), -9592.5 - foeZ));
     run(
@@ -309,6 +350,13 @@ public class Captures implements FabricClientGameTest {
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
         "kill @e[type=item]");
+    // A ruined portal buried by the clearing shows as glowing gilded blackstone and magma, which
+    // reads as lava beside the real portal.
+    for (String ruin : RUINED_PORTAL) {
+      run(
+          f(x - 14, y + 1, z - 14, x + 14, y + 8, z + 14, "air replace " + ruin),
+          f(x - 14, y - 4, z - 14, x + 14, y, z + 14, "grass_block replace " + ruin));
+    }
     buildPortal(site);
     for (int stone = 0; stone < 10; stone++) {
       double angle = stone * Math.PI / 5;
