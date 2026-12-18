@@ -45,7 +45,6 @@ public class Captures implements FabricClientGameTest {
       "shield[base_color=red,banner_patterns=[{pattern:half_vertical,color:black},{pattern:cross,color:white}]]";
 
   private ClientGameTestContext context;
-  private TestSingleplayerContext world;
   private TestServerContext server;
 
   @Override
@@ -57,7 +56,6 @@ public class Captures implements FabricClientGameTest {
             .setUseConsistentSettings(false)
             .adjustSettings(settings -> settings.setSeed(SEED))
             .create()) {
-      this.world = world;
       server = world.getServer();
       context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
       run(
@@ -605,7 +603,6 @@ public class Captures implements FabricClientGameTest {
     // Enough frames for the shader's antialiasing and exposure to settle.
     context.waitTicks(16);
     save(name);
-    System.out.println("saved " + name);
     context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
     context.runOnClient(mc -> mc.options.hideGui = false);
   }
