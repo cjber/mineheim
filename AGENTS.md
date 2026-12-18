@@ -16,7 +16,7 @@ python3 scripts/mead_art.py                             # redraw Mineheim Mead's
 (cd pack && packwiz refresh)                            # after editing anything in pack/
 scripts/build.sh                                        # build both companion mods, export build/dist/*.mrpack and *-curseforge.zip
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
-scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/
+scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/ and media/header.png
 CAPTURE_ONLY=mead scripts/capture.sh                    # one scene while iterating (name as in Captures.java)
 python3 scripts/icon.py                                 # redraw media/icon-400.png
 ```
@@ -42,6 +42,8 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 - Keep Sodium on a version the pinned Iris accepts: Sodium 0.9.4 refuses to start with Iris 1.11.4.
 - Iris stays at defaults except `pack/config/iris.properties`, which picks the bundled shader and
   leaves it off.
+- `media/header.png` is the header frame the capture takes with the title set over it by
+  `scripts/header.py` (Metamorphous, OFL, in `scripts/fonts/`). It heads the README and both store descriptions.
 - Every player-facing change adds a bullet under `## [Unreleased]` in CHANGELOG.md.
 
 ## Release

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Plays a scripted session of the built pack on its own muted Xvfb display and saves the README and
-# store screenshots to docs/screenshots/. Builds the pack first if build/dist/ has none, so run
-# scripts/build.sh yourself after changing the pack.
+# store screenshots to docs/screenshots/ and the store header to media/header.png. Builds the pack
+# first if build/dist/ has none, so run scripts/build.sh yourself after changing the pack.
 #
 # Fabric API comes from the capture project itself.
 set -euo pipefail
@@ -24,4 +24,5 @@ python3 -I scripts/install.py "$pack" capture/build/pack-client --side client \
 
 mkdir -p docs/screenshots
 cp capture/build/run/clientGameTest/screenshots/mineheim-*.png docs/screenshots/
+python3 -I scripts/header.py
 ls -l docs/screenshots
