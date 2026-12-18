@@ -102,7 +102,8 @@ public final class Film {
           fly(shot, 12200, 50, 216,
               new Pose(4902, 75, -9508, 4857, 77, -9588),
               new Pose(4882, 67.5, -9537, 4855, 75.5, -9586));
-      // Aboard the cog at sunset: out past the end of the jetty, then round toward the sun.
+      // Aboard the cog at sunset: out past the end of the jetty, then a look over the side at the sun
+      // going down on the water.
       case "sail" -> {
         play(12200);
         captures.dress();
@@ -116,11 +117,13 @@ public final class Film {
         prepare(null);
         roll(shot, 216, null,
             frame -> {
-              switch (frame) {
-                case 0 -> input.holdKey(options -> options.keyUp);
-                case 80 -> input.holdKey(options -> options.keyRight);
-                case 150 -> input.releaseKey(options -> options.keyRight);
-                default -> {}
+              if (frame == 0) {
+                input.holdKey(options -> options.keyUp);
+              }
+              // Once the sail fills and hides the bow, out to starboard, where the sun sets.
+              if (frame >= 48) {
+                Vec3 eye = context.computeOnClient(mc -> mc.player.getEyePosition());
+                aim(eye.x - 40, eye.y - 4, eye.z + 25, 0.04f);
               }
             });
         input.releaseKey(options -> options.keyUp);
@@ -128,21 +131,36 @@ public final class Film {
             mc -> mc.player.getVehicle() == null ? "nothing, the player is not aboard"
                 : mc.player.getVehicle().position().toString()));
       }
-      // A zombie on the path home through a snowstorm: run at it and axe it down, the stamina bar
-      // draining, then walk on to the door.
+      // A zombie at the stone ring at sunset: run at it and axe it down, the stamina bar draining,
+      // then on to the portal.
       case "fight" -> {
-        captures.snowstorm();
-        play(-1);
-        int west = Homestead.WEST;
-        int ridge = Homestead.RIDGE;
-        // Eight blocks up the path toward the door, facing the player.
-        double foeX = west - 8.6;
-        double foeZ = ridge + 3.9;
+        BlockPos site = captures.ring();
+        play(12600);
         captures.run(
-            "summon zombie " + foeX + " " + (captures.top((int) Math.floor(foeX), (int) Math.floor(foeZ)) + 1)
-                + " " + foeZ + " {NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:0b,Rotation:[100f,0f],"
+            "clear @a",
+            "item replace entity @a hotbar.0 with iron_axe",
+            "item replace entity @a hotbar.1 with bread 7",
+            "item replace entity @a hotbar.2 with baked_potato 7",
+            "item replace entity @a hotbar.3 with cooked_salmon 7",
+            "item replace entity @a hotbar.4 with iron_pickaxe",
+            "item replace entity @a hotbar.5 with torch 32");
+        captures.dress();
+        double cx = site.getX() + 0.5;
+        double cz = site.getZ() + 0.5;
+        // In from the open side of the ring, the zombie between the player and the portal.
+        double way = Math.toRadians(135);
+        double px = cx + 11 * Math.cos(way);
+        double pz = cz + 11 * Math.sin(way);
+        double foeX = cx + 6 * Math.cos(way);
+        double foeZ = cz + 6 * Math.sin(way);
+        int foeY = captures.top((int) Math.floor(foeX), (int) Math.floor(foeZ)) + 1;
+        float foeYaw = (float) Math.toDegrees(Math.atan2(-(px - foeX), pz - foeZ));
+        captures.run(
+            Captures.look(px, captures.top((int) Math.floor(px), (int) Math.floor(pz)) + 1, pz,
+                foeX, foeY + 1.6, foeZ),
+            "summon zombie " + foeX + " " + foeY + " " + foeZ
+                + " {NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:0b,Rotation:[" + foeYaw + "f,0f],"
                 + "equipment:{head:{id:\"minecraft:iron_helmet\"},mainhand:{id:\"minecraft:iron_axe\"}}}");
-        aim(foeX, Homestead.FLOOR, foeZ, 1f);
         prepare(null);
         int[] swung = {-99};
         int[] down = {-1};
@@ -181,7 +199,7 @@ public final class Film {
                 if (frame - down[0] == 20) {
                   input.holdKey(options -> options.keyUp);
                 }
-                aim(west + 0.5, Homestead.FLOOR + 2, ridge + 5.5, 0.05f);
+                aim(cx, site.getY() + 2.5, cz, 0.05f);
               }
             });
         input.releaseKey(options -> options.keyUp);
@@ -235,37 +253,44 @@ public final class Film {
               }
             });
       }
-      // Healing mead taken from a ready fermenter and drunk by the fire.
+      // Healing mead taken from a ready fermenter, the bottles picked up and drunk by the fire.
       case "brew" -> {
         play(15000);
         captures.fermenters();
         double floor = Homestead.FLOOR + 1;
-        double wall = Homestead.RIDGE - 4;
-        double fx = Homestead.HEARTH - 3 + 0.5;
+        // The row between the benches and the fermenters on the north wall.
+        double aisle = Homestead.RIDGE - 2.5;
+        // The healing batch, the far end of the row.
+        double fx = Homestead.HEARTH - 2.5;
+        double fz = Homestead.RIDGE - 3.5;
         captures.run(
             "clear @a",
-            Captures.look(fx + 1.4, floor, wall + 1.5, fx, floor + 0.8, wall + 0.5));
+            Captures.look(Homestead.HEARTH + 0.5, floor, aisle, Homestead.HEARTH - 2, floor + 0.6, fz));
         prepare(null);
         roll(shot, 168, null,
             frame -> {
-              if (frame < 40) {
-                aim(fx, floor + 0.8, wall + 0.5, 0.25f);
-              } else {
+              if (frame >= 10 && frame < 50) {
+                aim(fx, floor + 1, fz, 0.25f);
+              } else if (frame >= 50) {
                 aim(Homestead.HEARTH + 0.5, Homestead.FLOOR + 1.6, Homestead.RIDGE + 0.5, 0.1f);
               }
               switch (frame) {
-                case 6 -> input.holdKey(options -> options.keyUp);
-                case 14 -> input.releaseKey(options -> options.keyUp);
                 // An empty hand on a ready fermenter takes its batch out.
-                case 22 -> input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
-                case 64 -> {
+                case 20 -> input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                // Up to the fermenter, where the bottles landed.
+                case 30 -> input.holdKey(options -> options.keyUp);
+                case 44 -> input.releaseKey(options -> options.keyUp);
+                case 66 -> {
                   if (context.computeOnClient(mc -> mc.player.getMainHandItem().isEmpty())) {
-                    System.out.println("film brew: the mead was not picked up; handing it over");
+                    System.out.println(
+                        "film brew: the mead was not picked up, the player at "
+                            + context.computeOnClient(mc -> mc.player.position().toString())
+                            + "; handing it over");
                     captures.run("item replace entity @a weapon.mainhand with mineheim_mead:healing_mead 4");
                   }
                 }
-                case 70 -> input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
-                case 112 -> input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                case 72 -> input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                case 114 -> input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
                 default -> {}
               }
             });

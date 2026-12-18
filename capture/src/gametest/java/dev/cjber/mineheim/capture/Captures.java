@@ -553,7 +553,7 @@ public class Captures implements FabricClientGameTest {
    * A freezing player in a snowstorm on the bank west of the longhouse, facing its door, seen from
    * behind.
    */
-  void snowstorm() {
+  private void snowstorm() {
     int west = Homestead.WEST;
     int ridge = Homestead.RIDGE;
     // The homestead's bank is rainy taiga. Snowy ground and a snowy biome on the path to the door
