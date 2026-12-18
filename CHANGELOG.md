@@ -5,6 +5,8 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Added
 
 - Mineheim Mead: a mead fermenter, three mead bases and three meads (healing, swiftness, warding). Fill the
