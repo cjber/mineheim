@@ -5,6 +5,20 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Iris and the Complementary Reimagined shader, switched off. Press K in a world to turn it on.
+
+### Changed
+
+- Sodium 0.9.2 in place of 0.9.4, the newest version that works with Iris.
+- A new pack icon: a painted round shield over two crossed axes.
+
+### Fixed
+
+- Stamina shows as one short bar instead of rows of icons, so it no longer covers the portal message
+  and other text above the hotbar.
+
 ## [1.0.0] - 2026-12-17
 
 ### Added

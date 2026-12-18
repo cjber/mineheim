@@ -5,6 +5,14 @@ file = "config/experienceskills-common.json5"
 hash = "c0839c2799ba44b74fdea9554486c9b786250372121f832f22759b4e73d495ab"
 
 [[files]]
+file = "config/iris.properties"
+hash = "776d8c1edbb41b54d029b02ec7c2718b75ebcb58f1feed753e474d9777243991"
+
+[[files]]
+file = "config/staminaattributes/client.toml"
+hash = "b7dfa52b42e916e7327191e2d13a5f510136c9173bc1db73650907e978254cc4"
+
+[[files]]
 file = "mods/blocking-overhaul.pw.toml"
 hash = "bb3e37c878be3b4d51d4dab81b36985784af59ae7f1ecfbf014db37431e0b1c8"
 metafile = true
@@ -80,6 +88,11 @@ hash = "e2abbb727b66f95f653a71ad200154dcf7201e8469129474ce45f24dd3ecd67a"
 metafile = true
 
 [[files]]
+file = "mods/iris.pw.toml"
+hash = "71f27fc7acbea8977fd99b7af2c47fb161b3d8bbdb5421ee2910152b29cbcd6f"
+metafile = true
+
+[[files]]
 file = "mods/lithium.pw.toml"
 hash = "facaba329fc1c389b8354af8a540df1acc4752efeaa5a6db701e076d8b3ab7d0"
 metafile = true
@@ -116,7 +129,7 @@ metafile = true
 
 [[files]]
 file = "mods/sodium.pw.toml"
-hash = "e01e2362d86fc6f9b4d82e4acdb68761e0c50258799c240bd65c7937508a1fd0"
+hash = "2b69adcfcc1fc70501b5ff0638a4d950e71430b1e220a0b7da8a174ccfe826ea"
 metafile = true
 
 [[files]]
@@ -157,4 +170,9 @@ metafile = true
 [[files]]
 file = "mods/yacl.pw.toml"
 hash = "c80451db72349eb52d3444a7b2ee3eb634c9385aa88ef2221ae3d9de3851dbd4"
+metafile = true
+
+[[files]]
+file = "shaderpacks/complementary-reimagined.pw.toml"
+hash = "9f66c9283a4ae444bf369f81790ac20532a3c1fe11df3db1088c331c2dbf946d"
 metafile = true

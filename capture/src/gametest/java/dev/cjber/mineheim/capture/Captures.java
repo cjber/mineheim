@@ -1,270 +1,743 @@
 package dev.cjber.mineheim.capture;
 
-import com.mojang.datafixers.util.Pair;
-import java.util.function.Predicate;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.loader.api.FabricLoader;
+import net.irisshaders.iris.api.v0.IrisApi;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ParticleStatus;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Plays through a short Mineheim session in a generated world and saves the store and README
- * screenshots: a longhouse at dusk, its hearth, a meal and the Rested effect, a ship at sea, the
- * portal refusing metal and the world map.
+ * Plays through a short Mineheim session on a fjord homestead built into a generated world and
+ * saves the store and README screenshots, one scene per feature. The scenes with HUD screens and
+ * the first-launch look run with the shader off; the scenic ones run with the bundled shader on.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class Captures implements FabricClientGameTest {
-  private static final String SEED = "mineheim";
+  private static final String SEED = "fjord";
+  // Waiting is quicker in a small window; every shot is taken at 1920x1080.
+  private static final int FAST_WIDTH = 480;
+  private static final int FAST_HEIGHT = 270;
+  private static final double EYE_HEIGHT = 1.62;
+  private static final int HALL_X = Homestead.WEST + 2;
+  private static final String SHIELD =
+      "shield[base_color=red,banner_patterns=[{pattern:half_vertical,color:black},{pattern:cross,color:white}]]";
+
+  private ClientGameTestContext context;
+  private TestServerContext server;
 
   @Override
   public void runTest(ClientGameTestContext context) {
+    this.context = context;
     try (TestSingleplayerContext world =
         context
             .worldBuilder()
             .setUseConsistentSettings(false)
             .adjustSettings(settings -> settings.setSeed(SEED))
             .create()) {
-      TestServerContext server = world.getServer();
-      context.getInput().resizeWindow(1920, 1080);
-      world.getClientLevel().waitForChunksRender();
-      for (String command :
-          new String[] {
-            "difficulty peaceful",
-            "gamerule send_command_feedback false",
-            "gamerule announce_advancements false",
-            "gamerule advance_weather false",
-            "weather clear",
-            "gamerule advance_time false",
-          }) {
-        server.runCommand(command);
-      }
-
-      BlockPos home = surface(context, world, find(server, b -> b.is(Biomes.MEADOW) || b.is(Biomes.TAIGA)));
-      buildLonghouse(server, home);
-      int x = home.getX();
-      int y = home.getY();
-      int z = home.getZ();
-
-      // Exterior at dusk, smoke rising through the roof.
-      server.runCommand("time set 11900");
-      server.runCommand("gamemode spectator @a");
-      server.runCommand(tp(x - 16, y + 3, z + 13) + " facing " + x + " " + (y + 5) + " " + z);
-      settle(context, world, 60);
-      shot(context, true, "1-longhouse");
-
-      // Inside by the hearth, survival HUD showing comfort.
-      server.runCommand("time set 1000");
-      server.runCommand("gamemode survival @a");
-      server.runCommand(tp(x - 3, y + 1, z + 1) + " facing " + x + " " + (y + 1.5) + " " + z);
-      server.runCommand("clear @a");
-      server.runCommand("give @a cooked_salmon 8");
-      server.runCommand("give @a bread 8");
-      server.runCommand("give @a baked_potato 8");
-      settle(context, world, 60);
-      shot(context, false, "2-hearth");
-
-      // Eat three foods, then rest until Rested.
-      for (int slot = 0; slot < 3; slot++) {
-        final int s = slot;
-        context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(s));
-        context.getInput().holdMouseFor(GLFW.GLFW_MOUSE_BUTTON_RIGHT, 45);
-        context.waitTicks(10);
-      }
-      context.waitTicks(20 * 22);
-      shot(context, false, "3-rested");
-      LocalPlayer player = context.computeOnClient(mc -> mc.player);
-      context.setScreen(() -> new InventoryScreen(player));
-      context.waitTicks(10);
-      shot(context, false, "4-inventory");
-      context.setScreen(() -> null);
-
-      // Portal by the house refuses a player carrying iron. The camera looks back at the player
-      // from the front so the portal and the refusal message are both in view.
-      int px = x + 14;
-      buildPortal(server, px, y, z);
-      server.runCommand("give @a iron_ingot 12");
-      server.runCommand("give @a raw_iron 20");
-      context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(3));
-      server.runCommand(tp(px + 0.5, y + 1, z) + " facing " + (px + 10) + " " + (y + 2) + " " + z);
-      context.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-      context.waitTicks(30);
-      shot(context, false, "5-portal");
-      context.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
-
-      // A cog at sea.
-      BlockPos sea = find(server, b -> b.is(BiomeTags.IS_OCEAN));
-      server.runCommand("gamemode spectator @a");
-      server.runCommand(tp(sea.getX(), 80, sea.getZ()));
-      settle(context, world, 20);
-      int seaLevel = server.computeOnServer(s -> s.overworld().getSeaLevel());
-      server.runCommand(
-          "summon shippy-ships:spruce_cog " + sea.getX() + " " + seaLevel + " " + sea.getZ());
-      server.runCommand("time set 2000");
-      server.runCommand(
-          tp(sea.getX() - 11, seaLevel + 5, sea.getZ() - 8)
-              + " facing "
-              + sea.getX()
-              + " "
-              + (seaLevel + 3)
-              + " "
-              + sea.getZ());
-      settle(context, world, 80);
-      shot(context, true, "6-ship");
-
-      // The world map after the trip.
-      server.runCommand("gamemode survival @a");
-      server.runCommand(tp(x - 3, y + 1, z + 1));
-      settle(context, world, 40);
-      context.getInput().pressKey(GLFW.GLFW_KEY_M);
-      context.waitTicks(60);
-      shot(context, false, "7-map");
-      context.setScreen(() -> null);
+      server = world.getServer();
+      context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
+      run(
+          "difficulty normal",
+          "gamerule send_command_feedback false",
+          "gamerule show_advancement_messages false",
+          "gamerule show_death_messages false",
+          "gamerule immediate_respawn true",
+          "gamerule spawn_monsters false",
+          "gamerule advance_weather false",
+          "gamerule advance_time false",
+          "weather clear",
+          "time set 12000",
+          "gamemode spectator @a",
+          tp(4855, 80, -9580));
+      context.runOnClient(
+          mc -> {
+            mc.options.renderDistance().set(24);
+            mc.options.simulationDistance().set(8);
+            mc.options.entityDistanceScaling().set(5.0);
+            mc.options.bobView().set(false);
+            // The server sends only as many chunks as the client last told it to.
+            mc.options.broadcastOptions();
+          });
+      horizon();
+      server.runOnServer(s -> new Homestead(s).fellTrees());
+      context.waitTicks(20);
+      run("gamerule random_tick_speed 2000");
+      context.waitTicks(40);
+      run("gamerule random_tick_speed 3", "kill @e[type=item]");
+      server.runOnServer(s -> new Homestead(s).build());
+      run("kill @e[type=item]");
+      server.runOnServer(s -> new Homestead(s).raiders());
+      run(
+          "summon shippy-ships:spruce_cog "
+              + (Homestead.JETTY + 6)
+              + " 63 "
+              + (Homestead.JETTY_END - 4)
+              + " {Rotation:[0f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}");
 
       // Xaero's World Map deadlocks the Fabric client gametest disconnect (the render thread waits
       // in IntegratedServer.halt while the server thread waits for the next test phase), so the
-      // run ends here once every screenshot is saved.
+      // run ends here, failing if a scene threw.
+      try {
+        // The shader is off at first launch, and for the screens.
+        rest();
+        screens();
+        stamina();
+        portal();
+
+        shaders(true);
+        view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
+        view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
+        hearth();
+        grave();
+        map();
+        // Last, as it turns the homestead's bank snowy.
+        cold();
+      } catch (Throwable failure) {
+        failure.printStackTrace();
+        Runtime.getRuntime().halt(1);
+      }
       Runtime.getRuntime().halt(0);
     }
+  }
+
+  /** A wide view of the homestead without the HUD. */
+  private void view(
+      String name, int time, double x, double y, double z, double atX, double atY, double atZ) {
+    run("gamemode spectator @a", "time set " + time, look(x, y, z, atX, atY, atZ));
+    context.runOnClient(mc -> mc.options.fov().set(50));
+    drawn();
+    shot(name, false);
+  }
+
+  /** Three foods eaten beside the hearth, then a rest until Rested. */
+  private void rest() {
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "give @a cooked_salmon 8",
+        "give @a bread 8",
+        "give @a baked_potato 8",
+        // Under the tie beam nearest the fire.
+        look(
+            Homestead.HEARTH - 3.5,
+            Homestead.FLOOR + 1,
+            Homestead.RIDGE + 0.5,
+            Homestead.HEARTH + 0.5,
+            Homestead.FLOOR + 1.7,
+            Homestead.RIDGE + 0.5));
+    settle(40);
+    for (int slot = 2; slot >= 0; slot--) {
+      select(slot);
+      context.getInput().holdMouseFor(GLFW.GLFW_MOUSE_BUTTON_RIGHT, 45);
+      context.waitTicks(10);
+    }
+    // The server can run behind the client here, so wait on the effect rather than a fixed time.
+    for (int round = 0; round < 60 && !rested(); round++) {
+      context.waitTicks(20);
+    }
+    if (!rested()) {
+      throw new AssertionError("the player did not become Rested by the hearth");
+    }
+  }
+
+  private boolean rested() {
+    return server.computeOnServer(
+        s ->
+            s.getPlayerList().getPlayers().getFirst().getActiveEffects().stream()
+                .anyMatch(effect -> effect.getDescriptionId().endsWith(".rested")));
+  }
+
+  /**
+   * The raider's kit: a fur hood, fur-lined mail and a painted shield. Seen from behind, a metal helm
+   * draws as a plain block and bare dark hair as a black one, where the hood keeps its fur.
+   */
+  private void dress() {
+    run(
+        "item replace entity @a armor.head with frostiful:fur_helmet",
+        "item replace entity @a armor.chest with frostiful:fur_padded_chainmail_chestplate",
+        "item replace entity @a armor.legs with frostiful:fur_padded_chainmail_leggings",
+        "item replace entity @a armor.feet with frostiful:fur_padded_chainmail_boots",
+        "item replace entity @a weapon.offhand with " + SHIELD);
+  }
+
+  /** The inventory with its effects, then the skills screen. */
+  private void screens() {
+    dress();
+    run(
+        "give @a iron_axe",
+        "give @a iron_sword",
+        "give @a iron_pickaxe",
+        "give @a bow",
+        "give @a arrow 48",
+        "give @a torch 32",
+        "give @a spruce_log 40",
+        "give @a raw_iron 23",
+        "give @a raw_copper 31",
+        "give @a leather 9",
+        "give @a farmersdelight:cooking_pot",
+        "give @a wheat_seeds 14");
+    context.waitTicks(10);
+    LocalPlayer player = context.computeOnClient(mc -> mc.player);
+    context.setScreen(() -> new InventoryScreen(player));
+    shot("3-inventory", true, 1919, 420);
+    context.setScreen(() -> null);
+
+    String[][] levels = {
+      {"walking_speed", "18"}, {"strength", "14"}, {"vitality", "9"}, {"jump", "12"},
+      {"oxygen", "4"}, {"swim_speed", "7"}, {"fishing_speed", "5"}, {"fishing_luck", "3"},
+      {"toughness", "8"}, {"pickaxe_breaking_speed", "16"}, {"axe_breaking_speed", "11"},
+      {"shovel_breaking_speed", "10"}, {"archery", "6"}, {"farming", "9"}, {"cooking", "7"},
+    };
+    for (String[] level : levels) {
+      run(
+          "experienceskills set @a " + level[0] + " " + level[1] + " levels",
+          "experienceskills add @a " + level[0] + " " + level[1] + " points");
+    }
+    context.waitTicks(10);
+    context.getInput().pressKey(GLFW.GLFW_KEY_R);
+    context.waitTicks(5);
+    shot("7-skills", true, 1919, 1079);
+    context.setScreen(() -> null);
+  }
+
+  /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
+  private void stamina() {
+    int ground = top(4837, -9593);
+    double ahead = Math.atan2(Homestead.RIDGE + 0.5 - -9592.5, Homestead.WEST + 0.5 - 4837.5);
+    // Cut the bank on the left down to a gentle slope and clear the stone beside the player, so the
+    // ground between the camera and the house is open.
+    for (int bx = 4830; bx <= 4842; bx++) {
+      for (int bz = -9602; bz <= -9584; bz++) {
+        double dx = bx + 0.5 - 4837.5;
+        double dz = bz + 0.5 - -9592.5;
+        double forward = dx * Math.cos(ahead) + dz * Math.sin(ahead);
+        double left = dx * Math.sin(ahead) - dz * Math.cos(ahead);
+        // On the right the raised edge of the path runs on toward the door.
+        boolean right = left < -1;
+        if (forward < -5 || forward > (right ? 5 : 3) || left < -3 || left > 7) {
+          continue;
+        }
+        // Level with the player on the right, rising gently with distance on the bank side.
+        int keep = right ? ground : ground + Math.max(0, (int) Math.ceil(forward) - 1);
+        run(
+            f(bx, keep + 1, bz, bx, ground + 8, bz, "air"),
+            f(bx, keep, bz, bx, keep, bz, "grass_block replace dirt"));
+      }
+    }
+    // The cut takes the homestead's torch post on the bank with it, so it goes back on the new ground.
+    int post = top(4837, -9596);
+    run(
+        f(4837, post + 1, -9596, 4837, post + 2, -9596, "spruce_fence"),
+        s(4837, post + 3, -9596, "torch"));
+    // The enemy closes in from the left, nearer the camera than the player, so the two stand apart
+    // in the frame.
+    double side = ahead - Math.toRadians(60);
+    double foeX = 4837.5 + 2 * Math.cos(side);
+    double foeZ = -9592.5 + 2 * Math.sin(side);
+    int foe = top((int) Math.floor(foeX), (int) Math.floor(foeZ));
+    float foeYaw = (float) Math.toDegrees(Math.atan2(-(4837.5 - foeX), -9592.5 - foeZ));
+    run(
+        "time set 12900",
+        // Nothing in the off hand, so the shield does not cover the enemy.
+        "item replace entity @a weapon.offhand with air",
+        "item replace entity @a hotbar.0 with iron_axe",
+        // Bushes and tall grass on the bank would fill the corner of the frame behind the player.
+        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:leaves"),
+        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:replaceable"),
+        "attribute @p camera_distance base set 3.5",
+        // Toward the door, with the enemy off to the left of the player rather than behind them.
+        look(
+            4837.5,
+            ground + 1,
+            -9592.5,
+            Homestead.WEST + 0.5,
+            Homestead.FLOOR + 2,
+            Homestead.RIDGE + 0.5));
+    select(0);
+    // Seen from behind, the game draws no crosshair.
+    camera(CameraType.THIRD_PERSON_BACK);
+    settle(40);
+    // Jump until about half the bar is spent.
+    for (int round = 0; round < 60 && staminaLeft() > 0.45f; round++) {
+      context.getInput().holdKeyFor(options -> options.keyJump, 10);
+    }
+    run(
+        "summon zombie "
+            + foeX
+            + " "
+            + (foe + 1)
+            + " "
+            + foeZ
+            + " {NoAI:1b,Rotation:["
+            + foeYaw
+            + "f,0f],"
+            + "equipment:{mainhand:{id:\"minecraft:iron_axe\"}}}");
+    context.waitTicks(16);
+    run("swing @e[type=zombie] mainhand");
+    shot("4-stamina", true);
+    run(
+        "kill @e[type=zombie]",
+        "item replace entity @a weapon.offhand with " + SHIELD,
+        "attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+  }
+
+  /** The share of the stamina bar left, read from Stamina Attributes on the client's player. */
+  private float staminaLeft() {
+    return context.computeOnClient(
+        mc -> {
+          try {
+            Object player = mc.player;
+            float stamina =
+                (float) player.getClass().getMethod("staminaattributes$getStamina").invoke(player);
+            float max =
+                (float) player.getClass().getMethod("staminaattributes$getMaxStamina").invoke(player);
+            return stamina / max;
+          } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+          }
+        });
+  }
+
+  /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */
+  private void portal() {
+    // In the woods north of the homestead, out of sight of the wide views.
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4838, -9700, 7, false));
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    // Fell the trees inside the ring, then raise standing stones around the portal, open on the
+    // side the camera looks from.
+    run(
+        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
+        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
+        "kill @e[type=item]");
+    // Frostiful's glowing sun lichen on the rocks around the clearing reads as lava beside the
+    // portal.
+    run(f(x - 14, y - 2, z - 14, x + 14, y + 8, z + 14, "air replace #frostiful:sun_lichens"));
+    buildPortal(site);
+    for (int stone = 0; stone < 10; stone++) {
+      double angle = stone * Math.PI / 5;
+      int sx = x + (int) Math.round(Math.cos(angle) * 6);
+      int sz = z + (int) Math.round(Math.sin(angle) * 6);
+      if (sx < x && sz > z) {
+        continue;
+      }
+      int sy = top(sx, sz);
+      int height = 2 + stone % 2;
+      run(
+          f(sx, sy + 1, sz, sx, sy + height, sz, "mossy_cobblestone"),
+          s(sx, sy + height + 1, sz, "mossy_cobblestone_wall"));
+    }
+    run(
+        "time set 12300",
+        "item replace entity @a hotbar.0 with iron_ingot 12",
+        "item replace entity @a hotbar.1 with raw_copper 20",
+        "attribute @p camera_distance base set 4",
+        // Beside the portal rather than in front of it, so the lit frame shows next to the player.
+        look(x - 1.5, y + 2, z + 3, x + 6, y + 3, z + 2.2));
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    settle(80);
+    run("execute as @a at @s run tp @s " + (x + 0.5) + " " + (y + 2) + " " + (z + 0.5) + " ~ ~");
+    context.waitTicks(5);
+    run(
+        "execute as @a at @s run tp @s " + (x - 1.5) + " " + (y + 2) + " " + (z + 3) + " ~ ~");
+    context.waitTicks(20);
+    shot("5-portal", true);
+    run("attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+  }
+
+  /**
+   * The world map after walking the land around the homestead. It is a screen, so it is taken with
+   * the shader off and a short view distance, which loads each stop of the walk quickly.
+   */
+  private void map() {
+    shaders(false);
+    context.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(8);
+          mc.options.broadcastOptions();
+        });
+    run("gamemode spectator @a", "weather clear");
+    for (int dx = -192; dx <= 192; dx += 128) {
+      for (int dz = -128; dz <= 128; dz += 128) {
+        run(tp(4855 + dx, 130, -9580 + dz));
+        context.waitTicks(100);
+      }
+    }
+    run("gamemode survival @a", tp(4838.5, top(4838, -9594) + 1, -9593.5));
+    settle(40);
+    context.getInput().pressKey(GLFW.GLFW_KEY_M);
+    context.waitTicks(40);
+    context.getInput().scroll(2);
+    context.waitTicks(60);
+    // At the right edge between the compass and the buttons, off the land, so no tile is lit.
+    shot("10-map", true, 1919, 290);
+    context.setScreen(() -> null);
+  }
+
+  /** Inside the longhouse at night, looking down the hall to the fire and the crew beside it. */
+  private void hearth() {
+    run(
+        "gamemode survival @a",
+        "time set 15000",
+        "item replace entity @a hotbar.0 with air",
+        look(
+            HALL_X + 0.5,
+            Homestead.FLOOR + 1,
+            Homestead.RIDGE + 0.5,
+            Homestead.HEARTH + 0.5,
+            Homestead.FLOOR + 1.8,
+            Homestead.RIDGE + 0.5));
+    select(0);
+    // Invisible with an empty hand, the player's arm does not cover the hall. Smoke shows at every
+    // particle setting.
+    particles(ParticleStatus.MINIMAL);
+    run("effect give @a invisibility 60 0 true");
+    // Narrow enough to leave the posts beside the camera out of the frame.
+    context.runOnClient(mc -> mc.options.fov().set(55));
+    drawn();
+    shot("2-hearth", false);
+    run("effect clear @a invisibility");
+    particles(ParticleStatus.ALL);
+  }
+
+  /** The grave a death leaves under the spruce, with everything the player carried. */
+  private void grave() {
+    // Under the spruce north of the homestead.
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4860, -9650, 3, true));
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    run(
+        "time set 13000",
+        "gamemode survival @a",
+        // Plants and low branches around the grave would show through its label.
+        f(x - 3, y + 1, z - 2, x + 3, y + 4, z + 4, "air replace #minecraft:replaceable"),
+        f(x - 3, y + 1, z - 2, x + 3, y + 4, z + 4, "air replace #minecraft:leaves"),
+        f(x - 3, y + 1, z - 2, x + 3, y + 4, z + 4, "air replace #minecraft:flowers"),
+        "give @a bread 12",
+        // The only light under the trees.
+        s(x + 1, y + 1, z, "soul_lantern"),
+        "spawnpoint @a " + x + " " + (y + 1) + " " + (z + 6),
+        tp(x + 0.5, y + 1, z + 0.5));
+    settle(20);
+    run("kill @a");
+    context.waitTicks(60);
+    run("gamemode spectator @a", look(x + 0.5, y + 1.4, z + 2.6, x + 0.5, y + 1.6, z + 0.5));
+    // A grave lands at a random angle: turn its face to the camera, to the south.
+    face(new BlockPos(x, y + 1, z), 8);
+    context.runOnClient(mc -> mc.options.fov().set(55));
+    drawn();
+    shot("9-grave", true);
+  }
+
+  /** Freezing in a snowstorm on the way back to the longhouse door, seen from behind. */
+  private void cold() {
+    int west = Homestead.WEST;
+    int ridge = Homestead.RIDGE;
+    // The homestead's bank is rainy taiga. Snowy ground and a snowy biome on the path to the door
+    // make the storm snow here, for the last shot only.
+    for (int z = ridge - 16; z < ridge + 16; z += 8) {
+      // In strips, under the command's block limit.
+      run(
+          "fillbiome " + (west - 34) + " 60 " + z + " " + (west + 4) + " 100 " + (z + 7)
+              + " minecraft:snowy_taiga");
+    }
+    server.runOnServer(s -> snow(s.overworld(), west - 30, ridge - 12, west - 3, ridge + 12));
+    int ground = top(west - 17, ridge + 2);
+    run(
+        f(
+            west - 24,
+            ground - 3,
+            ridge - 5,
+            west - 6,
+            ground + 8,
+            ridge + 5,
+            "air replace #minecraft:leaves"),
+        "gamemode survival @a",
+        "clear @a",
+        "weather rain",
+        "time set 12500",
+        "item replace entity @a hotbar.0 with iron_axe",
+        "item replace entity @a hotbar.1 with bread 7",
+        "item replace entity @a hotbar.2 with baked_potato 7",
+        "item replace entity @a hotbar.3 with cooked_salmon 7",
+        "item replace entity @a hotbar.4 with iron_pickaxe",
+        "item replace entity @a hotbar.5 with bow",
+        "item replace entity @a hotbar.6 with arrow 48",
+        "item replace entity @a hotbar.7 with torch 32",
+        "attribute @p camera_distance base set 4",
+        // Aimed past the door's south side, so the lit door shows beside the player.
+        look(west - 16.5, ground + 1, ridge + 2.5, west + 0.5, Homestead.FLOOR + 2, ridge + 5.5));
+    dress();
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    shaders(true);
+    context.runOnClient(
+        mc -> {
+          mc.options.fov().set(70);
+          // Up the bank's steps without stopping.
+          mc.options.autoJump().set(true);
+        });
+    drawn();
+    run("thermoo temperature set @a -6000");
+    // Walking only while the shot settles, so the player is still well short of the door.
+    context.getInput().holdKey(options -> options.keyUp);
+    shot("8-cold", true);
+    context.getInput().releaseKey(options -> options.keyUp);
+  }
+
+  /** Two layers of snow on the open ground of an area. */
+  private static void snow(ServerLevel level, int x1, int z1, int x2, int z2) {
+    BlockState layer = Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 2);
+    for (int x = x1; x <= x2; x++) {
+      for (int z = z1; z <= z2; z++) {
+        BlockPos at = new BlockPos(x, ground(level, x, z), z);
+        if (level.getBlockState(at).isFaceSturdy(level, at, Direction.UP)
+            && level.getFluidState(at.above()).isEmpty()
+            && level.getBlockState(at.above()).canBeReplaced()) {
+          level.setBlockAndUpdate(at.above(), layer);
+        }
+      }
+    }
+  }
+
+  /**
+   * The flattest dry ground in the taiga near a point, judged over a radius around it. A shaded
+   * spot also has a tree's crown over it and no trunk inside the radius.
+   */
+  private static BlockPos clearing(ServerLevel level, int cx, int cz, int radius, boolean shaded) {
+    BlockPos best = null;
+    int bestSpread = Integer.MAX_VALUE;
+    for (int x = cx - 32; x <= cx + 32; x += 2) {
+      for (int z = cz - 32; z <= cz + 32; z += 2) {
+        int y = floor(level, x, z);
+        BlockPos at = new BlockPos(x, y, z);
+        if (!level.getBiome(at).is(BiomeTags.IS_TAIGA)
+            || (shaded && level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1 < y + 6)) {
+          continue;
+        }
+        int low = y;
+        int high = y;
+        boolean fits = true;
+        for (int dx = -radius; dx <= radius && fits; dx++) {
+          for (int dz = -radius; dz <= radius && fits; dz++) {
+            if (dx * dx + dz * dz > radius * radius) {
+              continue;
+            }
+            int h = floor(level, x + dx, z + dz);
+            BlockPos ground = new BlockPos(x + dx, h, z + dz);
+            low = Math.min(low, h);
+            high = Math.max(high, h);
+            fits =
+                level.getFluidState(ground).isEmpty()
+                    && level.getFluidState(ground.above()).isEmpty()
+                    && !(shaded && level.getBlockState(ground.above()).is(BlockTags.LOGS));
+          }
+        }
+        if (fits && high - low < bestSpread) {
+          best = at;
+          bestSpread = high - low;
+        }
+      }
+    }
+    if (best == null) {
+      throw new AssertionError("no dry taiga ground near " + cx + " " + cz + " for seed " + SEED);
+    }
+    return best;
+  }
+
+  /** The ground under any tree trunk standing on it. */
+  private static int floor(ServerLevel level, int x, int z) {
+    int y = ground(level, x, z);
+    while (level.getBlockState(new BlockPos(x, y, z)).is(BlockTags.LOGS)) {
+      y--;
+    }
+    return y;
+  }
+
+  private void shot(String name, boolean hud) {
+    shot(name, hud, -1, -1);
+  }
+
+  /**
+   * Takes a 1920x1080 shot, with or without the HUD. A cursor spot, for an open screen, is one that
+   * shows no tooltip or highlight.
+   */
+  private void shot(String name, boolean hud, double cursorX, double cursorY) {
+    context.runOnClient(
+        mc -> {
+          mc.options.hideGui = !hud;
+          mc.getToastManager().clear();
+          mc.gui.getChat().clearMessages(false);
+        });
+    context.getInput().resizeWindow(1920, 1080);
+    if (cursorX >= 0) {
+      context.getInput().setCursorPos(cursorX, cursorY);
+    }
+    // Enough frames for the shader's antialiasing and exposure to settle.
+    context.waitTicks(16);
+    save(name);
+    context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
+    context.runOnClient(mc -> mc.options.hideGui = false);
+  }
+
+  /** Waits until the view is meshed, which starts over each time the shader is switched. */
+  private void drawn() {
+    context.waitTicks(40);
+    for (int round = 0; round < 60; round++) {
+      if (context.computeOnClient(mc -> mc.levelRenderer.hasRenderedAllSections())) {
+        break;
+      }
+      context.waitTicks(60);
+    }
+  }
+
+  /** Waits for the land to the horizon to be generated and drawn. */
+  private void horizon() {
+    context.waitTicks(100);
+    int[] last = {-1};
+    for (int round = 0; round < 60; round++) {
+      int loaded = context.computeOnClient(mc -> mc.level.getChunkSource().getLoadedChunksCount());
+      if (loaded == last[0] && loaded > 1500) {
+        break;
+      }
+      last[0] = loaded;
+      System.out.println("horizon " + round + " chunks " + loaded);
+      context.waitTicks(200);
+    }
+    context.waitTicks(100);
+  }
+
+  private void shaders(boolean on) {
+    context.runOnClient(mc -> IrisApi.getInstance().getConfig().setShadersEnabledAndApply(on));
+  }
+
+  /**
+   * Saves the last frame the game drew. Fabric's own screenshot renders a frame outside the game's
+   * loop, which Sodium and Iris do not support.
+   */
+  private void save(String name) {
+    Path file =
+        FabricLoader.getInstance().getGameDir().resolve("screenshots/mineheim-" + name + ".png");
+    AtomicBoolean saved = new AtomicBoolean();
+    context.runOnClient(
+        mc ->
+            Screenshot.takeScreenshot(
+                mc.getMainRenderTarget(),
+                image -> {
+                  try (image) {
+                    Files.createDirectories(file.getParent());
+                    image.writeToFile(file);
+                    saved.set(true);
+                  } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                  }
+                }));
+    context.waitFor(mc -> saved.get());
+    System.out.println("saved " + name + " at " + System.currentTimeMillis() / 1000);
+  }
+
+  /** Turns a grave, which lands at a random angle. */
+  private void face(BlockPos grave, int turn) {
+    server.runOnServer(
+        s -> {
+          ServerLevel level = s.overworld();
+          level.setBlockAndUpdate(
+              grave,
+              level.getBlockState(grave).setValue(BlockStateProperties.ROTATION_16, turn));
+        });
+  }
+
+  private void run(String... commands) {
+    for (String command : commands) {
+      server.runCommand(command);
+    }
+  }
+
+  private void select(int slot) {
+    context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
+  }
+
+  private void particles(ParticleStatus status) {
+    context.runOnClient(mc -> mc.options.particles().set(status));
+  }
+
+  private void camera(CameraType type) {
+    context.runOnClient(mc -> mc.options.setCameraType(type));
+  }
+
+  /** Stands at a spot with the eyes on a point: the command itself aims from the feet. */
+  private static String look(double x, double y, double z, double atX, double atY, double atZ) {
+    return tp(x, y, z) + " facing " + atX + " " + (atY - EYE_HEIGHT) + " " + atZ;
   }
 
   private static String tp(double x, double y, double z) {
     return "tp @a " + x + " " + y + " " + z;
   }
 
-  private static void settle(ClientGameTestContext context, TestSingleplayerContext world, int ticks) {
-    context.waitTicks(5);
-    world.getClientLevel().waitForChunksRender();
+  private void settle(int ticks) {
+    drawn();
     context.waitTicks(ticks);
   }
 
-  private static void shot(ClientGameTestContext context, boolean hideHud, String name) {
-    context.runOnClient(
-        mc -> {
-          mc.options.hideGui = hideHud;
-          mc.getToastManager().clear();
-          mc.gui.getChat().clearMessages(false);
-        });
-    context.waitTicks(2);
-    context.takeScreenshot(TestScreenshotOptions.of("mineheim-" + name).disableCounterPrefix());
-    context.runOnClient(mc -> mc.options.hideGui = false);
+  /** The ground block of a column: grass, not a log, leaf or plant. */
+  private int top(int x, int z) {
+    return server.computeOnServer(s -> ground(s.overworld(), x, z));
   }
 
-  private static BlockPos find(TestServerContext server, Predicate<Holder<Biome>> biome) {
-    Pair<BlockPos, Holder<Biome>> found =
-        server.computeOnServer(
-            s ->
-                s.overworld()
-                    .findClosestBiome3d(biome, BlockPos.ZERO.atY(64), 3200, 32, 64));
-    if (found == null) {
-      throw new AssertionError("no matching biome near spawn for seed " + SEED);
-    }
-    return found.getFirst();
+  private static int ground(ServerLevel level, int x, int z) {
+    level.getChunk(x >> 4, z >> 4);
+    return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
   }
 
-  /** Loads the column at pos and returns its top solid block. */
-  private static BlockPos surface(
-      ClientGameTestContext context, TestSingleplayerContext world, BlockPos pos) {
-    TestServerContext server = world.getServer();
-    server.runCommand("gamemode spectator @a");
-    server.runCommand(tp(pos.getX(), 200, pos.getZ()));
-    settle(context, world, 20);
-    int top =
-        server.computeOnServer(
-            s ->
-                s.overworld()
-                    .getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()));
-    return new BlockPos(pos.getX(), top - 1, pos.getZ());
-  }
-
-  /** A spruce longhouse, 13 by 9, with a central hearth and a smoke hole in the ridge. */
-  private static void buildLonghouse(TestServerContext server, BlockPos at) {
+  /** A lit portal on a low mossy dais, facing west, with a chest beside it for the metal. */
+  private void buildPortal(BlockPos at) {
     int x = at.getX();
     int y = at.getY();
     int z = at.getZ();
-    String[] commands = {
-      // Level pad: clear above, fill below, grass on top.
-      f(x - 12, y + 1, z - 10, x + 20, y + 14, z + 10, "air"),
-      f(x - 12, y - 4, z - 10, x + 20, y - 1, z + 10, "dirt"),
-      f(x - 12, y, z - 10, x + 20, y, z + 10, "grass_block"),
-      // Foundation and floor.
-      f(x - 6, y, z - 4, x + 6, y, z + 4, "cobblestone"),
-      f(x - 5, y, z - 3, x + 5, y, z + 3, "spruce_planks"),
-      // Walls, then the frame.
-      f(x - 6, y + 1, z - 4, x + 6, y + 4, z + 4, "spruce_planks"),
-      f(x - 5, y + 1, z - 3, x + 5, y + 4, z + 3, "air"),
-      f(x - 6, y + 1, z - 4, x - 6, y + 4, z - 4, "spruce_log"),
-      f(x + 6, y + 1, z - 4, x + 6, y + 4, z - 4, "spruce_log"),
-      f(x - 6, y + 1, z + 4, x - 6, y + 4, z + 4, "spruce_log"),
-      f(x + 6, y + 1, z + 4, x + 6, y + 4, z + 4, "spruce_log"),
-      f(x, y + 1, z - 4, x, y + 4, z - 4, "spruce_log"),
-      f(x, y + 1, z + 4, x, y + 4, z + 4, "spruce_log"),
-      f(x - 6, y + 4, z - 4, x + 6, y + 4, z - 4, "spruce_log[axis=x]"),
-      f(x - 6, y + 4, z + 4, x + 6, y + 4, z + 4, "spruce_log[axis=x]"),
-      // Windows and door.
-      f(x - 3, y + 2, z - 4, x - 2, y + 3, z - 4, "glass_pane"),
-      f(x + 2, y + 2, z - 4, x + 3, y + 3, z - 4, "glass_pane"),
-      f(x - 3, y + 2, z + 4, x - 2, y + 3, z + 4, "glass_pane"),
-      f(x + 2, y + 2, z + 4, x + 3, y + 3, z + 4, "glass_pane"),
-      s(x - 6, y + 1, z, "spruce_door[facing=west,half=lower]"),
-      s(x - 6, y + 2, z, "spruce_door[facing=west,half=upper]"),
-      // Hearth.
-      f(x - 1, y, z - 1, x + 1, y, z + 1, "cobblestone"),
-      s(x, y + 1, z, "campfire"),
-      // Furnishings.
-      s(x + 4, y + 1, z + 2, "red_bed[facing=south,part=foot]"),
-      s(x + 4, y + 1, z + 3, "red_bed[facing=south,part=head]"),
-      s(x + 5, y + 1, z - 3, "crafting_table"),
-      s(x + 4, y + 1, z - 3, "barrel[facing=up]"),
-      s(x + 4, y + 2, z - 3, "lantern"),
-      s(x - 5, y + 1, z - 3, "chest[facing=east]"),
-      s(x - 5, y + 1, z + 3, "barrel[facing=up]"),
-      s(x - 5, y + 2, z + 3, "potted_red_tulip"),
-      s(x - 2, y + 1, z + 3, "spruce_stairs[facing=north]"),
-      s(x + 2, y + 1, z + 3, "spruce_stairs[facing=north]"),
-      s(x - 2, y + 1, z - 3, "bookshelf"),
-      s(x - 2, y + 2, z - 3, "bookshelf"),
-      f(x - 3, y + 1, z - 1, x - 2, y + 1, z + 1, "red_carpet"),
-      s(x + 1, y + 2, z + 4, "red_wall_banner[facing=north]"),
-      s(x - 1, y + 2, z - 4, "red_wall_banner[facing=south]"),
-      s(x - 5, y + 3, z, "wall_torch[facing=east]"),
-      s(x + 5, y + 3, z, "wall_torch[facing=west]"),
-      // Outside: a woodpile and a path to the door.
-      f(x - 10, y, z - 1, x - 7, y, z + 1, "dirt_path"),
-      f(x + 7, y + 1, z - 3, x + 7, y + 2, z - 1, "spruce_log[axis=z]"),
-    };
-    for (String command : commands) {
-      server.runCommand(command);
-    }
-    // Gabled roof along x: stairs step in towards the ridge, gable ends filled with planks.
-    for (int k = 0; k <= 4; k++) {
-      int ry = y + 5 + k;
-      server.runCommand(f(x - 7, ry, z - 5 + k, x + 7, ry, z - 5 + k, "spruce_stairs[facing=south]"));
-      server.runCommand(f(x - 7, ry, z + 5 - k, x + 7, ry, z + 5 - k, "spruce_stairs[facing=north]"));
-      if (k < 4) {
-        server.runCommand(f(x - 6, ry, z - 4 + k, x - 6, ry, z + 4 - k, "spruce_planks"));
-        server.runCommand(f(x + 6, ry, z - 4 + k, x + 6, ry, z + 4 - k, "spruce_planks"));
-      }
-    }
-    server.runCommand(f(x - 7, y + 9, z, x + 7, y + 9, z, "spruce_slab[type=bottom]"));
-    // Smoke hole above the hearth.
-    server.runCommand(f(x, y + 8, z - 1, x, y + 9, z + 1, "air"));
-  }
-
-  /** A lit nether portal facing along x, centred on (x, y, z). */
-  private static void buildPortal(TestServerContext server, int x, int y, int z) {
-    server.runCommand(f(x, y, z - 2, x, y + 4, z + 1, "obsidian"));
-    server.runCommand(f(x, y + 1, z - 1, x, y + 3, z, "nether_portal[axis=z]"));
+    run(
+        f(x - 3, y + 1, z - 3, x + 2, y + 8, z + 4, "air"),
+        f(x - 3, y - 3, z - 3, x + 2, y, z + 4, "cobblestone"),
+        f(x - 3, y + 1, z - 3, x + 2, y + 1, z + 4, "stone_bricks"),
+        s(x - 3, y + 1, z - 2, "mossy_stone_bricks"),
+        s(x - 2, y + 1, z + 1, "mossy_stone_bricks"),
+        s(x - 1, y + 1, z - 1, "cracked_stone_bricks"),
+        s(x - 3, y + 1, z + 3, "mossy_stone_bricks"),
+        f(x - 4, y + 1, z - 1, x - 4, y + 1, z + 2, "stone_brick_stairs[facing=east]"),
+        f(x, y + 1, z - 1, x, y + 5, z + 2, "obsidian"),
+        f(x, y + 2, z, x, y + 4, z + 1, "nether_portal[axis=z]"),
+        f(x, y + 2, z - 3, x, y + 3, z - 3, "mossy_stone_brick_wall"),
+        s(x, y + 4, z - 3, "lantern"),
+        f(x, y + 2, z + 4, x, y + 3, z + 4, "mossy_stone_brick_wall"),
+        s(x, y + 4, z + 4, "lantern"),
+        s(x - 1, y + 2, z + 4, "chest[facing=west]"),
+        s(x - 1, y + 2, z - 3, "barrel[facing=up]"));
   }
 
   private static String f(int x1, int y1, int z1, int x2, int y2, int z2, String block) {

@@ -1,0 +1,190 @@
+{
+  "schema": "mod-visual-proof/1",
+  "standard": "mod-look/1",
+  "input_digest": "cf7c3dab49059cef38383b3ecf3b0476ff5041ffafc34060aebd1234d11991b6",
+  "source_commit": "fa32626c3a1a40812a51e0d20c74dfb66a33b8a7",
+  "capture": {
+    "script": "scripts/capture.sh",
+    "where": "https://github.com/cjber/mineheim/actions/runs/50208082219",
+    "finished_at": "2026-12-18T02:33:10Z"
+  },
+  "review": {
+    "reviewer": "model:claude-opus-5-5",
+    "reviewed_at": "2026-12-18T02:34:35Z",
+    "coverage": {
+      "verdict": "pass",
+      "note": "Every README feature has an image: food and Rested, stamina, skills, the metal portal rule, cold, graves, the map, the homestead and ship builds, and the bundled shader (shaded images say so in their captions)."
+    }
+  },
+  "images": [
+    {
+      "path": "docs/screenshots/mineheim-1-homestead.png",
+      "kind": "capture",
+      "sha256": "92b1316feba2df1a84b71f5a63812d9695aba41c5b1fe2dc081cf5bb95f67c1e",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Shaded lead: the longhouse on its terraced bank above the fjord at dusk, smoke from the roof, raiders on the jetty beside the moored cog. HUD hidden."
+    },
+    {
+      "path": "docs/screenshots/mineheim-10-map.png",
+      "kind": "capture",
+      "sha256": "a721907a827305179cc292e584aa859255658e092ccd937272f464ff6f426dc3",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Unshaded: the world map opened with M, showing the homestead, jetty and fjord with coordinates and biome."
+    },
+    {
+      "path": "docs/screenshots/mineheim-2-hearth.png",
+      "kind": "capture",
+      "sha256": "6a574beabb8c7e4dc35ef06a60a25d2a5dc0b51f100f33a8dd1d0e389a962f84",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Shaded: the longhouse hall at night, firelit, two raiders on the benches by the hearth, smoke rising to the smoke hole, skull trophies and lanterns on the walls. HUD hidden."
+    },
+    {
+      "path": "docs/screenshots/mineheim-3-inventory.png",
+      "kind": "capture",
+      "sha256": "5a47671dccd16baac6214059702faf68a9b26da3b5d9c2a50f15a495c23db523",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Unshaded: the inventory in raider kit (fur hood, fur-lined mail, painted shield) with Rested, Baked Potato, Cooked Salmon and Bread effects listed. The HUD is the subject."
+    },
+    {
+      "path": "docs/screenshots/mineheim-4-stamina.png",
+      "kind": "capture",
+      "sha256": "e664bb568518378799a1d3acfd6fcceac2e7a8b63e6145542325df789d340bac",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Unshaded: night at the longhouse, seen from behind the player in a fur hood, an axe-armed zombie closing in from the left, clear of the player. The stamina bar is about half spent, with the torch post and the moored cog in frame. No crosshair in third person."
+    },
+    {
+      "path": "docs/screenshots/mineheim-5-portal.png",
+      "kind": "capture",
+      "sha256": "561c7b58d7576b3a404958266568c566ee44e052104fc75b04f2720b4fd78dae",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Unshaded: a raider carrying iron beside a lit portal in a spruce clearing at dusk, among mossy standing stones, with a chest, barrel and lanterns. The message Metal cannot pass through portals is readable. Only a few of the stones are in view."
+    },
+    {
+      "path": "docs/screenshots/mineheim-6-ship.png",
+      "kind": "capture",
+      "sha256": "3b2b3e8295e7110c664b5ad14af5ac10aa85b50958dbcb30d606ec997cd230b8",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Shaded: the cog with a striped sail at the end of the jetty, the longhouse above, snowy mountains behind."
+    },
+    {
+      "path": "docs/screenshots/mineheim-7-skills.png",
+      "kind": "capture",
+      "sha256": "49abcc637a7a22f166e000f52125cbc079f18ca7925f83f06f5f4e7ed0f15dd7",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Unshaded: the skills screen opened with R, levels and bonuses readable."
+    },
+    {
+      "path": "docs/screenshots/mineheim-8-cold.png",
+      "kind": "capture",
+      "sha256": "34598bc954042c7a637b23cf708b41f7c4a01df645537e6b0c567800807893f1",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Shaded: third person, walking through a snowstorm toward the lit longhouse door where a crew member stands, frost overlay and hotbar items, the cog in the fog below. The player is a dark figure against the snow, and a snow-covered berry bush blurs at the left edge."
+    },
+    {
+      "path": "docs/screenshots/mineheim-9-grave.png",
+      "kind": "capture",
+      "sha256": "5184f3ad29525d932eb1a3d4e60b0caab5d76e8cb631cc1e4e8bc2b21669e9f0",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Shaded: a grave under dark spruce at night, lit by a soul lantern beside it, its label (killed, items, XP, protection time) readable, dropped items next to it."
+    },
+    {
+      "path": "media/icon-400.png",
+      "kind": "icon",
+      "sha256": "6de2cc515b01c95fc4df925af784f705fe15e88ada74e79eb21914e4dc870aeb",
+      "checks": {
+        "LOOK-10": "pass"
+      },
+      "note": "Hand-placed pixel art: a red and white round shield with gold rivets over two crossed axes, reads at 64 px."
+    }
+  ]
+}

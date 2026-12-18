@@ -9,6 +9,10 @@ cd "$(dirname "$0")/.."
 hearth_ref=6cae06729617a4c562829b982e15bec5abf8356a
 
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml)
+if ! command -v packwiz > /dev/null; then
+  go install "$(grep -om1 'github.com/packwiz/packwiz@[^ ]*' .github/workflows/ci.yml)"
+  PATH="$PATH:$(go env GOPATH)/bin"
+fi
 rm -rf build/local-mods build/pack build/dist
 mkdir -p build/local-mods build/dist
 

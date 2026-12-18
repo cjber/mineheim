@@ -6,7 +6,7 @@ stamina, comfort and Rested, sailing, skills, and no metal through portals.
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
 [![Modrinth](https://img.shields.io/modrinth/dt/mineheim?logo=modrinth&label=Modrinth)](https://modrinth.com/modpack/mineheim)
 
-![A spruce longhouse at the edge of a taiga](docs/screenshots/mineheim-1-longhouse.png)
+![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-1-homestead.png)
 
 ## What the pack plays like
 
@@ -27,22 +27,45 @@ stamina, comfort and Rested, sailing, skills, and no metal through portals.
 - **Cold.** Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
 - **Graves.** When you die your items stay in a grave where you fell.
 - **Exploration.** Press M for a world map that fills in as you travel.
+- **A shader, if you want it.** Iris and the Complementary Reimagined shader by EminGT come with the
+  pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled
+  Complementary shader" show it on; the rest show the game as it first starts.
 
-Eating by the hearth, with three food effects and the Rested buff in the corner:
+The crew beside the hearth on a winter night:
 
-![Rested and three food effects](docs/screenshots/mineheim-3-rested.png)
+![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-2-hearth.png)
 
-Carrying an iron ingot into a portal stops you at the edge:
+Three food effects and Rested, shown in the inventory:
 
-![Metal cannot pass through portals](docs/screenshots/mineheim-5-portal.png)
+![Three food effects and Rested in the inventory](docs/screenshots/mineheim-3-inventory.png)
 
-A small ship on the coast:
+A zombie closes in at the longhouse, with the stamina bar half spent:
 
-![A ship at sea](docs/screenshots/mineheim-6-ship.png)
+![A zombie with an axe closes in at the longhouse, the stamina bar half spent](docs/screenshots/mineheim-4-stamina.png)
+
+Carrying iron into a portal stops you at the edge:
+
+![Iron is stopped at a portal among standing stones in the woods](docs/screenshots/mineheim-5-portal.png)
+
+A cog under sail by the jetty:
+
+![A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-6-ship.png)
+
+The skills screen, opened with R:
+
+![The skills screen, opened with R](docs/screenshots/mineheim-7-skills.png)
+
+Freezing in a snowstorm on the way back to the longhouse:
+
+![Freezing in a snowstorm on the way back to the longhouse, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-8-cold.png)
+
+The grave left where you died, under the spruce by a soul lantern:
+
+![A grave under the spruce, lit by a soul lantern, holding what you carried when you died, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-9-grave.png)
 
 The world map fills in as you travel:
 
-![The world map](docs/screenshots/mineheim-7-map.png)
+![The world map, opened with M](docs/screenshots/mineheim-10-map.png)
 
 ## Install
 
@@ -109,8 +132,12 @@ Every player needs the same pack version as the server.
 | [Fzzy Config](https://modrinth.com/mod/fzzy-config) | fzzyhmstrs | TDL-M | Config library |
 | [Mod Menu](https://modrinth.com/mod/modmenu) | TerraformersMC | MIT | Lists the mods and opens their settings (client) |
 | [Sodium](https://modrinth.com/mod/sodium) | CaffeineMC | Polyform Shield 1.0.0 | Faster rendering (client) |
+| [Iris Shaders](https://modrinth.com/mod/iris) | coderbot and IMS | LGPL-3.0 | Runs the shader below (client) |
+| [Complementary Shaders - Reimagined](https://modrinth.com/shader/complementary-reimagined) | EminGT | [Complementary License 1.8](https://github.com/ComplementaryDevelopment/ComplementaryReimagined/blob/main/License.txt) (modpacks allowed with credit) | Softer light, haze and water; off until you press K (client) |
 | [Lithium](https://modrinth.com/mod/lithium) | CaffeineMC | LGPL-3.0 | Faster game logic |
 | [FerriteCore](https://modrinth.com/mod/ferrite-core) | malte0811 | MIT | Lower memory use |
+
+Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
 official download, except the two mods made for Mineheim, which ship inside the pack until they are
