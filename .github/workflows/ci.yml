@@ -40,6 +40,9 @@ jobs:
       - name: Check and test No Ore Through Portals
         working-directory: mod
         run: ./gradlew --console=plain spotlessCheck runGametest
+      - name: Check and test Mineheim Mead
+        working-directory: mead
+        run: ./gradlew --console=plain spotlessCheck runGametest
       - name: Check the pack index matches its files
         working-directory: pack
         run: |

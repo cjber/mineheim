@@ -4,6 +4,9 @@ run/
 mod/build/
 mod/.gradle/
 mod/run/
+mead/build/
+mead/.gradle/
+mead/run/
 capture/build/
 capture/.gradle/
 capture/run/

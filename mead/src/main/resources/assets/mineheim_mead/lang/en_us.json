@@ -1,0 +1,12 @@
+{
+  "block.mineheim_mead.mead_fermenter": "Mead Fermenter",
+  "message.mineheim_mead.empty": "Fill it with a mead base",
+  "message.mineheim_mead.fermenting": "Still fermenting",
+  "message.mineheim_mead.needs_roof": "It will not finish under open sky",
+  "item.mineheim_mead.healing_mead": "Mead of Healing",
+  "item.mineheim_mead.healing_mead_base": "Healing Mead Base",
+  "item.mineheim_mead.swiftness_mead": "Mead of Swiftness",
+  "item.mineheim_mead.swiftness_mead_base": "Swiftness Mead Base",
+  "item.mineheim_mead.warding_mead": "Mead of Warding",
+  "item.mineheim_mead.warding_mead_base": "Warding Mead Base"
+}

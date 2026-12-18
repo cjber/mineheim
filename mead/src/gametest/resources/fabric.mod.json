@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "mineheim-mead-gametest",
+  "version": "1.0.0",
+  "name": "Mineheim Mead game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.mineheimmead.gametest.FermenterGameTest"
+    ]
+  }
+}

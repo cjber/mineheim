@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "mineheim_mead",
+	"version": "${version}",
+	"name": "Mineheim Mead",
+	"description": "Brew mead in a fermenter. Fill it with a mead base, give it a roof, come back half a day later for six meads that heal, speed you up or toughen you for five minutes.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"sources": "https://github.com/cjber/mineheim"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.mineheimmead.MineheimMead"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

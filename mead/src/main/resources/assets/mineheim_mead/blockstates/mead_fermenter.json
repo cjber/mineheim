@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "kind=empty,ready=false": {
+      "model": "mineheim_mead:block/mead_fermenter_empty"
+    },
+    "kind=empty,ready=true": {
+      "model": "mineheim_mead:block/mead_fermenter_empty"
+    },
+    "kind=healing,ready=false": {
+      "model": "mineheim_mead:block/mead_fermenter_fermenting"
+    },
+    "kind=healing,ready=true": {
+      "model": "mineheim_mead:block/mead_fermenter_healing"
+    },
+    "kind=swiftness,ready=false": {
+      "model": "mineheim_mead:block/mead_fermenter_fermenting"
+    },
+    "kind=swiftness,ready=true": {
+      "model": "mineheim_mead:block/mead_fermenter_swiftness"
+    },
+    "kind=warding,ready=false": {
+      "model": "mineheim_mead:block/mead_fermenter_fermenting"
+    },
+    "kind=warding,ready=true": {
+      "model": "mineheim_mead:block/mead_fermenter_warding"
+    }
+  }
+}
