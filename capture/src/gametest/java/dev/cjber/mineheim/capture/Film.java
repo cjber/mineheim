@@ -62,7 +62,7 @@ public final class Film {
             return thread;
           });
   private final AtomicInteger backlog = new AtomicInteger();
-  private final AtomicReference<IOException> failure = new AtomicReference<>();
+  private final AtomicReference<Exception> failure = new AtomicReference<>();
   private final TestInput input;
 
   Film(Captures captures, ClientGameTestContext context) {
@@ -113,6 +113,9 @@ public final class Film {
                 Homestead.JETTY + 6.5, Homestead.DECK + 2, Homestead.JETTY_END + 20),
             "ride @p mount @e[type=shippy-ships:spruce_cog,limit=1,sort=nearest]");
         context.waitTicks(5);
+        if (!context.computeOnClient(mc -> mc.player.getVehicle() != null)) {
+          throw new IllegalStateException("film sail: the player did not board the cog");
+        }
         // Over the bow, the horizon a little above the middle of the frame.
         aim(Homestead.JETTY + 6.5, Homestead.DECK, Homestead.JETTY_END + 40, 1f);
         prepare(null);
@@ -128,9 +131,6 @@ public final class Film {
               }
             });
         input.releaseKey(options -> options.keyUp);
-        System.out.println("film sail: the cog ended at " + context.computeOnClient(
-            mc -> mc.player.getVehicle() == null ? "nothing, the player is not aboard"
-                : mc.player.getVehicle().position().toString()));
       }
       // A zombie at the stone ring at sunset: run at it and axe it down, the stamina bar draining,
       // then a look up at the portal it came from.
@@ -194,7 +194,7 @@ public final class Film {
                   moving[0] = true;
                 }
                 if (foe.distance() < 3 && foe.charge() >= 1 && frame - swung[0] > 8) {
-                  input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                  click(GLFW.GLFW_MOUSE_BUTTON_LEFT);
                   swung[0] = frame;
                 }
               } else {
@@ -210,6 +210,9 @@ public final class Film {
             });
         input.releaseKey(options -> options.keyUp);
         input.releaseKey(options -> options.keySprint);
+        if (down[0] < 0 || !context.computeOnClient(mc -> mc.player.isAlive())) {
+          throw new IllegalStateException("film fight: the zombie is still standing, or the player fell");
+        }
       }
       // A dusk turn around the lit portal, across the side of the ring left open.
       case "stones" -> {
@@ -252,7 +255,11 @@ public final class Film {
               }
               int slot = bite / 52;
               switch (bite % 52) {
-                case 0 -> input.pressKey(options -> options.keyHotbarSlots[slot]);
+                case 0 -> {
+                  // Down and up within the frame, as click() does.
+                  input.holdKey(options -> options.keyHotbarSlots[slot]);
+                  input.releaseKey(options -> options.keyHotbarSlots[slot]);
+                }
                 case 4 -> input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
                 case 44 -> input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
                 default -> {}
@@ -282,7 +289,7 @@ public final class Film {
               }
               switch (frame) {
                 // An empty hand on a ready fermenter takes its batch out.
-                case 20 -> input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                case 20 -> click(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
                 // Up to the fermenter, where the bottles landed.
                 case 30 -> input.holdKey(options -> options.keyUp);
                 case 44 -> input.releaseKey(options -> options.keyUp);
@@ -308,7 +315,7 @@ public final class Film {
     }
     context.waitFor(mc -> backlog.get() == 0, 20 * 60 * 5);
     if (failure.get() != null) {
-      throw new UncheckedIOException(failure.get());
+      throw new IllegalStateException("a frame was not written", failure.get());
     }
   }
 
@@ -351,6 +358,15 @@ public final class Film {
           mc.player.yRotO = mc.player.getYRot();
           mc.player.xRotO = mc.player.getXRot();
         });
+  }
+
+  /**
+   * A mouse click, down and up within the frame, which the game takes on its next tick. TestInput's
+   * pressMouse waits a tick of its own, which the film would neither draw nor time.
+   */
+  private void click(int button) {
+    input.holdMouse(button);
+    input.releaseMouse(button);
   }
 
   private Foe foe() {
@@ -473,7 +489,7 @@ public final class Film {
                 () -> {
                   try (image) {
                     image.writeToFile(file);
-                  } catch (IOException e) {
+                  } catch (IOException | RuntimeException e) {
                     failure.compareAndSet(null, e);
                   } finally {
                     backlog.decrementAndGet();
