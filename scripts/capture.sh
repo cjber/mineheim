@@ -34,5 +34,8 @@ done
 
 mkdir -p docs/screenshots
 cp capture/build/run/clientGameTest/screenshots/mineheim-*.png docs/screenshots/
-python3 -I scripts/header.py
+# The run directory is wiped each run, so a frame here is this run's (CAPTURE_ONLY may skip it).
+if [ -f capture/build/run/clientGameTest/screenshots/header.png ]; then
+  python3 -I scripts/header.py
+fi
 ls -l docs/screenshots

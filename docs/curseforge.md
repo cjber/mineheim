@@ -128,9 +128,7 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 - [Lithium](https://modrinth.com/mod/lithium) by CaffeineMC (LGPL-3.0)
 - [FerriteCore](https://modrinth.com/mod/ferrite-core) by malte0811 (MIT)
 
-- Header title set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type (SIL Open Font License 1.1)
-
-Each mod keeps its own licence. Thank you to every author above.
+Each mod keeps its own licence. Thank you to every author above. The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1.
 
 ## Compatibility
 
