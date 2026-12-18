@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Films a short cinematic of the pack. The capture gametest renders each shot frame by frame at 24 fps
-# (CAPTURE_FILM, capture/src/gametest/java/dev/cjber/mineheim/capture/Film.java), each shot is encoded
-# to build/film/<shot>.mp4, and the cut crossfades them in order under a title card into
+# Films a short trailer of the pack: views of the world between first-person play with the HUD. The
+# capture gametest renders each shot frame by frame at 24 fps (CAPTURE_FILM,
+# capture/src/gametest/java/dev/cjber/mineheim/capture/Film.java), each shot is encoded to
+# build/film/<shot>.mp4, and the cut crossfades them in order under a title card into
 # build/film/mineheim.mp4. The Film workflow renders the shots in parallel on CI.
 #
 #   scripts/film.sh             every shot, then the cut
@@ -11,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-shots=(fjord jetty stones storm hall mead farewell)
+shots=(fjord sail stones fight hall feast brew farewell)
 out=build/film
 fade=1
 

@@ -219,7 +219,7 @@ public class Captures implements FabricClientGameTest {
    * The raider's kit: a fur hood, fur-lined mail and a painted shield. Seen from behind, a metal helm
    * draws as a plain block and bare dark hair as a black one, where the hood keeps its fur.
    */
-  private void dress() {
+  void dress() {
     run(
         "item replace entity @a armor.head with frostiful:fur_helmet",
         "item replace entity @a armor.chest with frostiful:fur_padded_chainmail_chestplate",
@@ -793,7 +793,7 @@ public class Captures implements FabricClientGameTest {
   }
 
   /** Stands at a spot with the eyes on a point: the command itself aims from the feet. */
-  private static String look(double x, double y, double z, double atX, double atY, double atZ) {
+  static String look(double x, double y, double z, double atX, double atY, double atZ) {
     return tp(x, y, z) + " facing " + atX + " " + (atY - EYE_HEIGHT) + " " + atZ;
   }
 
@@ -807,7 +807,7 @@ public class Captures implements FabricClientGameTest {
   }
 
   /** The ground block of a column: grass, not a log, leaf or plant. */
-  private int top(int x, int z) {
+  int top(int x, int z) {
     return server.computeOnServer(s -> ground(s.overworld(), x, z));
   }
 

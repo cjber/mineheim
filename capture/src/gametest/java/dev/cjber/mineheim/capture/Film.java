@@ -10,18 +10,28 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.DoubleFunction;
+import java.util.function.IntConsumer;
+import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.lwjgl.glfw.GLFW;
 
 /**
- * Films the trailer, one shot per run (CAPTURE_FILM names it). The camera flies a path and a frame is
- * saved for every game tick, so a shot plays back smoothly at {@link #FPS} however slowly the machine
- * draws it. scripts/film.sh encodes the frames and cuts the shots together.
+ * Films the trailer, one shot per run (CAPTURE_FILM names it). A view shot flies the camera along a
+ * path with the HUD hidden; a play shot is first person with the HUD, the player moved by the same key
+ * and mouse input a person gives. A frame is saved for every game tick, so a shot plays back smoothly
+ * at {@link #FPS} however slowly the machine draws it. scripts/film.sh encodes the frames and cuts the
+ * shots together.
  */
 @SuppressWarnings("UnstableApiUsage")
 public final class Film {
@@ -52,11 +62,16 @@ public final class Film {
           });
   private final AtomicInteger backlog = new AtomicInteger();
   private final AtomicReference<IOException> failure = new AtomicReference<>();
+  private final TestInput input;
 
   Film(Captures captures, ClientGameTestContext context) {
     this.captures = captures;
     this.context = context;
+    this.input = context.getInput();
   }
+
+  /** The nearest living zombie: the point to aim at, how far off it is and how charged a swing is. */
+  private record Foe(double x, double y, double z, double distance, float charge) {}
 
   /** Where the eyes are and the point they look at. */
   private record Pose(double x, double y, double z, double atX, double atY, double atZ) {
@@ -87,11 +102,91 @@ public final class Film {
           fly(shot, 12200, 50, 216,
               new Pose(4902, 75, -9508, 4857, 77, -9588),
               new Pose(4882, 67.5, -9537, 4855, 75.5, -9586));
-      // Along the water past the cog, the longhouse up the bank behind it.
-      case "jetty" ->
-          fly(shot, 12200, 50, 192,
-              new Pose(4840, 67, -9551, 4864, 69, -9572),
-              new Pose(4853, 66.4, -9543, 4864, 69, -9572));
+      // Aboard the cog at sunset: out past the end of the jetty, then round toward the sun.
+      case "sail" -> {
+        play(12200);
+        captures.dress();
+        captures.run(
+            Captures.look(Homestead.JETTY + 1.5, Homestead.DECK + 1, Homestead.JETTY_END - 3.5,
+                Homestead.JETTY + 6.5, Homestead.DECK + 2, Homestead.JETTY_END + 20),
+            "ride @p mount @e[type=shippy-ships:spruce_cog,limit=1,sort=nearest]");
+        context.waitTicks(5);
+        // Over the bow, the horizon a little above the middle of the frame.
+        aim(Homestead.JETTY + 6.5, Homestead.DECK, Homestead.JETTY_END + 40, 1f);
+        prepare(null);
+        roll(shot, 216, null,
+            frame -> {
+              switch (frame) {
+                case 0 -> input.holdKey(options -> options.keyUp);
+                case 80 -> input.holdKey(options -> options.keyRight);
+                case 150 -> input.releaseKey(options -> options.keyRight);
+                default -> {}
+              }
+            });
+        input.releaseKey(options -> options.keyUp);
+        System.out.println("film sail: the cog ended at " + context.computeOnClient(
+            mc -> mc.player.getVehicle() == null ? "nothing, the player is not aboard"
+                : mc.player.getVehicle().position().toString()));
+      }
+      // A zombie on the path home through a snowstorm: run at it and axe it down, the stamina bar
+      // draining, then walk on to the door.
+      case "fight" -> {
+        captures.snowstorm();
+        play(-1);
+        int west = Homestead.WEST;
+        int ridge = Homestead.RIDGE;
+        // Eight blocks up the path toward the door, facing the player.
+        double foeX = west - 8.6;
+        double foeZ = ridge + 3.9;
+        captures.run(
+            "summon zombie " + foeX + " " + (captures.top((int) Math.floor(foeX), (int) Math.floor(foeZ)) + 1)
+                + " " + foeZ + " {NoAI:1b,PersistenceRequired:1b,CanPickUpLoot:0b,Rotation:[100f,0f],"
+                + "equipment:{head:{id:\"minecraft:iron_helmet\"},mainhand:{id:\"minecraft:iron_axe\"}}}");
+        aim(foeX, Homestead.FLOOR, foeZ, 1f);
+        prepare(null);
+        int[] swung = {-99};
+        int[] down = {-1};
+        boolean[] moving = {false};
+        roll(shot, 240, null,
+            frame -> {
+              if (frame == 0) {
+                captures.run("data merge entity @e[type=zombie,limit=1,sort=nearest] {NoAI:0b}");
+                input.holdKey(options -> options.keyUp);
+                input.holdKey(options -> options.keySprint);
+                moving[0] = true;
+              }
+              Foe foe = foe();
+              if (foe != null) {
+                aim(foe.x(), foe.y(), foe.z(), 0.3f);
+                if (moving[0] && foe.distance() < 2.4) {
+                  input.releaseKey(options -> options.keyUp);
+                  input.releaseKey(options -> options.keySprint);
+                  moving[0] = false;
+                } else if (!moving[0] && foe.distance() > 3.6) {
+                  // Knocked back out of reach: step in after it.
+                  input.holdKey(options -> options.keyUp);
+                  moving[0] = true;
+                }
+                if (foe.distance() < 3 && foe.charge() >= 1 && frame - swung[0] > 8) {
+                  input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                  swung[0] = frame;
+                }
+              } else {
+                if (down[0] < 0) {
+                  down[0] = frame;
+                  System.out.println("film fight: the zombie fell at frame " + frame);
+                  input.releaseKey(options -> options.keyUp);
+                  input.releaseKey(options -> options.keySprint);
+                }
+                if (frame - down[0] == 20) {
+                  input.holdKey(options -> options.keyUp);
+                }
+                aim(west + 0.5, Homestead.FLOOR + 2, ridge + 5.5, 0.05f);
+              }
+            });
+        input.releaseKey(options -> options.keyUp);
+        input.releaseKey(options -> options.keySprint);
+      }
       // A dusk turn around the lit portal, across the side of the ring left open.
       case "stones" -> {
         BlockPos site = captures.ring();
@@ -113,23 +208,67 @@ public final class Film {
                   Homestead.HEARTH + 0.5, Homestead.FLOOR + 2.7, Homestead.RIDGE + 0.5),
               new Pose(Homestead.WEST + 5.6, Homestead.FLOOR + 2.8, Homestead.RIDGE + 0.5,
                   Homestead.HEARTH + 0.5, Homestead.FLOOR + 2.4, Homestead.RIDGE + 0.5));
-      // Along the fermenters by the north wall, three batches ready and one still working.
-      case "mead" -> {
-        captures.fermenters();
-        double eye = Homestead.FLOOR + 3.4;
-        double z = Homestead.RIDGE - 0.9;
-        double wall = Homestead.RIDGE - 4;
-        fly(shot, 15000, 55, 192,
-            new Pose(Homestead.HEARTH + 4.4, eye, z, Homestead.HEARTH + 2.2, Homestead.FLOOR + 1.6, wall),
-            new Pose(Homestead.HEARTH - 1.8, eye, z, Homestead.HEARTH - 1.4, Homestead.FLOOR + 1.6, wall));
-      }
-      // Home through a snowstorm to the lit door, seen from behind.
-      case "storm" -> {
-        captures.snowstorm();
+      // Three foods eaten by the hearth at night, each filling a slot of the food bar.
+      case "feast" -> {
+        play(15000);
+        captures.run(
+            "clear @a",
+            "give @a cooked_salmon 8",
+            "give @a bread 8",
+            "give @a baked_potato 8",
+            Captures.look(Homestead.HEARTH - 3.5, Homestead.FLOOR + 1, Homestead.RIDGE + 0.5,
+                Homestead.HEARTH + 0.5, Homestead.FLOOR + 1.7, Homestead.RIDGE + 0.5));
         prepare(null);
-        context.getInput().holdKey(options -> options.keyUp);
-        roll(shot, 96, null);
-        context.getInput().releaseKey(options -> options.keyUp);
+        roll(shot, 192, null,
+            frame -> {
+              // A helping every 52 frames: pick it, eat it, pause.
+              int bite = frame - 12;
+              if (bite < 0 || bite >= 156) {
+                return;
+              }
+              int slot = bite / 52;
+              switch (bite % 52) {
+                case 0 -> input.pressKey(options -> options.keyHotbarSlots[slot]);
+                case 4 -> input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                case 44 -> input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                default -> {}
+              }
+            });
+      }
+      // Healing mead taken from a ready fermenter and drunk by the fire.
+      case "brew" -> {
+        play(15000);
+        captures.fermenters();
+        double floor = Homestead.FLOOR + 1;
+        double wall = Homestead.RIDGE - 4;
+        double fx = Homestead.HEARTH - 3 + 0.5;
+        captures.run(
+            "clear @a",
+            Captures.look(fx + 1.4, floor, wall + 1.5, fx, floor + 0.8, wall + 0.5));
+        prepare(null);
+        roll(shot, 168, null,
+            frame -> {
+              if (frame < 40) {
+                aim(fx, floor + 0.8, wall + 0.5, 0.25f);
+              } else {
+                aim(Homestead.HEARTH + 0.5, Homestead.FLOOR + 1.6, Homestead.RIDGE + 0.5, 0.1f);
+              }
+              switch (frame) {
+                case 6 -> input.holdKey(options -> options.keyUp);
+                case 14 -> input.releaseKey(options -> options.keyUp);
+                // An empty hand on a ready fermenter takes its batch out.
+                case 22 -> input.pressMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                case 64 -> {
+                  if (context.computeOnClient(mc -> mc.player.getMainHandItem().isEmpty())) {
+                    System.out.println("film brew: the mead was not picked up; handing it over");
+                    captures.run("item replace entity @a weapon.mainhand with mineheim_mead:healing_mead 4");
+                  }
+                }
+                case 70 -> input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                case 112 -> input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
+                default -> {}
+              }
+            });
       }
       // Up and away from the jetty at sunset, over the homestead and its fjord.
       case "farewell" ->
@@ -153,7 +292,60 @@ public final class Film {
     captures.run("time set " + time);
     context.runOnClient(mc -> mc.options.fov().set(fov));
     prepare(path.apply(0));
-    roll(shot, frames, path);
+    roll(shot, frames, path, null);
+  }
+
+  /** A play shot: first person in survival with the HUD, at a time of day (or -1 to keep it). */
+  private void play(int time) {
+    captures.run("gamemode survival @a");
+    if (time >= 0) {
+      captures.run("time set " + time);
+    }
+    context.runOnClient(
+        mc -> {
+          mc.options.hideGui = false;
+          mc.options.fov().set(70);
+          mc.options.setCameraType(CameraType.FIRST_PERSON);
+          mc.player.getInventory().setSelectedSlot(0);
+        });
+  }
+
+  /** Turns the player a share of the way toward a point, as a hand on the mouse would. */
+  private void aim(double x, double y, double z, float rate) {
+    context.runOnClient(
+        mc -> {
+          Vec3 eye = mc.player.getEyePosition();
+          double dx = x - eye.x;
+          double dy = y - eye.y;
+          double dz = z - eye.z;
+          float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+          float pitch = (float) Math.toDegrees(-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+          mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees(yaw - mc.player.getYRot()) * rate);
+          mc.player.setXRot(mc.player.getXRot() + (pitch - mc.player.getXRot()) * rate);
+          mc.player.yRotO = mc.player.getYRot();
+          mc.player.xRotO = mc.player.getXRot();
+        });
+  }
+
+  private Foe foe() {
+    return context.computeOnClient(
+        mc ->
+            mc.level
+                .getEntitiesOfClass(
+                    LivingEntity.class,
+                    mc.player.getBoundingBox().inflate(32),
+                    entity -> entity.getType() == EntityType.ZOMBIE && entity.isAlive())
+                .stream()
+                .min(java.util.Comparator.comparingDouble(mc.player::distanceTo))
+                .map(
+                    zombie ->
+                        new Foe(
+                            zombie.getX(),
+                            zombie.getY() + zombie.getBbHeight() * 0.75,
+                            zombie.getZ(),
+                            mc.player.distanceTo(zombie),
+                            mc.player.getAttackStrengthScale(0.5f)))
+                .orElse(null));
   }
 
   /** Holds the first pose until the view is drawn and the shader has settled on it. */
@@ -177,9 +369,10 @@ public final class Film {
 
   /**
    * Rolls a shot: each tick the camera takes the next pose of the path (or, with none, the player
-   * moves on its own) and the frame drawn for the tick before is saved.
+   * moves on its own, given the input of the frame by the act) and the frame drawn for the tick before
+   * is saved.
    */
-  private void roll(String shot, int frames, DoubleFunction<Pose> path) {
+  private void roll(String shot, int frames, DoubleFunction<Pose> path, IntConsumer act) {
     Path dir = FabricLoader.getInstance().getGameDir().resolve("film/" + shot);
     try {
       Files.createDirectories(dir);
@@ -190,6 +383,9 @@ public final class Film {
       int frame = i;
       Pose pose = path == null || i == frames ? null : path.apply((double) i / (frames - 1));
       awaitWriters();
+      if (act != null && i < frames) {
+        act.accept(i);
+      }
       context.runOnClient(
           mc -> {
             if (frame > 0) {
