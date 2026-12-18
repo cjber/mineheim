@@ -61,17 +61,17 @@ A cog under sail by the jetty.
 
 Every new world is an archipelago of islands a few hundred to a couple of thousand blocks across, separated by open sea. You start on land near the Meadows tier, and the later tiers lie on islands across the water, so reaching them takes a cog.
 
-![An island coast seen from the deck of a cog under sail, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-12-island-coast.png)
+![Two islands across open sea at sunset, seen from above with the cog under sail between them, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-12-island-coast.png)
 
-An island coast from the deck of a cog.
+Two islands across open sea, seen from above with the cog under sail between them.
 
 ## Ores by biome
 
 Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore.
 
-![Copper ore in a taiga outcrop on a Black Forest island](docs/screenshots/mineheim-13-copper-ore.png)
+![Copper ore in a taiga cave, lit by a torch](docs/screenshots/mineheim-13-copper-ore.png)
 
-Copper ore in a taiga outcrop, the first metal tier.
+Copper ore in a taiga cave, lit by a torch, the first metal tier.
 
 ## Skills
 
