@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "dev.cjber.mineheim.capture.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["IrisTimerMixin"],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

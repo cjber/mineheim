@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # The Regional Resources commit that builds for Minecraft 26.1.2.
-regional_ref=9bf39c4810bbea1bea99351214968c989236977e
+regional_ref=5be7320bcc436f800aaeacfafab39511d470fd6a
 
 if [ ! -d build/regional-resources ]; then
   git clone --quiet https://github.com/cjber/regional-resources.git build/regional-resources

@@ -3,7 +3,7 @@
 Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
 [packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals,
 `mead/` is Mineheim Mead and `islands/` is Mineheim Islands (Fabric mods made for it), and
-`capture/` is a client gametest that takes the gallery screenshots.
+`capture/` is a client gametest that takes the gallery screenshots and films the trailer.
 
 ## Commands
 
@@ -21,6 +21,8 @@ scripts/build.sh                                        # build the companion mo
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
 scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/ and media/header.png
 CAPTURE_ONLY=mead scripts/capture.sh                    # one scene while iterating (name as in Captures.java)
+scripts/film.sh shoot hall                              # render one film shot (names in Film.java) to build/film/hall.mp4
+scripts/film.sh cut                                     # cut the shots in build/film/ into build/film/mineheim.mp4
 python3 scripts/icon.py                                 # redraw media/icon-400.png
 ```
 
@@ -48,6 +50,9 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
   leaves it off.
 - `media/header.png` is the header frame the capture takes with the title set over it by
   `scripts/header.py` (Metamorphous, OFL, in `scripts/fonts/`). It heads the README and both store descriptions.
+- The film renders one frame per game tick, with the partial tick held at 1 and Iris's clock moved one
+  frame per tick (`IrisTimerMixin`), so it plays smoothly however slowly the machine draws it. Shots
+  render on CI with the Film workflow, one runner each, which uploads the cut as the `film` artifact.
 - Every player-facing change adds a bullet under `## [Unreleased]` in CHANGELOG.md.
 
 ## Release
