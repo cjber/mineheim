@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -95,7 +96,7 @@ public final class Film {
           // Flying changes the field of view; every shot keeps the one it sets.
           mc.options.fovEffectScale().set(0.0);
         });
-    context.getInput().resizeWindow(1920, 1080);
+    input.resizeWindow(1920, 1080);
     switch (shot) {
       // Low over the fjord at sunset, toward the longhouse and the cog at its jetty.
       case "fjord" ->
@@ -132,7 +133,7 @@ public final class Film {
                 : mc.player.getVehicle().position().toString()));
       }
       // A zombie at the stone ring at sunset: run at it and axe it down, the stamina bar draining,
-      // then on to the portal.
+      // then a look up at the portal it came from.
       case "fight" -> {
         BlockPos site = captures.ring();
         int gx = site.getX();
@@ -287,11 +288,9 @@ public final class Film {
                 case 44 -> input.releaseKey(options -> options.keyUp);
                 case 66 -> {
                   if (context.computeOnClient(mc -> mc.player.getMainHandItem().isEmpty())) {
-                    System.out.println(
+                    throw new IllegalStateException(
                         "film brew: the mead was not picked up, the player at "
-                            + context.computeOnClient(mc -> mc.player.position().toString())
-                            + "; handing it over");
-                    captures.run("item replace entity @a weapon.mainhand with mineheim_mead:healing_mead 4");
+                            + context.computeOnClient(mc -> mc.player.position().toString()));
                   }
                 }
                 case 72 -> input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_RIGHT);
@@ -325,12 +324,9 @@ public final class Film {
     roll(shot, frames, path, null);
   }
 
-  /** A play shot: first person in survival with the HUD, at a time of day (or -1 to keep it). */
+  /** A play shot: first person in survival with the HUD, at a time of day. */
   private void play(int time) {
-    captures.run("gamemode survival @a");
-    if (time >= 0) {
-      captures.run("time set " + time);
-    }
+    captures.run("gamemode survival @a", "time set " + time);
     context.runOnClient(
         mc -> {
           mc.options.hideGui = false;
@@ -366,7 +362,7 @@ public final class Film {
                     mc.player.getBoundingBox().inflate(32),
                     entity -> entity.getType() == EntityType.ZOMBIE && entity.isAlive())
                 .stream()
-                .min(java.util.Comparator.comparingDouble(mc.player::distanceTo))
+                .min(Comparator.comparingDouble(mc.player::distanceTo))
                 .map(
                     zombie ->
                         new Foe(
