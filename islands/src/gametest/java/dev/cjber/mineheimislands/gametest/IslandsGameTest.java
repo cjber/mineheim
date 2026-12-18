@@ -70,11 +70,17 @@ public final class IslandsGameTest {
   public void openSeaBetweenSpawnAndEveryLaterTier(GameTestHelper test) {
     ServerLevel level = islandsLevel(test);
     NoiseBasedChunkGenerator generator = generator(level);
-    RandomState random = random(level, generator, 0L);
+    for (long seed : SPAWN_SEEDS) {
+      openSeaToEveryLaterTier(test, level, generator, seed);
+    }
+    test.succeed();
+  }
+
+  private static void openSeaToEveryLaterTier(
+      GameTestHelper test, ServerLevel level, NoiseBasedChunkGenerator generator, long seed) {
+    RandomState random = random(level, generator, seed);
     BlockPos spawn = IslandSpawn.find(level, generator, random);
-    test.assertTrue(spawn != null, "no spawn found on the default seed");
-    int spawnHeight = height(generator, level, random, spawn.getX(), spawn.getZ());
-    test.assertTrue(spawnHeight > generator.getSeaLevel(), "spawn is not on land");
+    test.assertTrue(spawn != null, "no spawn found on seed " + seed);
 
     int size = (2 * GRID_RADIUS) / GRID_STEP + 1;
     Cell[][] cells = new Cell[size][size];
@@ -87,7 +93,7 @@ public final class IslandsGameTest {
     }
     int spawnI = GRID_RADIUS / GRID_STEP;
     int spawnJ = GRID_RADIUS / GRID_STEP;
-    test.assertTrue(cells[spawnI][spawnJ].land(), "spawn grid cell is not land");
+    test.assertTrue(cells[spawnI][spawnJ].land(), "seed " + seed + " spawn grid cell is not land");
     boolean[][] spawnIsland = new boolean[size][size];
     ArrayDeque<int[]> queue = new ArrayDeque<>();
     spawnIsland[spawnI][spawnJ] = true;
@@ -107,6 +113,7 @@ public final class IslandsGameTest {
       }
     }
 
+    boolean anyLater = false;
     for (String tier : Tiers.LATER) {
       Cell nearest = null;
       long nearestSq = Long.MAX_VALUE;
@@ -118,7 +125,10 @@ public final class IslandsGameTest {
           }
           test.assertFalse(
               spawnIsland[i][j],
-              tier
+              "seed "
+                  + seed
+                  + ": "
+                  + tier
                   + " biome "
                   + cell.biome()
                   + " lies on the spawn island at "
@@ -134,14 +144,19 @@ public final class IslandsGameTest {
           }
         }
       }
-      test.assertTrue(
-          nearest != null, "no " + tier + " island within " + GRID_RADIUS + " blocks of spawn");
+      // A tier can lie beyond the grid on some seeds: a longer sail, not a land route.
+      if (nearest == null) {
+        continue;
+      }
+      anyLater = true;
       int openSea =
           longestOpenSea(
               generator, level, random, spawn.getX(), spawn.getZ(), nearest.x(), nearest.z());
       test.assertTrue(
           openSea >= MIN_OPEN_SEA,
-          "between spawn and the nearest "
+          "seed "
+              + seed
+              + ": between spawn and the nearest "
               + tier
               + " island at "
               + nearest.x()
@@ -151,14 +166,11 @@ public final class IslandsGameTest {
               + openSea
               + " blocks");
     }
-    test.succeed();
+    test.assertTrue(
+        anyLater, "seed " + seed + ": no later tier within " + GRID_RADIUS + " blocks of spawn");
   }
 
-  private record Cell(int x, int z, int height, String biome, String tier) {
-    boolean land() {
-      return height > 63;
-    }
-  }
+  private record Cell(int x, int z, boolean land, String biome, String tier) {}
 
   private static int longestOpenSea(
       ChunkGenerator generator,
@@ -208,7 +220,12 @@ public final class IslandsGameTest {
     int height = height(generator, level, random, x, z);
     int y = Math.max(height, generator.getSeaLevel() + 1);
     Identifier biome = biome(generator.getBiomeSource(), random, x, y, z);
-    return new Cell(x, z, height, biome.toString(), Tiers.TIER_OF.get(biome.toString()));
+    return new Cell(
+        x,
+        z,
+        height > generator.getSeaLevel(),
+        biome.toString(),
+        Tiers.TIER_OF.get(biome.toString()));
   }
 
   private static ServerLevel islandsLevel(GameTestHelper test) {

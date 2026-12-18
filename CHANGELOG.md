@@ -7,7 +7,7 @@ All notable changes to this pack are documented here. The format follows
 
 ### Added
 
-- A new world is an archipelago of islands separated by open sea, with spawn on Meadows land and the later ore tiers on islands across the water.
+- A new world is an archipelago of islands separated by open sea, with spawn on a Meadows island and the later ore tiers on islands across the sea.
 - Ores by biome tier through Regional Resources: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Vanilla ore features for those ores are removed, ore veins are off, and each ore checks the surface biome above it.
 - Mineheim Islands companion mod, and Regional Resources built from source into the pack.
 
