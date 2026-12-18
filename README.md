@@ -39,7 +39,7 @@ Three food effects and Rested, shown in the inventory:
 
 ![Three food effects and Rested in the inventory](docs/screenshots/mineheim-3-inventory.png)
 
-A fight on the path home, with the stamina bar part spent:
+A zombie at the longhouse, with the stamina bar half spent from sprinting and jumping:
 
 ![A fight below the longhouse, the stamina bar part spent](docs/screenshots/mineheim-4-stamina.png)
 
@@ -55,11 +55,11 @@ The skills screen, opened with R:
 
 ![The skills screen, opened with R](docs/screenshots/mineheim-7-skills.png)
 
-Freezing in a snowstorm high above the fjord:
+Freezing in a snowstorm on the way back to the longhouse:
 
 ![Freezing in a snowstorm on the mountains above the fjord, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-8-cold.png)
 
-The grave left where you died:
+The grave left where you died, under the spruce by a soul lantern:
 
 ![A grave in the dark woods, holding what you carried when you died, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-9-grave.png)
 

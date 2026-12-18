@@ -224,7 +224,14 @@ public class Captures implements FabricClientGameTest {
   /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
   private void stamina() {
     int ground = top(4837, -9593);
-    int foe = top(4840, -9597);
+    // The enemy stands two and a half blocks ahead and a little to the left, facing the player, so
+    // the camera behind the player sees both side by side.
+    double ahead = Math.atan2(Homestead.RIDGE + 0.5 - -9592.5, Homestead.WEST + 0.5 - 4837.5);
+    double side = ahead - Math.toRadians(25);
+    double foeX = 4837.5 + 2.5 * Math.cos(side);
+    double foeZ = -9592.5 + 2.5 * Math.sin(side);
+    int foe = top((int) Math.floor(foeX), (int) Math.floor(foeZ));
+    float foeYaw = (float) Math.toDegrees(Math.atan2(-(4837.5 - foeX), -9592.5 - foeZ));
     run(
         "time set 12900",
         // Nothing in the off hand, so the shield does not cover the enemy.
@@ -251,9 +258,15 @@ public class Captures implements FabricClientGameTest {
       context.getInput().holdKeyFor(options -> options.keyJump, 10);
     }
     run(
-        "summon zombie 4840.5 "
+        "summon zombie "
+            + foeX
+            + " "
             + (foe + 1)
-            + " -9596.5 {NoAI:1b,Rotation:[50f,0f],"
+            + " "
+            + foeZ
+            + " {NoAI:1b,Rotation:["
+            + foeYaw
+            + "f,0f],"
             + "equipment:{head:{id:\"minecraft:chainmail_helmet\"},"
             + "mainhand:{id:\"minecraft:iron_axe\"}}}");
     context.waitTicks(16);
@@ -295,8 +308,6 @@ public class Captures implements FabricClientGameTest {
     run(
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
-        // Bare copper ore in a boulder reads as lava at dusk.
-        f(x - 9, y - 2, z - 9, x + 9, y + 4, z + 9, "mossy_cobblestone replace #minecraft:copper_ores"),
         "kill @e[type=item]");
     buildPortal(site);
     for (int stone = 0; stone < 10; stone++) {
@@ -389,9 +400,8 @@ public class Captures implements FabricClientGameTest {
 
   /** The grave a death leaves under the spruce, with everything the player carried. */
   private void grave() {
-    // Under the spruce north-east of the homestead, far enough east that the portal's ring is out
-    // of view.
-    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4900, -9640, 3, true));
+    // Under the spruce north of the homestead.
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4860, -9650, 3, true));
     int x = site.getX();
     int y = site.getY();
     int z = site.getZ();
