@@ -34,9 +34,9 @@ The crew beside the hearth on a winter night.
 
 Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with a mead base (honey plus berries, sugar or iron nuggets) and it ferments for ten minutes under a roof, then gives six meads. Healing mead gives Regeneration II, swiftness mead gives Speed II and Jump Boost, and warding mead gives Resistance. Each lasts five minutes.
 
-![Four fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-11-mead.png)
+![Four fermenters of mead in the longhouse, three ready and one still fermenting, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-11-mead.png)
 
-Four fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
+Healing, swiftness and warding mead ready to collect by the longhouse wall, and a fourth fermenter still working.
 
 ## Metal stays in its world
 

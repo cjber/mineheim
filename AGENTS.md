@@ -6,7 +6,7 @@ Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, bui
 
 ## Commands
 
-Java 25, Python 3 and packwiz on `PATH` (`go install github.com/packwiz/packwiz@<commit in ci.yml>`).
+Java 25, Python 3 with Pillow, and packwiz on `PATH` (`go install github.com/packwiz/packwiz@<commit in ci.yml>`).
 
 ```sh
 (cd mod && ./gradlew spotlessApply)                     # format the mod
