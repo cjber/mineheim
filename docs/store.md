@@ -1,6 +1,8 @@
+![Mineheim, the longhouse and its jetty on a fjord at dusk: an in-game capture with the title set over it](https://raw.githubusercontent.com/cjber/mineheim/main/media/header.png)
+
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/mineheim) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, for players who want Valheim's food, stamina, comfort, sailing and portal rules in Minecraft, now with mead to brew.
+Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric. Food gives timed effects instead of filling a hunger bar, stamina limits sprinting, a warm longhouse makes you Rested, mead ferments by the wall, and metal stays on its side of a portal, so ore goes home by ship.
 
 ![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-1-homestead.png)
 
@@ -32,9 +34,9 @@ The crew beside the hearth on a winter night.
 
 Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with a mead base (honey plus berries, sugar or iron nuggets) and it ferments for ten minutes under a roof, then gives six meads. Healing mead gives Regeneration II, swiftness mead gives Speed II and Jump Boost, and warding mead gives Resistance. Each lasts five minutes.
 
-![Three fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-11-mead.png)
+![Four fermenters of mead in the longhouse, three ready and one still fermenting, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-11-mead.png)
 
-Fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
+Healing, swiftness and warding mead ready to collect by the longhouse wall, and a fourth fermenter still working.
 
 ## Metal stays in its world
 
@@ -88,11 +90,7 @@ The world map fills in as you travel.
 
 Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
 
-## Install
-
-Install the pack with the Modrinth App or another launcher that installs .mrpack files, then give the game at least 4 GB of memory.
-
-## Mods and credits
+## Mods in the pack
 
 - [Mineheim Mead](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
@@ -131,14 +129,11 @@ Install the pack with the Modrinth App or another launcher that installs .mrpack
 - [Lithium](https://modrinth.com/mod/lithium) by CaffeineMC (LGPL-3.0)
 - [FerriteCore](https://modrinth.com/mod/ferrite-core) by malte0811 (MIT)
 
-Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
-
-Each mod keeps its own licence. Thank you to every author above.
-
+Each mod keeps its own licence. Thank you to every author above. The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1.
 
 ## Compatibility
 
-Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
+Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Install it with the Modrinth App or another launcher that installs .mrpack files, and give the game at least 4 GB of memory. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 ## Support
 

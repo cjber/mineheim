@@ -116,6 +116,7 @@ public class Captures implements FabricClientGameTest {
         if (scene("homestead")) {
           view("1-homestead", 12200, 4818, 75, -9570, 4866, 77, -9582);
           view("6-ship", 12200, 4842, 65.5, -9552, 4868, 72, -9579);
+          header();
         }
         if (scene("hearth")) {
           hearth();
@@ -144,7 +145,7 @@ public class Captures implements FabricClientGameTest {
   /** Whether a scene runs: all of them, or only the one named by CAPTURE_ONLY while iterating. */
   private static boolean scene(String name) {
     String only = System.getenv("CAPTURE_ONLY");
-    return only == null || only.equals(name);
+    return only == null || only.isEmpty() || only.equals(name);
   }
 
   /** A wide view of the homestead without the HUD. */
@@ -154,6 +155,17 @@ public class Captures implements FabricClientGameTest {
     context.runOnClient(mc -> mc.options.fov().set(50));
     drawn();
     shot(name, false);
+  }
+
+  /**
+   * The store header's frame, 1920x640: from the fjord into the sunset, the cog at the jetty and the
+   * longhouse up the bank on the right, open sky on the left for the title scripts/header.py sets.
+   */
+  private void header() {
+    run("gamemode spectator @a", "time set 12200", look(4882, 65, -9538, 4851, 75.4, -9582.5));
+    context.runOnClient(mc -> mc.options.fov().set(31));
+    drawn();
+    frame("header", false, 1920, 640, -1, -1);
   }
 
   /** Three foods eaten beside the hearth, then a rest until Rested. */
@@ -638,19 +650,24 @@ public class Captures implements FabricClientGameTest {
    * shows no tooltip or highlight.
    */
   private void shot(String name, boolean hud, double cursorX, double cursorY) {
+    frame("mineheim-" + name, hud, 1920, 1080, cursorX, cursorY);
+  }
+
+  private void frame(
+      String file, boolean hud, int width, int height, double cursorX, double cursorY) {
     context.runOnClient(
         mc -> {
           mc.options.hideGui = !hud;
           mc.getToastManager().clear();
           mc.gui.getChat().clearMessages(false);
         });
-    context.getInput().resizeWindow(1920, 1080);
+    context.getInput().resizeWindow(width, height);
     if (cursorX >= 0) {
       context.getInput().setCursorPos(cursorX, cursorY);
     }
     // Enough frames for the shader's antialiasing and exposure to settle.
     context.waitTicks(16);
-    save(name);
+    save(file);
     context.getInput().resizeWindow(FAST_WIDTH, FAST_HEIGHT);
     context.runOnClient(mc -> mc.options.hideGui = false);
   }
@@ -692,7 +709,7 @@ public class Captures implements FabricClientGameTest {
    */
   private void save(String name) {
     Path file =
-        FabricLoader.getInstance().getGameDir().resolve("screenshots/mineheim-" + name + ".png");
+        FabricLoader.getInstance().getGameDir().resolve("screenshots/" + name + ".png");
     AtomicBoolean saved = new AtomicBoolean();
     context.runOnClient(
         mc ->
