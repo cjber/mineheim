@@ -2,8 +2,6 @@ name: Film
 
 on:
   workflow_dispatch:
-  push:
-    branches: [cb/film]
 
 permissions:
   contents: read
