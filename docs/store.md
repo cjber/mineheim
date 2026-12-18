@@ -1,34 +1,100 @@
-Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, for players who want
-Valheim's food, stamina, comfort, sailing and portal rules in Minecraft.
+[![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/mineheim) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-## What the pack plays like
+Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, for players who want Valheim's food, stamina, comfort, sailing and portal rules in Minecraft, now with mead to brew.
 
-- **Food, not hunger.** There is no hunger bar. Each food you eat gives a timed effect, and you can
-  have three at once. Health regenerates on its own.
-- **Stamina and blocking.** Sprinting and jumping drain a stamina bar, and a well-timed shield block
-  parries the attack.
-- **Comfort and Rested.** Furnish your home to raise its comfort. Stay by the fire under a roof, or
-  sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is.
-- **Smoke.** Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs
-  a smoke hole or a chimney.
-- **Metal stays in its world.** Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks
-  cannot go through a portal. Leave them in a chest before you step through.
-- **Sailing.** Build ships and sail the coast to reach new land.
-- **Skills.** Walking, mining, fighting, swimming, fishing and more level up as you use them, each
-  giving small bonuses. Dying costs 5% of every skill's progress.
-- **Cold.** Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
-- **Graves.** When you die your items stay in a grave where you fell.
-- **Exploration.** Press M for a world map that fills in as you travel.
-- **A shader, if you want it.** Iris and the Complementary Reimagined shader by EminGT come with the
-  pack, switched off. Press K in a world to turn the shader on or off.
+![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-1-homestead.png)
+
+## Food, not hunger
+
+There is no hunger bar. Each food you eat gives a timed effect, and you can have three at once. Health regenerates on its own.
+
+![Three food effects and Rested in the inventory](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-3-inventory.png)
+
+Three food effects and Rested, shown in the inventory.
+
+## Stamina and blocking
+
+Sprinting and jumping drain a stamina bar, and a well-timed shield block parries the attack.
+
+![A zombie with an axe closes in at the longhouse, the stamina bar half spent](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-4-stamina.png)
+
+A zombie closes in at the longhouse, with the stamina bar half spent.
+
+## Comfort, Rested and smoke
+
+Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney.
+
+![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-2-hearth.png)
+
+The crew beside the hearth on a winter night.
+
+## Brewing mead
+
+Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with a mead base (honey plus berries, sugar or iron nuggets) and it ferments for ten minutes under a roof, then gives six meads. Healing mead gives Regeneration II, swiftness mead gives Speed II and Jump Boost, and warding mead gives Resistance. Each lasts five minutes.
+
+![Three fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-11-mead.png)
+
+Fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
+
+## Metal stays in its world
+
+Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot go through a portal. Leave them in a chest before you step through.
+
+![Iron is stopped at a portal among standing stones in the woods](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-5-portal.png)
+
+Carrying iron into a portal stops you at the edge.
+
+## Sailing
+
+Build ships and sail the coast to reach new land.
+
+![A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-6-ship.png)
+
+A cog under sail by the jetty.
+
+## Skills
+
+Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress.
+
+![The skills screen, opened with R](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-7-skills.png)
+
+The skills screen, opened with R.
+
+## Cold
+
+Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
+
+![Freezing in a snowstorm on the way back to the longhouse, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-8-cold.png)
+
+Freezing in a snowstorm on the way back to the longhouse.
+
+## Graves
+
+When you die your items stay in a grave where you fell.
+
+![A grave under the spruce, lit by a soul lantern, holding what you carried, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-9-grave.png)
+
+The grave left where you died, under the spruce by a soul lantern.
+
+## Exploration
+
+Press M for a world map that fills in as you travel.
+
+![The world map, opened with M](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-10-map.png)
+
+The world map fills in as you travel.
+
+## A shader, if you want it
+
+Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
 
 ## Install
 
-Install the pack with the Modrinth App or another launcher that installs .mrpack files, then give the game at least 4 GB of memory. Every player needs the same pack version as the
-server.
+Install the pack with the Modrinth App or another launcher that installs .mrpack files, then give the game at least 4 GB of memory.
 
 ## Mods and credits
 
+- [Mineheim Mead](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
 - [No Ore Through Portals](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Food Overhaul](https://modrinth.com/mod/food-overhaul) by TheRedBrain (MIT)
@@ -68,3 +134,16 @@ server.
 Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 Each mod keeps its own licence. Thank you to every author above.
+
+
+## Compatibility
+
+Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/mineheim/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)

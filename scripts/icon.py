@@ -1,60 +1,24 @@
-"""Draws the Mineheim pack icon: a painted round shield over two crossed axes, as 20x20 pixel
-art scaled to 400x400 on a plain background. Writes media/icon-400.png."""
+"""Draws the Mineheim pack icon: the healing mead bottle, the pack's own sprite, scaled 25x with
+nearest-neighbour onto a plain background. Writes media/icon-400.png. Run scripts/mead_art.py first."""
 
 from pathlib import Path
 
 from PIL import Image
 
-COLOURS = {
-    ".": (31, 42, 51),  # background
-    "h": (96, 62, 34),  # axe haft
-    "H": (150, 104, 60),  # axe haft light
-    "A": (150, 156, 166),  # axe head
-    "a": (222, 228, 236),  # axe edge
-    "I": (72, 74, 82),  # iron rim
-    "i": (196, 170, 96),  # rim rivet
-    "R": (168, 36, 32),  # red board
-    "W": (226, 214, 188),  # white board
-    "B": (110, 114, 124),  # boss
-    "b": (176, 180, 190),  # boss light
-}
-
-ART = """
-.aaa............aaa.
-aAAAA..........AAAAa
-aAAH............HAAa
-aAAhH....II....HhAAa
-.a..hHIIIiiIIIHh..a.
-.....IIRRRWWWII.....
-....IRRRRRWWWWWI....
-...IIRRRRRWWWWWII...
-...IRRRRRRWWWWWWI...
-...IRRRRRbbWWWWWI...
-..IiRRRRbBBbWWWWiI..
-..IiWWWWbBBbRRRRiI..
-...IWWWWWbbRRRRRI...
-...IWWWWWWRRRRRRI...
-...IIWWWWWRRRRRII...
-...HIWWWWWRRRRRIH...
-..Hh.IIWWWRRRII.hH..
-.Hh...IIIiiIII...hH.
-Hh.......II.......hH
-h..................h
-"""
-
-SCALE = 20
+ROOT = Path(__file__).resolve().parent.parent
+SPRITE = ROOT / "mead/src/main/resources/assets/mineheim_mead/textures/item/healing_mead.png"
+BACKGROUND = (31, 42, 51)
+SCALE = 25
 
 
 def main() -> None:
-    rows = ART.strip("\n").split("\n")
-    assert len(rows) == 20 and all(len(row) == 20 for row in rows), "art must be 20x20"
-    image = Image.new("RGB", (20, 20))
-    for y, row in enumerate(rows):
-        for x, key in enumerate(row):
-            image.putpixel((x, y), COLOURS[key])
-    out = Path(__file__).resolve().parent.parent / "media" / "icon-400.png"
+    sprite = Image.open(SPRITE).convert("RGBA")
+    assert sprite.size == (16, 16), "sprite must be 16x16"
+    image = Image.new("RGBA", (400, 400), BACKGROUND + (255,))
+    image.alpha_composite(sprite.resize((16 * SCALE, 16 * SCALE), Image.NEAREST))
+    out = ROOT / "media" / "icon-400.png"
     out.parent.mkdir(exist_ok=True)
-    image.resize((20 * SCALE, 20 * SCALE), Image.NEAREST).save(out)
+    image.convert("RGB").save(out)
     print(out)
 
 

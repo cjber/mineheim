@@ -1,71 +1,100 @@
 # Mineheim
 
 A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: timed food buffs instead of hunger,
-stamina, comfort and Rested, sailing, skills, and no metal through portals.
+stamina, comfort and Rested, sailing, skills, mead to brew, and no metal through portals.
 
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
 [![Modrinth](https://img.shields.io/modrinth/dt/mineheim?logo=modrinth&label=Modrinth)](https://modrinth.com/modpack/mineheim)
 
 ![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-1-homestead.png)
 
-## What the pack plays like
+## Food, not hunger
 
-- **Food, not hunger.** There is no hunger bar. Each food you eat gives a timed effect, and you can
-  have three at once. Health regenerates on its own.
-- **Stamina and blocking.** Sprinting and jumping drain a stamina bar, and a well-timed shield
-  block parries the attack.
-- **Comfort and Rested.** Furnish your home to raise its comfort. Stay by the fire under a roof, or
-  sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the
-  home is.
-- **Smoke.** Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse
-  needs a smoke hole or a chimney.
-- **Metal stays in its world.** Iron, gold and copper ores, raw metal, ingots, nuggets and metal
-  blocks cannot go through a portal. Leave them in a chest before you step through.
-- **Sailing.** Build ships and sail the coast to reach new land.
-- **Skills.** Walking, mining, fighting, swimming, fishing and more level up as you use them, each
-  giving small bonuses. Dying costs 5% of every skill's progress.
-- **Cold.** Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
-- **Graves.** When you die your items stay in a grave where you fell.
-- **Exploration.** Press M for a world map that fills in as you travel.
-- **A shader, if you want it.** Iris and the Complementary Reimagined shader by EminGT come with the
-  pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled
-  Complementary shader" show it on; the rest show the game as it first starts.
-
-The crew beside the hearth on a winter night:
-
-![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-2-hearth.png)
-
-Three food effects and Rested, shown in the inventory:
+There is no hunger bar. Each food you eat gives a timed effect, and you can have three at once. Health regenerates on its own.
 
 ![Three food effects and Rested in the inventory](docs/screenshots/mineheim-3-inventory.png)
 
-A zombie closes in at the longhouse, with the stamina bar half spent:
+Three food effects and Rested, shown in the inventory.
+
+## Stamina and blocking
+
+Sprinting and jumping drain a stamina bar, and a well-timed shield block parries the attack.
 
 ![A zombie with an axe closes in at the longhouse, the stamina bar half spent](docs/screenshots/mineheim-4-stamina.png)
 
-Carrying iron into a portal stops you at the edge:
+A zombie closes in at the longhouse, with the stamina bar half spent.
+
+## Comfort, Rested and smoke
+
+Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney.
+
+![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-2-hearth.png)
+
+The crew beside the hearth on a winter night.
+
+## Brewing mead
+
+Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with a mead base (honey plus berries, sugar or iron nuggets) and it ferments for ten minutes under a roof, then gives six meads. Healing mead gives Regeneration II, swiftness mead gives Speed II and Jump Boost, and warding mead gives Resistance. Each lasts five minutes.
+
+![Three fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-11-mead.png)
+
+Fermenters of healing, swiftness and warding mead by the longhouse wall, each ready to collect.
+
+## Metal stays in its world
+
+Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot go through a portal. Leave them in a chest before you step through.
 
 ![Iron is stopped at a portal among standing stones in the woods](docs/screenshots/mineheim-5-portal.png)
 
-A cog under sail by the jetty:
+Carrying iron into a portal stops you at the edge.
+
+## Sailing
+
+Build ships and sail the coast to reach new land.
 
 ![A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-6-ship.png)
 
-The skills screen, opened with R:
+A cog under sail by the jetty.
+
+## Skills
+
+Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress.
 
 ![The skills screen, opened with R](docs/screenshots/mineheim-7-skills.png)
 
-Freezing in a snowstorm on the way back to the longhouse:
+The skills screen, opened with R.
+
+## Cold
+
+Cold biomes and winter nights freeze you; fires and warm clothing keep you going.
 
 ![Freezing in a snowstorm on the way back to the longhouse, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-8-cold.png)
 
-The grave left where you died, under the spruce by a soul lantern:
+Freezing in a snowstorm on the way back to the longhouse.
 
-![A grave under the spruce, lit by a soul lantern, holding what you carried when you died, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-9-grave.png)
+## Graves
 
-The world map fills in as you travel:
+When you die your items stay in a grave where you fell.
+
+![A grave under the spruce, lit by a soul lantern, holding what you carried, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-9-grave.png)
+
+The grave left where you died, under the spruce by a soul lantern.
+
+## Exploration
+
+Press M for a world map that fills in as you travel.
 
 ![The world map, opened with M](docs/screenshots/mineheim-10-map.png)
+
+The world map fills in as you travel.
+
+## A shader, if you want it
+
+Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
+
+## Compatibility
+
+Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 ## Install
 
@@ -101,6 +130,7 @@ Every player needs the same pack version as the server.
 
 | Mod | Author | Licence | What it does here |
 | --- | --- | --- | --- |
+| [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
 | [Food Overhaul](https://modrinth.com/mod/food-overhaul) | TheRedBrain | MIT | Foods give timed effects instead of filling a hunger bar; up to three at once |
@@ -140,18 +170,26 @@ Every player needs the same pack version as the server.
 Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the two mods made for Mineheim, which ship inside the pack until they are
+official download, except the three mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the two Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+builds the three Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
 `build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 
 ## Licence
 
-The pack's own files and No Ore Through Portals are under the MIT licence. Each mod keeps its own
+The pack's own files, No Ore Through Portals and Mineheim Mead are under the MIT licence. Each mod keeps its own
 licence, listed above.
+
+## Support
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/mineheim/issues).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
+
+Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
