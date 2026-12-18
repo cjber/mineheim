@@ -368,14 +368,7 @@ public class Captures implements FabricClientGameTest {
    * spot in the Black Forest tier and framed first person, lit by a placed torch.
    */
   private void ore() {
-    BlockPos spot = new BlockPos(2216, 120, 40);
-    run("gamemode spectator @a", tp(spot.getX() + 0.5, 120, spot.getZ() + 0.5));
-    context.waitTicks(200);
-    drawn();
-    CopperView view = server.computeOnServer(s -> planCopper(s.overworld(), spot));
-    if (view.torch() != null) {
-      run(s(view.torch().getX(), view.torch().getY(), view.torch().getZ(), "torch"));
-    }
+    CopperView view = copper();
     BlockPos stand = view.stand();
     run(
         "gamemode survival @a",
@@ -399,7 +392,24 @@ public class Captures implements FabricClientGameTest {
     shot("13-copper-ore", true);
   }
 
-  private record CopperView(BlockPos stand, Vec3 target, BlockPos torch) {}
+  /**
+   * Finds the copper vein in the Black Forest tier, lights it with a torch and returns where to stand
+   * and look.
+   */
+  CopperView copper() {
+    BlockPos spot = new BlockPos(2216, 120, 40);
+    run("gamemode spectator @a", tp(spot.getX() + 0.5, 120, spot.getZ() + 0.5));
+    context.waitTicks(200);
+    drawn();
+    CopperView view = server.computeOnServer(s -> planCopper(s.overworld(), spot));
+    if (view.torch() != null) {
+      run(s(view.torch().getX(), view.torch().getY(), view.torch().getZ(), "torch"));
+    }
+    return view;
+  }
+
+
+  record CopperView(BlockPos stand, Vec3 target, BlockPos torch) {}
 
   private static CopperView planCopper(ServerLevel level, BlockPos spot) {
     int chunkX = Math.floorDiv(spot.getX(), 16);

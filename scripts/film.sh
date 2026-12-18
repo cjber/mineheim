@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-shots=(fjord sail stones fight hall feast brew farewell)
+shots=(fjord sail dig stones fight hall feast brew farewell)
 out=build/film
 fade=1
 

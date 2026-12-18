@@ -20,10 +20,14 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
@@ -131,6 +135,75 @@ public final class Film {
               }
             });
         input.releaseKey(options -> options.keyUp);
+      }
+      // Copper dug by torchlight from a vein in the Black Forest, the tier of the world that holds
+      // it: in to the vein, then each block of ore in reach mined in turn.
+      case "dig" -> {
+        Captures.CopperView vein = captures.copper();
+        play(12500);
+        captures.run(
+            "clear @a",
+            "item replace entity @a hotbar.0 with copper_pickaxe",
+            "item replace entity @a hotbar.1 with torch 16",
+            "item replace entity @a hotbar.2 with bread 5");
+        captures.dress();
+        BlockPos stand = vein.stand();
+        Vec3 at = vein.target();
+        captures.run(
+            Captures.look(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5, at.x, at.y, at.z));
+        prepare(null);
+        AtomicReference<BlockPos> ore = new AtomicReference<>();
+        AtomicInteger dug = new AtomicInteger();
+        boolean[] walking = {false};
+        boolean[] swinging = {false};
+        roll(shot, 216, null,
+            frame -> {
+              BlockPos last = ore.get();
+              if (last != null
+                  && !context.computeOnClient(
+                      mc -> mc.level.getBlockState(last).is(BlockTags.COPPER_ORES))) {
+                dug.incrementAndGet();
+                ore.set(null);
+              }
+              if (ore.get() == null) {
+                ore.set(context.computeOnClient(Film::oreInReach));
+              }
+              BlockPos next = ore.get();
+              // Until the first block is in reach, walk in toward the vein.
+              boolean walk = next == null && dug.get() == 0;
+              if (walk != walking[0]) {
+                if (walk) {
+                  input.holdKey(options -> options.keyUp);
+                } else {
+                  input.releaseKey(options -> options.keyUp);
+                }
+                walking[0] = walk;
+              }
+              if (next == null) {
+                aim(at.x, at.y, at.z, 0.08f);
+              } else {
+                aim(next.getX() + 0.5, next.getY() + 0.5, next.getZ() + 0.5, 0.25f);
+              }
+              boolean swing =
+                  next != null
+                      && context.computeOnClient(
+                          mc -> mc.hitResult instanceof BlockHitResult hit
+                              && hit.getType() == HitResult.Type.BLOCK
+                              && hit.getBlockPos().equals(next));
+              if (swing != swinging[0]) {
+                if (swing) {
+                  input.holdMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                } else {
+                  input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+                }
+                swinging[0] = swing;
+              }
+            });
+        input.releaseMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        input.releaseKey(options -> options.keyUp);
+        if (dug.get() == 0) {
+          throw new IllegalStateException("film dig: no copper ore was mined");
+        }
       }
       // A zombie at the stone ring at sunset: run at it and axe it down, the stamina bar draining,
       // then a look up at the portal it came from.
@@ -388,6 +461,32 @@ public final class Film {
                             mc.player.distanceTo(zombie),
                             mc.player.getAttackStrengthScale(0.5f)))
                 .orElse(null));
+  }
+
+  /** The copper ore in reach that the eyes can see, the one nearest the middle of the view. */
+  private static BlockPos oreInReach(Minecraft mc) {
+    Vec3 eye = mc.player.getEyePosition();
+    Vec3 view = mc.player.getViewVector(1f);
+    double reach = mc.player.blockInteractionRange() - 0.5;
+    BlockPos centre = BlockPos.containing(eye);
+    BlockPos best = null;
+    double nearest = Double.MAX_VALUE;
+    for (BlockPos pos : BlockPos.betweenClosed(centre.offset(-5, -5, -5), centre.offset(5, 5, 5))) {
+      Vec3 middle = Vec3.atCenterOf(pos);
+      if (!mc.level.getBlockState(pos).is(BlockTags.COPPER_ORES) || eye.distanceTo(middle) > reach) {
+        continue;
+      }
+      BlockHitResult hit =
+          mc.level.clip(
+              new ClipContext(
+                  eye, middle, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player));
+      double off = view.dot(middle.subtract(eye).normalize());
+      if (hit.getBlockPos().equals(pos) && -off < nearest) {
+        nearest = -off;
+        best = pos.immutable();
+      }
+    }
+    return best;
   }
 
   /** Holds the first pose until the view is drawn and the shader has settled on it. */
