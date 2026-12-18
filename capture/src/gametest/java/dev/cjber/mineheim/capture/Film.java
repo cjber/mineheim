@@ -172,7 +172,7 @@ public final class Film {
         int[] swung = {-99};
         int[] down = {-1};
         boolean[] moving = {false};
-        roll(shot, 240, null,
+        roll(shot, 168, null,
             frame -> {
               if (frame == 0) {
                 captures.run("data merge entity @e[type=zombie,limit=1,sort=nearest] {NoAI:0b}");
@@ -203,10 +203,8 @@ public final class Film {
                   input.releaseKey(options -> options.keyUp);
                   input.releaseKey(options -> options.keySprint);
                 }
-                if (frame - down[0] == 20) {
-                  input.holdKey(options -> options.keyUp);
-                }
-                aim(cx, site.getY() + 2.5, cz, 0.05f);
+                // Up at the lit portal the zombie came from.
+                aim(cx, gy + 4, cz, 0.05f);
               }
             });
         input.releaseKey(options -> options.keyUp);
