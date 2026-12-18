@@ -172,12 +172,12 @@ public class Captures implements FabricClientGameTest {
   }
 
   /**
-   * The raider's kit: fur-lined mail and a painted shield. Bareheaded, because seen from behind a
-   * helm draws as a plain block.
+   * The raider's kit: a fur hood, fur-lined mail and a painted shield. Seen from behind, a metal helm
+   * draws as a plain block and bare dark hair as a black one, where the hood keeps its fur.
    */
   private void dress() {
     run(
-        "item replace entity @a armor.head with air",
+        "item replace entity @a armor.head with frostiful:fur_helmet",
         "item replace entity @a armor.chest with frostiful:fur_padded_chainmail_chestplate",
         "item replace entity @a armor.legs with frostiful:fur_padded_chainmail_leggings",
         "item replace entity @a armor.feet with frostiful:fur_padded_chainmail_boots",
@@ -236,16 +236,23 @@ public class Captures implements FabricClientGameTest {
         double dz = bz + 0.5 - -9592.5;
         double forward = dx * Math.cos(ahead) + dz * Math.sin(ahead);
         double left = dx * Math.sin(ahead) - dz * Math.cos(ahead);
-        if (forward < -5 || forward > 3 || left < -3 || left > 7) {
+        // On the right the raised edge of the path runs on toward the door.
+        boolean right = left < -1;
+        if (forward < -5 || forward > (right ? 5 : 3) || left < -3 || left > 7) {
           continue;
         }
         // Level with the player on the right, rising gently with distance on the bank side.
-        int keep = left < 0 ? ground : ground + Math.max(0, (int) Math.ceil(forward) - 1);
+        int keep = right ? ground : ground + Math.max(0, (int) Math.ceil(forward) - 1);
         run(
             f(bx, keep + 1, bz, bx, ground + 8, bz, "air"),
             f(bx, keep, bz, bx, keep, bz, "grass_block replace dirt"));
       }
     }
+    // The cut takes the homestead's torch post on the bank with it, so it goes back on the new ground.
+    int post = top(4837, -9596);
+    run(
+        f(4837, post + 1, -9596, 4837, post + 2, -9596, "spruce_fence"),
+        s(4837, post + 3, -9596, "torch"));
     // The enemy closes in from the left, nearer the camera than the player, so the two stand apart
     // in the frame.
     double side = ahead - Math.toRadians(60);
