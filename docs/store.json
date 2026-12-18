@@ -20,6 +20,11 @@
   "license": "MIT",
   "gallery": [
     {
+      "file": "media/header.png",
+      "title": "Mineheim, the longhouse and its jetty on a fjord at dusk, with the bundled Complementary shader (press K)",
+      "featured": true
+    },
+    {
       "file": "docs/screenshots/mineheim-1-homestead.png",
       "title": "A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)"
     },
