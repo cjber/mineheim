@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "mineheim-islands-gametest",
+  "version": "1.0.0",
+  "name": "Mineheim Islands game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.mineheimislands.gametest.IslandsGameTest"
+    ]
+  }
+}

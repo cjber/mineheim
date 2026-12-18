@@ -1,0 +1,228 @@
+{
+  "regionChunks": 8,
+  "salt": 0,
+  "emptyWeight": 3.0,
+  "resources": [
+    {
+      "id": "coal",
+      "type": "ore",
+      "block": "minecraft:coal_ore",
+      "deepslateBlock": "minecraft:deepslate_coal_ore",
+      "weight": 2.0,
+      "minY": 0,
+      "maxY": 128,
+      "clusterSize": 24,
+      "clustersPerChunk": 2,
+      "replace": [
+        "minecraft:ore_coal_lower",
+        "minecraft:ore_coal_upper"
+      ],
+      "biomes": [
+        "minecraft:plains",
+        "minecraft:sunflower_plains",
+        "minecraft:meadow",
+        "minecraft:forest",
+        "minecraft:flower_forest",
+        "minecraft:birch_forest",
+        "minecraft:old_growth_birch_forest",
+        "minecraft:cherry_grove",
+        "minecraft:beach",
+        "minecraft:snowy_beach",
+        "minecraft:snowy_plains",
+        "minecraft:ice_spikes",
+        "minecraft:stony_shore",
+        "minecraft:mushroom_fields"
+      ],
+      "surfaceBiome": true
+    },
+    {
+      "id": "copper",
+      "type": "ore",
+      "block": "minecraft:copper_ore",
+      "deepslateBlock": "minecraft:deepslate_copper_ore",
+      "weight": 2.0,
+      "minY": -16,
+      "maxY": 112,
+      "clusterSize": 20,
+      "clustersPerChunk": 2,
+      "replace": [
+        "minecraft:ore_copper",
+        "minecraft:ore_copper_large"
+      ],
+      "biomes": [
+        "minecraft:dark_forest",
+        "minecraft:pale_garden",
+        "minecraft:taiga",
+        "minecraft:old_growth_pine_taiga",
+        "minecraft:old_growth_spruce_taiga",
+        "minecraft:snowy_taiga"
+      ],
+      "surfaceBiome": true
+    },
+    {
+      "id": "iron",
+      "type": "ore",
+      "block": "minecraft:iron_ore",
+      "deepslateBlock": "minecraft:deepslate_iron_ore",
+      "weight": 4.0,
+      "minY": -32,
+      "maxY": 72,
+      "clusterSize": 24,
+      "clustersPerChunk": 2,
+      "replace": [
+        "minecraft:ore_iron_small",
+        "minecraft:ore_iron_middle",
+        "minecraft:ore_iron_upper"
+      ],
+      "biomes": [
+        "minecraft:swamp",
+        "minecraft:mangrove_swamp"
+      ],
+      "surfaceBiome": true
+    },
+    {
+      "id": "gold",
+      "type": "ore",
+      "block": "minecraft:gold_ore",
+      "deepslateBlock": "minecraft:deepslate_gold_ore",
+      "weight": 1.0,
+      "minY": -48,
+      "maxY": 32,
+      "clusterSize": 12,
+      "clustersPerChunk": 1,
+      "replace": [
+        "minecraft:ore_gold",
+        "minecraft:ore_gold_lower",
+        "minecraft:ore_gold_extra"
+      ],
+      "biomes": [
+        "minecraft:grove",
+        "minecraft:snowy_slopes",
+        "minecraft:jagged_peaks",
+        "minecraft:frozen_peaks",
+        "minecraft:stony_peaks",
+        "minecraft:windswept_hills",
+        "minecraft:windswept_forest",
+        "minecraft:windswept_gravelly_hills",
+        "minecraft:deep_dark",
+        "minecraft:dripstone_caves",
+        "minecraft:lush_caves"
+      ],
+      "surfaceBiome": true
+    },
+    {
+      "id": "emerald",
+      "type": "ore",
+      "block": "minecraft:emerald_ore",
+      "deepslateBlock": "minecraft:deepslate_emerald_ore",
+      "weight": 1.0,
+      "minY": -16,
+      "maxY": 256,
+      "clusterSize": 6,
+      "clustersPerChunk": 1,
+      "replace": [
+        "minecraft:ore_emerald"
+      ],
+      "biomes": [
+        "minecraft:grove",
+        "minecraft:snowy_slopes",
+        "minecraft:jagged_peaks",
+        "minecraft:frozen_peaks",
+        "minecraft:stony_peaks",
+        "minecraft:windswept_hills",
+        "minecraft:windswept_forest",
+        "minecraft:windswept_gravelly_hills",
+        "minecraft:deep_dark",
+        "minecraft:dripstone_caves",
+        "minecraft:lush_caves"
+      ],
+      "surfaceBiome": true
+    },
+    {
+      "id": "diamond",
+      "type": "ore",
+      "block": "minecraft:diamond_ore",
+      "deepslateBlock": "minecraft:deepslate_diamond_ore",
+      "weight": 1.0,
+      "minY": -64,
+      "maxY": 16,
+      "clusterSize": 10,
+      "clustersPerChunk": 1,
+      "replace": [
+        "minecraft:ore_diamond",
+        "minecraft:ore_diamond_buried",
+        "minecraft:ore_diamond_medium",
+        "minecraft:ore_diamond_large"
+      ],
+      "biomes": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau",
+        "minecraft:windswept_savanna",
+        "minecraft:badlands",
+        "minecraft:eroded_badlands",
+        "minecraft:wooded_badlands",
+        "minecraft:desert",
+        "minecraft:jungle",
+        "minecraft:sparse_jungle",
+        "minecraft:bamboo_jungle"
+      ],
+      "surfaceBiome": true
+    },
+    {
+      "id": "redstone",
+      "type": "ore",
+      "block": "minecraft:redstone_ore",
+      "deepslateBlock": "minecraft:deepslate_redstone_ore",
+      "weight": 1.0,
+      "minY": -64,
+      "maxY": 16,
+      "clusterSize": 16,
+      "clustersPerChunk": 1,
+      "replace": [
+        "minecraft:ore_redstone",
+        "minecraft:ore_redstone_lower"
+      ],
+      "biomes": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau",
+        "minecraft:windswept_savanna",
+        "minecraft:badlands",
+        "minecraft:eroded_badlands",
+        "minecraft:wooded_badlands",
+        "minecraft:desert",
+        "minecraft:jungle",
+        "minecraft:sparse_jungle",
+        "minecraft:bamboo_jungle"
+      ],
+      "surfaceBiome": true
+    },
+    {
+      "id": "lapis",
+      "type": "ore",
+      "block": "minecraft:lapis_ore",
+      "deepslateBlock": "minecraft:deepslate_lapis_ore",
+      "weight": 1.0,
+      "minY": -32,
+      "maxY": 32,
+      "clusterSize": 14,
+      "clustersPerChunk": 1,
+      "replace": [
+        "minecraft:ore_lapis",
+        "minecraft:ore_lapis_buried"
+      ],
+      "biomes": [
+        "minecraft:savanna",
+        "minecraft:savanna_plateau",
+        "minecraft:windswept_savanna",
+        "minecraft:badlands",
+        "minecraft:eroded_badlands",
+        "minecraft:wooded_badlands",
+        "minecraft:desert",
+        "minecraft:jungle",
+        "minecraft:sparse_jungle",
+        "minecraft:bamboo_jungle"
+      ],
+      "surfaceBiome": true
+    }
+  ]
+}
