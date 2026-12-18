@@ -39,13 +39,13 @@ Three food effects and Rested, shown in the inventory:
 
 ![Three food effects and Rested in the inventory](docs/screenshots/mineheim-3-inventory.png)
 
-A zombie at the longhouse, with the stamina bar half spent from sprinting and jumping:
+A zombie closes in at the longhouse, with the stamina bar half spent:
 
-![A fight below the longhouse, the stamina bar part spent](docs/screenshots/mineheim-4-stamina.png)
+![A zombie with an axe closes in at the longhouse, the stamina bar half spent](docs/screenshots/mineheim-4-stamina.png)
 
 Carrying iron into a portal stops you at the edge:
 
-![Iron is stopped at a portal in a ring of standing stones](docs/screenshots/mineheim-5-portal.png)
+![Iron is stopped at a portal among standing stones in the woods](docs/screenshots/mineheim-5-portal.png)
 
 A cog under sail by the jetty:
 
@@ -57,11 +57,11 @@ The skills screen, opened with R:
 
 Freezing in a snowstorm on the way back to the longhouse:
 
-![Freezing in a snowstorm on the mountains above the fjord, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-8-cold.png)
+![Freezing in a snowstorm on the way back to the longhouse, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-8-cold.png)
 
 The grave left where you died, under the spruce by a soul lantern:
 
-![A grave in the dark woods, holding what you carried when you died, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-9-grave.png)
+![A grave under the spruce, lit by a soul lantern, holding what you carried when you died, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-9-grave.png)
 
 The world map fills in as you travel:
 
