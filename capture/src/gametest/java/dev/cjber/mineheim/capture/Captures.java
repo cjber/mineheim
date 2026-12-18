@@ -542,18 +542,6 @@ public class Captures implements FabricClientGameTest {
 
   /** Freezing in a snowstorm on the way back to the longhouse door, seen from behind. */
   private void cold() {
-    snowstorm();
-    // Walking only while the shot settles, so the player is still well short of the door.
-    context.getInput().holdKey(options -> options.keyUp);
-    shot("8-cold", true);
-    context.getInput().releaseKey(options -> options.keyUp);
-  }
-
-  /**
-   * A freezing player in a snowstorm on the bank west of the longhouse, facing its door, seen from
-   * behind.
-   */
-  private void snowstorm() {
     int west = Homestead.WEST;
     int ridge = Homestead.RIDGE;
     // The homestead's bank is rainy taiga. Snowy ground and a snowy biome on the path to the door
@@ -605,6 +593,10 @@ public class Captures implements FabricClientGameTest {
     // Frostiful's advancement toast covers the effect icons for a few seconds.
     settle(140);
     run("thermoo temperature set @a -6000");
+    // Walking only while the shot settles, so the player is still well short of the door.
+    context.getInput().holdKey(options -> options.keyUp);
+    shot("8-cold", true);
+    context.getInput().releaseKey(options -> options.keyUp);
   }
 
   /** Two layers of snow on the open ground of an area. */
