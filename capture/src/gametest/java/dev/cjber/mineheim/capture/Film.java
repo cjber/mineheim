@@ -92,18 +92,18 @@ public final class Film {
           fly(shot, 12200, 50, 192,
               new Pose(4840, 67, -9551, 4864, 69, -9572),
               new Pose(4853, 66.4, -9543, 4864, 69, -9572));
-      // A dusk turn around the standing stones and the lit portal.
+      // A dusk turn around the lit portal, across the side of the ring left open.
       case "stones" -> {
         BlockPos site = captures.ring();
         double cx = site.getX() + 0.5;
-        double cy = site.getY() + 3.2;
+        double cy = site.getY() + 2.6;
         double cz = site.getZ() + 1;
-        double eye = site.getY() + 4.6;
+        double eye = site.getY() + 5.2;
         film(shot, 12300, 55, 192,
             t -> {
-              double angle = Math.toRadians(215 - 70 * t);
+              double angle = Math.toRadians(170 - 60 * t);
               return new Pose(
-                  cx + 8.5 * Math.cos(angle), eye, cz + 8.5 * Math.sin(angle), cx, cy, cz);
+                  cx + 10.5 * Math.cos(angle), eye, cz + 10.5 * Math.sin(angle), cx, cy, cz);
             });
       }
       // Into the longhouse at night, down the hall to the fire and the crew beside it.
@@ -131,9 +131,9 @@ public final class Film {
         roll(shot, 96, null);
         context.getInput().releaseKey(options -> options.keyUp);
       }
-      // Up and away from the jetty at dusk, over the homestead and its fjord.
+      // Up and away from the jetty at sunset, over the homestead and its fjord.
       case "farewell" ->
-          fly(shot, 13000, 50, 216,
+          fly(shot, 12350, 50, 216,
               new Pose(4851, 65, -9555, 4858, 70, -9580),
               new Pose(4834, 92, -9530, 4857, 75, -9594));
       default -> throw new IllegalArgumentException("no shot named " + shot);
