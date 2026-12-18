@@ -224,17 +224,24 @@ public class Captures implements FabricClientGameTest {
   /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
   private void stamina() {
     int ground = top(4837, -9593);
-    int foe = top(4840, -9594);
+    int foe = top(4840, -9597);
     run(
         "time set 12900",
         // Nothing in the off hand, so the shield does not cover the enemy.
         "item replace entity @a weapon.offhand with air",
         "item replace entity @a hotbar.0 with iron_axe",
-        // Bushes on the bank would fill the corner of the frame behind the player.
-        f(4831, ground, -9598, 4839, ground + 6, -9589, "air replace #minecraft:leaves"),
-        f(4831, ground, -9598, 4839, ground + 6, -9589, "air replace sweet_berry_bush"),
+        // Bushes and tall grass on the bank would fill the corner of the frame behind the player.
+        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:leaves"),
+        f(4831, ground - 2, -9599, 4839, ground + 6, -9588, "air replace #minecraft:replaceable"),
         "attribute @p camera_distance base set 3.5",
-        look(4837.5, ground + 1, -9593, 4840.5, foe + 1.8, -9593.5));
+        // Toward the door, with the enemy off to the left of the player rather than behind them.
+        look(
+            4837.5,
+            ground + 1,
+            -9592.5,
+            Homestead.WEST + 0.5,
+            Homestead.FLOOR + 2,
+            Homestead.RIDGE + 0.5));
     select(0);
     // Seen from behind, the game draws no crosshair.
     camera(CameraType.THIRD_PERSON_BACK);
@@ -246,7 +253,7 @@ public class Captures implements FabricClientGameTest {
     run(
         "summon zombie 4840.5 "
             + (foe + 1)
-            + " -9593.5 {NoAI:1b,Rotation:[100f,0f],"
+            + " -9596.5 {NoAI:1b,Rotation:[50f,0f],"
             + "equipment:{head:{id:\"minecraft:chainmail_helmet\"},"
             + "mainhand:{id:\"minecraft:iron_axe\"}}}");
     context.waitTicks(16);
@@ -288,6 +295,8 @@ public class Captures implements FabricClientGameTest {
     run(
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
         f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
+        // Bare copper ore in a boulder reads as lava at dusk.
+        f(x - 9, y - 2, z - 9, x + 9, y + 4, z + 9, "mossy_cobblestone replace #minecraft:copper_ores"),
         "kill @e[type=item]");
     buildPortal(site);
     for (int stone = 0; stone < 10; stone++) {
@@ -380,8 +389,9 @@ public class Captures implements FabricClientGameTest {
 
   /** The grave a death leaves under the spruce, with everything the player carried. */
   private void grave() {
-    // Under the spruce north of the homestead.
-    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4860, -9650, 3, true));
+    // Under the spruce north-east of the homestead, far enough east that the portal's ring is out
+    // of view.
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 4900, -9640, 3, true));
     int x = site.getX();
     int y = site.getY();
     int z = site.getZ();
@@ -421,7 +431,7 @@ public class Captures implements FabricClientGameTest {
               + " minecraft:snowy_taiga");
     }
     server.runOnServer(s -> snow(s.overworld(), west - 30, ridge - 12, west - 3, ridge + 12));
-    int ground = top(west - 15, ridge);
+    int ground = top(west - 17, ridge + 2);
     run(
         f(
             west - 24,
@@ -444,7 +454,8 @@ public class Captures implements FabricClientGameTest {
         "item replace entity @a hotbar.6 with arrow 48",
         "item replace entity @a hotbar.7 with torch 32",
         "attribute @p camera_distance base set 4",
-        look(west - 14.5, ground + 1, ridge + 0.5, west + 0.5, Homestead.FLOOR + 2, ridge + 0.5));
+        // Aimed past the door's south side, so the lit door shows beside the player.
+        look(west - 16.5, ground + 1, ridge + 2.5, west + 0.5, Homestead.FLOOR + 2, ridge + 5.5));
     dress();
     select(0);
     camera(CameraType.THIRD_PERSON_BACK);
@@ -457,8 +468,8 @@ public class Captures implements FabricClientGameTest {
         });
     drawn();
     run("thermoo temperature set @a -6000");
+    // Walking only while the shot settles, so the player is still well short of the door.
     context.getInput().holdKey(options -> options.keyUp);
-    context.waitTicks(20);
     shot("8-cold", true);
     context.getInput().releaseKey(options -> options.keyUp);
   }
