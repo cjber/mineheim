@@ -57,7 +57,7 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 
 ## Release
 
-Set `version` in `pack/pack.toml`, `mod/gradle.properties` and `mead/gradle.properties`, move the Unreleased notes under a dated
+Set `version` in `pack/pack.toml` and the `gradle.properties` of `mod/`, `mead/` and `islands/`, move the Unreleased notes under a dated
 heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the packs, attaches
 both to the GitHub release and uploads them to Modrinth (`MODRINTH_TOKEN`, variable
 `MODRINTH_PROJECT_ID`) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).

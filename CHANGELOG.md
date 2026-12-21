@@ -5,6 +5,8 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
 ### Added
 
 - A new world is an archipelago of islands separated by open sea, with spawn on a Meadows island and the later ore tiers on islands across the sea.
