@@ -11,8 +11,8 @@ Java 25, Python 3 with Pillow, and packwiz on `PATH` (`go install github.com/pac
 
 ```sh
 (cd mod && ./gradlew spotlessApply)                     # format the mod
-(cd mod && ./gradlew spotlessCheck runGametest)         # the mod's gate: format, compile, 19 gametests
-(cd mead && ./gradlew spotlessCheck runGametest)        # Mineheim Mead's gate: format, compile, 10 gametests
+(cd mod && ./gradlew spotlessCheck runGametest)         # the mod's gate: format, compile, gametests
+(cd mead && ./gradlew spotlessCheck runGametest)        # Mineheim Mead's gate: format, compile, gametests
 scripts/regional-source.sh                              # build pinned Regional Resources for Islands tests
 (cd islands && ./gradlew spotlessCheck runGametest)     # Mineheim Islands' gate: format, compile, gametests
 python3 scripts/mead_art.py                             # redraw Mineheim Mead's textures
