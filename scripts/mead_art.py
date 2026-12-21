@@ -199,8 +199,7 @@ def main():
     for state in ("empty", "fermenting", *KINDS):
         top(state).save(ASSETS / f"block/mead_fermenter_top_{state}.png")
     for kind, k in KINDS.items():
-        palette = {**BOTTLE, **k}
-        img = paint([r.replace("*", "L") for r in MEAD], {**BOTTLE, **k})
+        img = paint(MEAD, {**BOTTLE, **k})
         for x, y in GLYPHS[kind]:
             img.putpixel((x, y), BOTTLE["G"] + (255,))
         img.save(ASSETS / f"item/{kind}_mead.png")
