@@ -1,23 +1,28 @@
 # AGENTS.md
 
 Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
-[packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals and
-`mead/` is Mineheim Mead (Fabric mods made for it), and `capture/` is a client gametest that takes the gallery screenshots.
+[packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals,
+`mead/` is Mineheim Mead and `islands/` is Mineheim Islands (Fabric mods made for it), and
+`capture/` is a client gametest that takes the gallery screenshots and films the trailer.
 
 ## Commands
 
-Java 25, Python 3 and packwiz on `PATH` (`go install github.com/packwiz/packwiz@<commit in ci.yml>`).
+Java 25, Python 3 with Pillow, and packwiz on `PATH` (`go install github.com/packwiz/packwiz@<commit in ci.yml>`).
 
 ```sh
 (cd mod && ./gradlew spotlessApply)                     # format the mod
 (cd mod && ./gradlew spotlessCheck runGametest)         # the mod's gate: format, compile, 19 gametests
 (cd mead && ./gradlew spotlessCheck runGametest)        # Mineheim Mead's gate: format, compile, 10 gametests
+scripts/regional-source.sh                              # build pinned Regional Resources for Islands tests
+(cd islands && ./gradlew spotlessCheck runGametest)     # Mineheim Islands' gate: format, compile, gametests
 python3 scripts/mead_art.py                             # redraw Mineheim Mead's textures
 (cd pack && packwiz refresh)                            # after editing anything in pack/
-scripts/build.sh                                        # build both companion mods, export build/dist/*.mrpack and *-curseforge.zip
+scripts/build.sh                                        # build the companion mods, export build/dist/*.mrpack and *-curseforge.zip
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
-scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/
+scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/ and media/header.png
 CAPTURE_ONLY=mead scripts/capture.sh                    # one scene while iterating (name as in Captures.java)
+scripts/film.sh shoot hall                              # render one film shot (names in Film.java) to build/film/hall.mp4
+scripts/film.sh cut                                     # cut the shots in build/film/ into build/film/mineheim.mp4
 python3 scripts/icon.py                                 # redraw media/icon-400.png
 ```
 
@@ -31,9 +36,10 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
   food, stamina or skills HUD.
 - Config files that differ from a mod's defaults live in `pack/config/`; keep everything else at
   defaults so mod updates carry their own fixes.
-- Hearth & Comfort, No Ore Through Portals and Mineheim Mead are not on the stores yet, so
-  `scripts/build.sh` builds them from source into a staging copy of the pack. Once each is published, add it as a normal
-  metafile and delete its build step. `hearth_ref` in `build.sh` pins the Hearth & Comfort commit.
+- Hearth & Comfort, Regional Resources, No Ore Through Portals, Mineheim Islands and Mineheim Mead
+  are not on the stores yet, so `scripts/build.sh` builds them from source into a staging copy of the
+  pack. Once each is published, add it as a normal metafile and delete its build step. `hearth_ref` in
+  `build.sh` and `regional_ref` in `scripts/regional-source.sh` pin those commits.
 - CurseForge accepts a jar from outside CurseForge only when it is on its approved non-CurseForge list.
   Smoky Firewood is not, so the CurseForge zip leaves it out and `docs/curseforge.md` omits its smoke line.
 - Captures save the last frame the game drew, because Sodium and Iris fail when the client gametest
@@ -42,6 +48,11 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 - Keep Sodium on a version the pinned Iris accepts: Sodium 0.9.4 refuses to start with Iris 1.11.4.
 - Iris stays at defaults except `pack/config/iris.properties`, which picks the bundled shader and
   leaves it off.
+- `media/header.png` is the header frame the capture takes with the title set over it by
+  `scripts/header.py` (Metamorphous, OFL, in `scripts/fonts/`). It heads the README and both store descriptions.
+- The film renders one frame per game tick, with the partial tick held at 1 and Iris's clock moved one
+  frame per tick (`IrisTimerMixin`), so it plays smoothly however slowly the machine draws it. Shots
+  render on CI with the Film workflow, one runner each, which uploads the cut as the `film` artifact.
 - Every player-facing change adds a bullet under `## [Unreleased]` in CHANGELOG.md.
 
 ## Release

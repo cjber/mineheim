@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "name": "Mineheim captures",
   "environment": "*",
+  "mixins": ["mineheim-capture.mixins.json"],
   "entrypoints": {
     "fabric-client-gametest": [
       "dev.cjber.mineheim.capture.Captures"

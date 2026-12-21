@@ -7,6 +7,9 @@ mod/run/
 mead/build/
 mead/.gradle/
 mead/run/
+islands/build/
+islands/.gradle/
+islands/run/
 capture/build/
 capture/.gradle/
 capture/run/

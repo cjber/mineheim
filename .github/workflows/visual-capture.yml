@@ -24,8 +24,10 @@ jobs:
         with:
           java-version: '25'
           distribution: 'microsoft'
+      # scripts/header.py sets the header title with Pillow; capture.sh runs it with python3 -I, so it comes from apt.
+      - run: sudo apt-get install -y --no-install-recommends python3-pil
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - uses: cjber/forever-core/.github/actions/mod-visual-proof@c8814205f3234b416df05937c8ca78c87b75e9e4 # main
+      - uses: cjber/forever-core/.github/actions/mod-visual-proof@0d1bc13000fd32feea0cdaf627bf16acf8e0e059 # main
         with:
           mode: capture
         env:

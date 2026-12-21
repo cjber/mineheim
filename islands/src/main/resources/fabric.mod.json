@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "mineheim_islands",
+  "version": "${version}",
+  "name": "Mineheim Islands",
+  "description": "Generates the Mineheim overworld as an archipelago of islands separated by open sea, with spawn on land in the Meadows tier.",
+  "authors": [
+    "cjber"
+  ],
+  "contact": {
+    "sources": "https://github.com/cjber/mineheim"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    "mineheim_islands.mixins.json"
+  ]
+}

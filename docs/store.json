@@ -1,6 +1,6 @@
 {
   "name": "Mineheim",
-  "summary": "A Valheim-style survival pack: food effects instead of hunger, stamina, comfort and Rested, sailing, brewing mead, and no metal through portals.",
+  "summary": "A Valheim-style survival pack on an island world: biome-tiered ores, food effects instead of hunger, stamina, comfort and Rested, sailing, brewing mead, and no metal through portals.",
   "modrinth_project_id": "QFkLYfrG",
   "categories": [
     "adventure",
@@ -20,6 +20,10 @@
   "license": "MIT",
   "gallery": [
     {
+      "file": "media/header.png",
+      "title": "Mineheim, the longhouse and its jetty on a fjord at dusk, with the bundled Complementary shader (press K)"
+    },
+    {
       "file": "docs/screenshots/mineheim-1-homestead.png",
       "title": "A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)"
     },
@@ -37,7 +41,7 @@
     },
     {
       "file": "docs/screenshots/mineheim-11-mead.png",
-      "title": "Three fermenters of mead with their tops full, in the longhouse, with the bundled Complementary shader (press K)"
+      "title": "Four fermenters of mead in the longhouse, three ready and one still fermenting, with the bundled Complementary shader (press K)"
     },
     {
       "file": "docs/screenshots/mineheim-5-portal.png",
@@ -46,6 +50,14 @@
     {
       "file": "docs/screenshots/mineheim-6-ship.png",
       "title": "A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)"
+    },
+    {
+      "file": "docs/screenshots/mineheim-12-island-coast.png",
+      "title": "Two islands across open sea in the afternoon, seen from above with the cog under sail between them, with the bundled Complementary shader (press K)"
+    },
+    {
+      "file": "docs/screenshots/mineheim-13-copper-ore.png",
+      "title": "Copper ore in a taiga cave, lit by a torch"
     },
     {
       "file": "docs/screenshots/mineheim-7-skills.png",
