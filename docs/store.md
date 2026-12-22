@@ -104,7 +104,7 @@ The world map fills in as you travel.
 
 ## A shader, if you want it
 
-Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
+Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. J opens the shader pack screen. If you played an earlier version, your saved controls still open it with O: rebind it in Options > Controls > Key Binds so O can sleep aboard a ship. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
 
 ## Mods in the pack
 

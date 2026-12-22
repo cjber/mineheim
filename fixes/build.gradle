@@ -47,6 +47,7 @@ dependencies {
 		zipTree(configurations.experienceSkills.singleFile).matching { include 'META-INF/jars/coolerconfig-*.jar' }
 	})
 	implementation pinned('thermoo')
+	compileOnly pinned('iris')
 	// The pack mods the gametests check the fixes against.
 	['cardinal-components-api', 'polymer', 'frostiful', 'yacl'].each {
 		gametestRuntimeOnly pinned(it)
