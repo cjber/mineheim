@@ -261,6 +261,7 @@ public class Captures implements FabricClientGameTest {
         "give @a raw_copper 31",
         "give @a leather 9",
         "give @a farmersdelight:cooking_pot",
+        "give @a glass_bottle",
         "give @a wheat_seeds 14");
     context.waitTicks(10);
     LocalPlayer player = context.computeOnClient(mc -> mc.player);

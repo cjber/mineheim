@@ -16,7 +16,9 @@ public final class MineheimFixes implements ModInitializer {
         sender.sendPacket(
             new SkillRules(
                 ModGeneralConfig.TRANSFER_ENABLED.get(),
-                ModGeneralConfig.TRANSFER_EFFICIENCY.get()));
+                ModGeneralConfig.TRANSFER_EFFICIENCY.get(),
+                ModGeneralConfig.BOTTLING_ENABLED.get(),
+                ModGeneralConfig.BOTTLE_XP.get()));
       }
     });
   }

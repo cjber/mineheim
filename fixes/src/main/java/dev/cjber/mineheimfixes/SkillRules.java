@@ -6,8 +6,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** The server's Experience Skills settings that decide what a transfer does. */
-public record SkillRules(boolean transfers, double efficiency) implements CustomPacketPayload {
+/** The server's Experience Skills settings that decide what a transfer or a bottle does. */
+public record SkillRules(boolean transfers, double efficiency, boolean bottling, int bottleXp)
+    implements CustomPacketPayload {
   public static final CustomPacketPayload.Type<SkillRules> TYPE =
       new CustomPacketPayload.Type<>(
           Identifier.fromNamespaceAndPath("mineheim_fixes", "skill_rules"));
@@ -17,6 +18,10 @@ public record SkillRules(boolean transfers, double efficiency) implements Custom
           SkillRules::transfers,
           ByteBufCodecs.DOUBLE,
           SkillRules::efficiency,
+          ByteBufCodecs.BOOL,
+          SkillRules::bottling,
+          ByteBufCodecs.VAR_INT,
+          SkillRules::bottleXp,
           SkillRules::new);
 
   /**

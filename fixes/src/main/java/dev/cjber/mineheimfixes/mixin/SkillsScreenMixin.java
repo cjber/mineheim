@@ -15,6 +15,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Items;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -23,25 +24,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Says, inside the Skills screen, what a transfer will take and give, and turns off the button when
- * it would do nothing. Experience Skills only answers in chat, which the screen hides.
+ * Says, inside the Skills screen, what a transfer will take and give and why a bottle cannot be
+ * filled, and turns off a button that would do nothing. Experience Skills only answers in chat,
+ * which the screen hides.
  */
 @Mixin(SkillsScreen.class)
 abstract class SkillsScreenMixin extends Screen {
-  @Unique private static final int MINEHEIM$LINES = 12;
+  @Unique private static final int MINEHEIM$LINES = 22;
   @Unique private static final int MINEHEIM$NOTE = 0xFFFFFFFF;
   @Unique private static final int MINEHEIM$PROBLEM = 0xFFFF7777;
 
   @Shadow private CycleButton<ExperienceType> fromButton;
   @Shadow private CycleButton<ExperienceType> toButton;
   @Shadow private EditBox amountBox;
+  @Shadow private CycleButton<ExperienceType> bottleSkill;
   @Unique private Button mineheim$transfer;
+  @Unique private Button mineheim$bottle;
 
   private SkillsScreenMixin(Component title) {
     super(title);
   }
 
-  /** Makes room above the footer for the line. */
+  /** Makes room above the footer for the two lines. */
   @ModifyReturnValue(method = "listBottom", at = @At("RETURN"))
   private int mineheim$shortenList(int bottom) {
     return bottom - MINEHEIM$LINES;
@@ -50,6 +54,7 @@ abstract class SkillsScreenMixin extends Screen {
   @Inject(method = "init", at = @At("TAIL"))
   private void mineheim$findButtons(CallbackInfo callback) {
     mineheim$transfer = mineheim$button("screen.experienceskills.transfer");
+    mineheim$bottle = mineheim$button("screen.experienceskills.bottle");
   }
 
   @Unique
@@ -79,6 +84,9 @@ abstract class SkillsScreenMixin extends Screen {
     int top = height - 74 - MINEHEIM$LINES;
     if (mineheim$transfer != null) {
       mineheim$transfer(graphics, rules, player, top + 2);
+    }
+    if (mineheim$bottle != null) {
+      mineheim$bottle(graphics, rules, player, top + 12);
     }
   }
 
@@ -119,6 +127,26 @@ abstract class SkillsScreenMixin extends Screen {
                       + " "
                       + mineheim$name(to));
     }
+    graphics.centeredText(
+        font, line, width / 2, y, problem == null ? MINEHEIM$NOTE : MINEHEIM$PROBLEM);
+  }
+
+  @Unique
+  private void mineheim$bottle(
+      GuiGraphicsExtractor graphics, SkillRules rules, LocalPlayer player, int y) {
+    Component problem = null;
+    if (!rules.bottling()) {
+      problem = Component.translatable("commands.experienceskills.bottle.disabled");
+    } else if (SkillManager.getPoints(player, bottleSkill.getValue()) < rules.bottleXp()) {
+      problem = Component.translatable("commands.experienceskills.bottle.xp", rules.bottleXp());
+    } else if (!player.getInventory().hasAnyMatching(stack -> stack.is(Items.GLASS_BOTTLE))) {
+      problem = Component.translatable("commands.experienceskills.bottle.glass");
+    }
+    mineheim$bottle.active = problem == null;
+    Component line =
+        problem != null
+            ? problem
+            : Component.literal("Bottle XP takes " + rules.bottleXp() + " XP and one glass bottle");
     graphics.centeredText(
         font, line, width / 2, y, problem == null ? MINEHEIM$NOTE : MINEHEIM$PROBLEM);
   }

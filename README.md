@@ -75,7 +75,7 @@ Copper ore in a taiga cave, lit by a torch, the first metal tier.
 
 ## Skills
 
-Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress. A transfer between skills keeps half the points, and the screen shows what it will take and give before you press Transfer.
+Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress. A transfer between skills keeps half the points, and the screen shows what it will take and give before you press Transfer. If Bottle XP is not available, it says what is missing.
 
 ![The skills screen, opened with R](docs/screenshots/mineheim-7-skills.png)
 

@@ -8,6 +8,7 @@ All notable changes to this pack are documented here. The format follows
 ### Added
 
 - The Skills screen says what a transfer will take and give before you press Transfer.
+- The Skills screen says why Bottle XP cannot be used, and turns the button off until it can.
 
 ### Fixed
 
