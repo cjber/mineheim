@@ -1,0 +1,34 @@
+{
+	"schemaVersion": 1,
+	"id": "mineheim_fixes",
+	"version": "${version}",
+	"name": "Mineheim Fixes",
+	"description": "Makes the mods in the Mineheim pack work together: separate Iris shortcuts, a Skills screen that shows what a transfer or bottle will do, no lost skill points, and a clear view of the builder under an unfinished cog.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"sources": "https://github.com/cjber/mineheim"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.mineheimfixes.MineheimFixes"
+		],
+		"client": [
+			"dev.cjber.mineheimfixes.MineheimFixesClient"
+		]
+	},
+	"mixins": [
+		"mineheim_fixes.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*",
+		"experienceskills": "*",
+		"thermoo": "*"
+	}
+}

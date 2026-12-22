@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Builds the five Mineheim mods that are not yet on the stores (No Ore Through Portals from mod/,
-# Mineheim Mead from mead/, Mineheim Islands from islands/, and Hearth & Comfort and Regional
-# Resources for Minecraft 26.1.2 from their repositories), adds them to a copy of the pack, and
-# exports the Modrinth pack and the CurseForge pack into build/dist/.
+# Builds the six Mineheim mods that are not yet on the stores (No Ore Through Portals from mod/,
+# Mineheim Mead from mead/, Mineheim Islands from islands/, Mineheim Fixes from fixes/, and Hearth &
+# Comfort and Regional Resources for Minecraft 26.1.2 from their repositories), adds them to a copy of
+# the pack, and exports the Modrinth pack and the CurseForge pack into build/dist/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -28,6 +28,9 @@ cp build/regional-resources/build/libs/regional-resources-*.jar build/local-mods
 
 (cd islands && ./gradlew --no-daemon --console=plain build)
 cp islands/build/libs/mineheim-islands-*.jar build/local-mods/
+
+(cd fixes && ./gradlew --no-daemon --console=plain build)
+cp fixes/build/libs/mineheim-fixes-*.jar build/local-mods/
 
 if [ ! -d build/hearth-and-comfort ]; then
   git clone --quiet https://github.com/cjber/hearth-and-comfort.git build/hearth-and-comfort

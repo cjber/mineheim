@@ -49,7 +49,11 @@
     },
     {
       "file": "docs/screenshots/mineheim-6-ship.png",
-      "title": "A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)"
+      "title": "A cog moored at the end of the jetty, its sail furled, with the bundled Complementary shader (press K)"
+    },
+    {
+      "file": "docs/screenshots/mineheim-14-cog.png",
+      "title": "The builder of an unfinished cog, seen through its hull at the end of the jetty"
     },
     {
       "file": "docs/screenshots/mineheim-12-island-coast.png",
@@ -61,7 +65,7 @@
     },
     {
       "file": "docs/screenshots/mineheim-7-skills.png",
-      "title": "The skills screen, opened with R"
+      "title": "The skills screen, opened with R, showing what a transfer of 100 points takes and gives"
     },
     {
       "file": "docs/screenshots/mineheim-8-cold.png",

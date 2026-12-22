@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "294f43dfd4d23337fca1bb74f80437fe5f3b0dac2022e99db83b16472ebdf5a4",
+  "input_digest": "026774033ff9cd81a82265851d9dd7b0d9e473c430b65f1f7c7b50b7f4358247",
   "digest_scheme": 4,
-  "source_commit": "cc4a94ad8599fe30e3165584bee1d6c05c3f07f0",
+  "source_commit": "9a58ad83ed495f299751ffe9e764ee2ed084110a",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/50973277850",
-    "finished_at": "2026-12-22T05:08:46Z"
+    "where": "https://github.com/cjber/mineheim/actions/runs/51029115358",
+    "finished_at": "2026-12-22T10:37:48Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T05:10:03Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-22T10:40:01Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Distinct scenes follow the island survival loop through shelter, food, mead, stamina, skills, cold, travel, regional ore, portal limits and grave recovery. The recipe book has separate Survival comparisons in the PR."
+      "note": "Distinct scenes follow the island survival loop through shelter, food, mead, stamina, skills and the typed transfer preview, cold, travel, the unfinished cog, regional ore, portal limits and grave recovery."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "a4e3d48ef75cd87045aebad4b3550edd458e481d56e42e7097e1ef28cff64af4",
+      "sha256": "b4a83603dfcb39b81a77f9d598d67d86beb952c393c8b2e5387d68dd1e88de85",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "014c5afd657f502deed72b12e342b04d63b9dab553654a9ac1d3d0e22cb19a2e",
+      "sha256": "71e4b456c526148b88fb7ddd7e43a63c7f86ce6bdac22fcabb6172b524be60c9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "008569947f6618a270415b0d31c69902674f361c6bfd8ea5539e447320150088",
+      "sha256": "5e1e3cae38fa1d56ddf7358e21fde355f5062ba3b1913dfd43a5e7c89c5a0cb8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/mineheim-12-island-coast.png",
       "kind": "capture",
-      "sha256": "0013524c57a3fb7eb4cd13007e77ebd9d1718182675f37eeab3a23b7323beb7f",
+      "sha256": "9bb810dd37c837902edca950eed87ec96c0885b4378ad1dcd16af71e152596c2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/mineheim-13-copper-ore.png",
       "kind": "capture",
-      "sha256": "ffbed62fbe6be66101ebe96719d2fa3645d3cb9d234500c9c9161861c2580cdd",
+      "sha256": "7e6d85de9739586190a5b5a90da545529a31d0e473a193f767bffeabb1bb3709",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -99,9 +99,25 @@
       "note": "The torch lights several copper faces above the hotbar with the pick ready on the right."
     },
     {
+      "path": "docs/screenshots/mineheim-14-cog.png",
+      "kind": "capture",
+      "sha256": "27abb7e9117ed6b93a3f7b19efb45076a7d1836beb509141c836f5f36983fb4f",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "The builder block stands on its post at the left of the jetty, with the planned cog drawn see-through around it so the deck, braziers and sea stay visible."
+    },
+    {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "ccd26cabaa1c22bd56f939df3a10d055dad7bf7f5f45329a0dc2837b680c9440",
+      "sha256": "20fc3d250f3153a9efc6c525598aecb8022227661fbb66cd7da74fa0e719a37b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +133,7 @@
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "f972f9d5d75502bfe693570f596cd2a29f9b41a89b44fc7b10ce4572216b0f44",
+      "sha256": "7357b7bab4bedeaeb174b0a4b75e7ea515032dc5e74daca5159d30b0b3889765",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Rested and all three food effects each have a legible icon, label and timer beside the equipped player."
+      "note": "Rested and all three food effects each have a legible icon, label and timer beside the equipped player; a glass bottle sits in the inventory."
     },
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "e3545588dc0f527dbe2674d82adcd0686087ad50cfcf84b80b1ae8fafe19f4e4",
+      "sha256": "a7d204908cc8df80f18e7a2202733d60d516337f2cce7576700bf8bdd55e8667",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +165,7 @@
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "4ab6676327354071571f8f9699537ef5906f1e249c1675d9f545fbcd2437078a",
+      "sha256": "e65f7febe23c72c8ea579f310f6a5b05f9ceb5c75a1d70f4652eefebd7e8840e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +181,7 @@
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "bd330ead64cc7614cb2723b88d50b124a1003c5a69a5f158a52258d2dcc3cdac",
+      "sha256": "d1ad66c26e20c48d3e243b06170061dbc8fd8174025db38c52ca28675530644a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +197,7 @@
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "6c19bc416a6d5dbe727979e0aa7b974aa29d850665193070ada764591ac23776",
+      "sha256": "a827107b47e60cbcb42f2623ef2fe97539af1c6f102d56ac3172b9a4b416a09f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Walking Speed, Strength and Vitality each fit with their XP and milestone text. The transfer controls sit below the third row."
+      "note": "Walking Speed and Strength show in full with XP and milestones; 100 is typed in the Points field and the lines above the controls state what the transfer takes and gives and its Bottle XP cost, without overlap. The third skill row is cut at the list edge and scrolls."
     },
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "edac71884d6c97686ccc0b0fffa66163cb7dc7c568ac5ef78e75051d698107c6",
+      "sha256": "fc26209361ed71414e133b65a5f7c24ad60af2820cf80256435a517c5b2c33cc",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +224,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The icy border and snowfall frame the player with the torch and longhouse still visible ahead."
+      "note": "The icy border frames the view with the torch and longhouse still visible ahead."
     },
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "ee56bfef8d7ee2748cd2d994b73d7b0c59755b0c801a54412169af8f2540a6d5",
+      "sha256": "c5b7fdd1cf53272136617c92903a3f88ad3ff555e91c2038d29a3793c4143410",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,12 +240,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The soul lantern lights the grave and the four lines show the owner, death, contents and protection timer."
+      "note": "The soul lantern lights the grave and the four lines show the owner, death, contents and protection timer. Two small dark leaf particles cross the lantern edge without hiding it."
     },
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "8db01804138fd2bd6d9f915eb4bb7ab0f55396919440a97bbbccda5e05ff51ab",
+      "sha256": "74ba4c38475134c0ed66e232dc39f0c2e98537cbe0d12c08d4980b33cca09206",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

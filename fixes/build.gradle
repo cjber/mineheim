@@ -1,0 +1,98 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.diffplug.spotless' version '8.12.0'
+}
+
+version = project.version
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "mineheim-fixes-gametest"
+		enableGameTests = true
+		enableClientGameTests = false
+		eula = true
+	}
+}
+
+repositories {
+	// Only Modrinth is asked for its artifacts, so a lookup never reaches the other repositories.
+	exclusiveContent {
+		forRepository {
+			maven { url = 'https://api.modrinth.com/maven' }
+		}
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+// A dependency of the pack, at the version its metafile pins.
+def pinned = { String name ->
+	def metafile = file("../pack/mods/${name}.pw.toml").text
+	def ids = (metafile =~ /(?m)^mod-id = "(.+)"\Rversion = "(.+)"$/)[0]
+	"maven.modrinth:${ids[1]}:${ids[2]}"
+}
+
+configurations {
+	// Holds Experience Skills alone, to read the config library nested in its jar.
+	experienceSkills { transitive = false }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	experienceSkills pinned('experience-skills')
+	implementation pinned('experience-skills')
+	compileOnly files({
+		zipTree(configurations.experienceSkills.singleFile).matching { include 'META-INF/jars/coolerconfig-*.jar' }
+	})
+	implementation pinned('thermoo')
+	compileOnly pinned('iris')
+	compileOnly pinned('shippy-ships')
+	// The pack mods the gametests check the fixes against.
+	['cardinal-components-api', 'polymer', 'frostiful', 'yacl', 'smoky-firewood'].each {
+		gametestRuntimeOnly pinned(it)
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	// classfile: dependency jars (Gson) reference annotations not on the classpath; not our code.
+	it.options.compilerArgs += ['-Xlint:all,-classfile', '-Werror']
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}
+
+spotless {
+	java {
+		target 'src/**/*.java'
+		googleJavaFormat('2.0.0')
+	}
+}
+
+// Every game started from Gradle is silent, whatever environment Gradle itself has.
+tasks.withType(JavaExec).configureEach {
+	environment 'SDL_AUDIODRIVER', 'dummy'
+	environment 'ALSOFT_DRIVERS', 'null'
+}

@@ -24,7 +24,7 @@ A zombie closes in at the longhouse, with the stamina bar half spent.
 
 ## Comfort, Rested and smoke
 
-Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney.
+Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney. Outdoors, stand a block back from a lit furnace, or give it a chimney: a smoke pipe topped with a chimney outlet. Standing back does not help in a sealed room.
 
 ![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-2-hearth.png)
 
@@ -48,15 +48,19 @@ Carrying iron into a portal stops you at the edge.
 
 ## Sailing
 
-Build ships and sail the coast to reach new land.
+Build ships and sail the coast to reach new land. An unfinished cog is see-through up close, so you can reach its builder wherever you put it.
 
-![A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-6-ship.png)
+![A cog moored at the end of the jetty, its sail furled, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-6-ship.png)
 
-A cog under sail by the jetty.
+A cog moored by the jetty.
+
+![The builder of an unfinished cog, seen through its hull at the end of the jetty](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-14-cog.png)
+
+The builder of an unfinished cog, seen through its hull at the end of the jetty.
 
 ## Islands
 
-Every new world is an archipelago of islands a few hundred to a couple of thousand blocks across, separated by open sea. You start on a Meadows island, and the later tiers lie on islands across the sea, so reaching them takes a cog.
+Every new world is an archipelago of islands a few hundred to a couple of thousand blocks across, separated by open sea. You start on a Meadows island, and the later tiers lie on islands across the sea. An oak boat is enough for an early crossing, and a cog is worth building once you want to carry more cargo home.
 
 ![Two islands across open sea in the afternoon, seen from above with the cog under sail between them, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-12-island-coast.png)
 
@@ -72,11 +76,11 @@ Copper ore in a taiga cave, lit by a torch, the first metal tier.
 
 ## Skills
 
-Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress.
+Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress. A transfer between skills keeps half the points, and the screen shows what it will take and give before you press Transfer. If Bottle XP is not available, it says what is missing.
 
-![The skills screen, opened with R](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-7-skills.png)
+![The skills screen, opened with R, showing what a transfer of 100 points takes and gives](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-7-skills.png)
 
-The skills screen, opened with R.
+The skills screen, opened with R, showing what a transfer of 100 points takes and gives.
 
 ## Cold
 
@@ -104,7 +108,7 @@ The world map fills in as you travel.
 
 ## A shader, if you want it
 
-Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
+Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. J opens the shader pack screen. If you played an earlier version, your saved controls still open it with O and reload shaders with R: change both in Options > Controls > Key Binds so O can sleep aboard a ship and R only opens Skills. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
 
 ## Mods in the pack
 
@@ -112,6 +116,7 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
 - [No Ore Through Portals](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Mineheim Islands](https://github.com/cjber/mineheim) by cjber (MIT)
+- [Mineheim Fixes](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Regional Resources](https://github.com/cjber/regional-resources) by cjber (MIT)
 - [Food Overhaul](https://modrinth.com/mod/food-overhaul) by TheRedBrain (MIT)
 - [Food Overhaul - Vanilla Foods](https://modrinth.com/mod/food-overhaul-vanilla-foods) by TheRedBrain (MIT)

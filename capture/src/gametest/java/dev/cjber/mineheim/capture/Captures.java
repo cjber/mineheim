@@ -19,6 +19,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.irisshaders.iris.api.v0.IrisApi;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -167,6 +169,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("ore")) {
       ore();
     }
+    if (scene("cog")) {
+      unfinishedCog();
+    }
   }
 
   /** Whether a scene runs: all of them, or only the one named by CAPTURE_ONLY while iterating. */
@@ -261,6 +266,7 @@ public class Captures implements FabricClientGameTest {
         "give @a raw_copper 31",
         "give @a leather 9",
         "give @a farmersdelight:cooking_pot",
+        "give @a glass_bottle",
         "give @a wheat_seeds 14");
     context.waitTicks(10);
     LocalPlayer player = context.computeOnClient(mc -> mc.player);
@@ -282,9 +288,64 @@ public class Captures implements FabricClientGameTest {
     context.waitTicks(10);
     context.getInput().pressKey(GLFW.GLFW_KEY_R);
     context.waitTicks(5);
-    // 1728x972 fits three full skill rows at GUI scale four.
+    // 1728x972 fits three full skill rows at GUI scale four. Resizing clears the amount, so type
+    // once the resize has reached the screen.
+    context.getInput().resizeWindow(1728, 972);
+    context.waitTicks(5);
+    typeAmount("100");
     frame("mineheim-7-skills", true, 1728, 972, 1727, 971);
     context.setScreen(() -> null);
+  }
+
+  private void typeAmount(String amount) {
+    context.runOnClient(
+        mc -> {
+          for (GuiEventListener child : mc.screen.children()) {
+            if (child instanceof EditBox box) {
+              box.setValue(amount);
+            }
+          }
+        });
+  }
+
+  /**
+   * A cog half built at the end of the jetty, its builder and the hand working at it seen through the
+   * hull. It runs last, and takes the moored cog away.
+   */
+  private void unfinishedCog() {
+    int x = Homestead.JETTY;
+    int y = Homestead.DECK + 1;
+    int z = Homestead.JETTY_END - 4;
+    String builder = x + " " + y + " " + z;
+    run(
+        "gamemode survival @a",
+        "time set 9000",
+        "weather clear",
+        "tp @p " + (x + 0.5) + " " + y + " " + (z - 2.5) + " 0 30");
+    // The jetty's chunks must load before its entities can be cleared and the builder placed.
+    settle(40);
+    run(
+        // Nothing left over from the other scenes stands on the jetty or moors beside it.
+        "kill @e[type=!player]",
+        "setblock " + builder + " shippy-ships:cog_builder[facing=north]",
+        "item replace entity @a hotbar.0 with spruce_log");
+    select(0);
+    context.runOnClient(mc -> mc.options.fov().set(70));
+    settle(40);
+    context.getInput().pressKey(options -> options.keyUse);
+    context.waitTicks(10);
+    run(
+        "data merge block " + builder + " {step:3,progress:9999}",
+        "item replace entity @a hotbar.0 with iron_nugget 16");
+    context.waitTicks(10);
+    context.getInput().pressKey(options -> options.keyUse);
+    settle(40);
+    // Without the shader, whose shadows black out the builder under the hull.
+    shaders(false);
+    run("tp @p " + (x + 1.5) + " " + y + " " + (z - 4.5) + " 12 18");
+    context.runOnClient(mc -> mc.options.fov().set(80));
+    settle(40);
+    frame("mineheim-14-cog", true, 1920, 1080, -1, -1);
   }
 
   /** A fight at the longhouse door at dusk, seen from behind, the stamina bar half spent. */
