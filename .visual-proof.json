@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "294f43dfd4d23337fca1bb74f80437fe5f3b0dac2022e99db83b16472ebdf5a4",
+  "input_digest": "47d217401d13d7639bd93c5dcfc2a893ab2b22456be2114645ff23662bfcf0d7",
   "digest_scheme": 4,
-  "source_commit": "cc4a94ad8599fe30e3165584bee1d6c05c3f07f0",
+  "source_commit": "aed0fb97e3896f6a5bcc69e5a382240d1e354f4d",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/50973277850",
-    "finished_at": "2026-12-22T05:08:46Z"
+    "where": "https://github.com/cjber/mineheim/actions/runs/51010274287",
+    "finished_at": "2026-12-22T08:55:17Z"
   },
   "review": {
-    "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T05:10:03Z",
+    "reviewer": "model:claude-sonnet-5-6",
+    "reviewed_at": "2026-12-22T08:57:03Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Distinct scenes follow the island survival loop through shelter, food, mead, stamina, skills, cold, travel, regional ore, portal limits and grave recovery. The recipe book has separate Survival comparisons in the PR."
+      "note": "Distinct scenes follow the island survival loop through shelter, food, mead, stamina, skills, cold, travel, regional ore, portal limits and grave recovery. The see-through unfinished cog and the typed-amount transfer preview have no gallery capture; both were checked in separate client captures."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "a4e3d48ef75cd87045aebad4b3550edd458e481d56e42e7097e1ef28cff64af4",
+      "sha256": "8deb7bacec7a63b554339b3c9a9bda1fc764ca6d30ac56655d95028050ace13c",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "014c5afd657f502deed72b12e342b04d63b9dab553654a9ac1d3d0e22cb19a2e",
+      "sha256": "e73b03a77e7ecefe232304ad62341c4d0bcf173524c330623a219a9eb05096d2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "008569947f6618a270415b0d31c69902674f361c6bfd8ea5539e447320150088",
+      "sha256": "125bd278e51c800d75823b8002da28547af15826f5ee090474a982c5f342cb85",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/mineheim-12-island-coast.png",
       "kind": "capture",
-      "sha256": "0013524c57a3fb7eb4cd13007e77ebd9d1718182675f37eeab3a23b7323beb7f",
+      "sha256": "465ff9769c687b90266a27e1cc84cf82979e6b8f0a8df4ad05e1c8da9976d4d7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/mineheim-13-copper-ore.png",
       "kind": "capture",
-      "sha256": "ffbed62fbe6be66101ebe96719d2fa3645d3cb9d234500c9c9161861c2580cdd",
+      "sha256": "4b34d84f752e621a8f2b4fabe4a542509a6b5a6926740ab6b1f9dfc3331fc8e7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "ccd26cabaa1c22bd56f939df3a10d055dad7bf7f5f45329a0dc2837b680c9440",
+      "sha256": "652fd48279f92b7e7c06ee24a480b1628869fddd2f19fc6e984118c6e27755b1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "f972f9d5d75502bfe693570f596cd2a29f9b41a89b44fc7b10ce4572216b0f44",
+      "sha256": "ae3726e5b7c5ca88e7b73b4c40f889d5ca7992d793f048163558da2825763d70",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Rested and all three food effects each have a legible icon, label and timer beside the equipped player."
+      "note": "Rested and all three food effects each have a legible icon, label and timer beside the equipped player; a glass bottle sits in the inventory."
     },
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "e3545588dc0f527dbe2674d82adcd0686087ad50cfcf84b80b1ae8fafe19f4e4",
+      "sha256": "9212ee1f34d99dd54d4a516f4719d7eb647c6c3b768d95e2e10ea2cebf4dc846",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "4ab6676327354071571f8f9699537ef5906f1e249c1675d9f545fbcd2437078a",
+      "sha256": "23962b1920150292bf9811e20c967adea04995160f510d225d5d7992b6df4dcf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "bd330ead64cc7614cb2723b88d50b124a1003c5a69a5f158a52258d2dcc3cdac",
+      "sha256": "bf6db4728b9365bd2cf68e432bf68b12f2931ff395cc2c8929301db14107d676",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "6c19bc416a6d5dbe727979e0aa7b974aa29d850665193070ada764591ac23776",
+      "sha256": "cb52fe37f73c6a37d1c481dfba60f66463407f719e46fb622a7cfa96d0d6791b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Walking Speed, Strength and Vitality each fit with their XP and milestone text. The transfer controls sit below the third row."
+      "note": "Walking Speed and Strength show in full with XP and milestones; the two new lines state the 50% transfer share and the Bottle XP cost, centred above the controls without overlap. The Vitality row is cut at the list edge and scrolls."
     },
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "edac71884d6c97686ccc0b0fffa66163cb7dc7c568ac5ef78e75051d698107c6",
+      "sha256": "495c1cbb7d15c3dd6de6d84bbeeed4adeb0cb051c69e57350e57996b48b66122",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +213,7 @@
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "ee56bfef8d7ee2748cd2d994b73d7b0c59755b0c801a54412169af8f2540a6d5",
+      "sha256": "ab9e677919e461d6b7861e618d4924d518b5be845f68c30f6e2338a73bd769a3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -229,7 +229,7 @@
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "8db01804138fd2bd6d9f915eb4bb7ab0f55396919440a97bbbccda5e05ff51ab",
+      "sha256": "4cc5b5a1221f375f1fb0bdbfee3d511525c734c63e27f4f6c204318023a539c2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
