@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -127,6 +128,8 @@ public final class FermenterBlock extends Block {
       BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
     Kind kind = state.getValue(KIND);
     if (kind != Kind.EMPTY && !state.getValue(READY)) {
+      // A replacement at this position would inherit the pending finish or roof check.
+      level.getBlockTicks().clearArea(new BoundingBox(pos));
       popResource(level, pos, new ItemStack(MineheimMead.base(kind)));
     }
   }
