@@ -8,6 +8,7 @@ All notable changes to this pack are documented here. The format follows
 ### Fixed
 
 - Replacing a mead fermenter and starting a new batch now takes the full half day, even in the same spot.
+- In the Modrinth pack, an unvented campfire keeps producing hazardous smoke after cooking finishes.
 
 ## [1.2.0] - 2026-12-21
 

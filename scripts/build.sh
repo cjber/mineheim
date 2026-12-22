@@ -46,7 +46,7 @@ packwiz modrinth export -o "../dist/Mineheim-$version.mrpack"
 # CurseForge accepts a jar that is not on CurseForge only when it is on its approved non-CurseForge
 # list (https://support.curseforge.com/support/solutions/articles/9000197279-moderation-policies).
 # Smoky Firewood is on Modrinth only and not on that list, so the CurseForge pack leaves it out.
-rm mods/smoky-firewood.pw.toml
+rm mods/smoky-firewood.pw.toml config/lithium.properties
 packwiz refresh
 packwiz curseforge export -o "../dist/Mineheim-$version-curseforge.zip"
 ls -l ../dist
