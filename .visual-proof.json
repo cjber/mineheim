@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "8b0a201b3abe73936a38479836373bdfdbdacb488f00e0989bd830de2c2ace1d",
+  "input_digest": "294f43dfd4d23337fca1bb74f80437fe5f3b0dac2022e99db83b16472ebdf5a4",
   "digest_scheme": 4,
-  "source_commit": "7867c9244cc73544dcd278e8c939a83f9fe27da3",
+  "source_commit": "cc4a94ad8599fe30e3165584bee1d6c05c3f07f0",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/50951574156",
-    "finished_at": "2026-12-22T02:46:20Z"
+    "where": "https://github.com/cjber/mineheim/actions/runs/50973277850",
+    "finished_at": "2026-12-22T05:08:46Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T02:46:44Z",
+    "reviewed_at": "2026-12-22T05:10:03Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery pairs the island home and ship with the survival loop in the README. Food, smoke, combat, portal restrictions, navigation, skills, weather, death, mead and copper each have a distinct view."
+      "note": "Distinct scenes follow the island survival loop through shelter, food, mead, stamina, skills, cold, travel, regional ore, portal limits and grave recovery. The recipe book has separate Survival comparisons in the PR."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "f5c56f51ff67bb3c8f006d68efe89041eb764844baf2be71350de93792138391",
+      "sha256": "a4e3d48ef75cd87045aebad4b3550edd458e481d56e42e7097e1ef28cff64af4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The longhouse, farm and jetty read together at dusk. Stronger lead than the ship or distant coast for showing the full settlement."
+      "note": "The lit gable, crops and crew at the pier make the island home clearer at thumbnail size than the reverse jetty or distant coast angles."
     },
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "b1db87c451999d01237fa9fbfac518f542c97a1464f6b24f122a878463d0abcb",
+      "sha256": "014c5afd657f502deed72b12e342b04d63b9dab553654a9ac1d3d0e22cb19a2e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The shoreline map puts the jetty and hall beside a player marker."
+      "note": "The compass, Birch Forest coordinates and 4.32x scale surround a clear marker beside the jetty."
     },
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "8ace7f1f351acc8e8582d1281f1ebe69a007d0bedd7965057225ca574364fe5b",
+      "sha256": "008569947f6618a270415b0d31c69902674f361c6bfd8ea5539e447320150088",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The lanterns illuminate the red, gold and blue finished batches and the fourth sealed barrel. All four lids are distinct."
+      "note": "Four barrel tops show separate red, yellow, blue and amber surfaces under lanterns."
     },
     {
       "path": "docs/screenshots/mineheim-12-island-coast.png",
       "kind": "capture",
-      "sha256": "be3af12c0c94ae2fa7880e8a71e3b6f7a3c11fde857b3a7404a70fbaee2b0bc5",
+      "sha256": "0013524c57a3fb7eb4cd13007e77ebd9d1718182675f37eeab3a23b7323beb7f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A small vessel in the foreground shows the scale of the two coasts."
+      "note": "The cog is small but clear against the channel, giving the two forested coasts scale through the haze."
     },
     {
       "path": "docs/screenshots/mineheim-13-copper-ore.png",
       "kind": "capture",
-      "sha256": "bd383792a0b0faf2c1522fdc3b4a5c0cae4dbea7b76c4538403f066b9773760a",
+      "sha256": "ffbed62fbe6be66101ebe96719d2fa3645d3cb9d234500c9c9161861c2580cdd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Torchlight picks out the copper vein with the tool in hand."
+      "note": "The torch lights several copper faces above the hotbar with the pick ready on the right."
     },
     {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "e3b1b20f8e85fa0c97c39a7312c603aeca9cf64a5e73fb00f8c1e51c9701d0d4",
+      "sha256": "ccd26cabaa1c22bd56f939df3a10d055dad7bf7f5f45329a0dc2837b680c9440",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The smoke column above the flame is visible against the hall beams and the benches remain clear."
+      "note": "Benches frame the hearth and smoke rises between the two visible crew members."
     },
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "03e91245e310720f7e93828d714b1dad18dd4f682b74de3a2051224b2d861983",
+      "sha256": "f972f9d5d75502bfe693570f596cd2a29f9b41a89b44fc7b10ce4572216b0f44",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +128,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The inventory shows Rested and three food timers alongside the equipment."
+      "note": "Rested and all three food effects each have a legible icon, label and timer beside the equipped player."
     },
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "f6419df814cc81a631e850779276d1a948f21575a13217b5cc347e9d7a000c9e",
+      "sha256": "e3545588dc0f527dbe2674d82adcd0686087ad50cfcf84b80b1ae8fafe19f4e4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +144,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The depleted stamina bar stands out below the zombie encounter outside the hall."
+      "note": "The axe zombie is clear against the entrance with the partly spent yellow stamina bar below."
     },
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "c65f6884dca37f4457178b93d6a32ed63d9251f469048355f67399e46e7dbe76",
+      "sha256": "4ab6676327354071571f8f9699537ef5906f1e249c1675d9f545fbcd2437078a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +160,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The portal rejection is legible above the metal stacks and a nearby chest."
+      "note": "The metal warning sits clear above the HUD with iron selected and an active portal ahead."
     },
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "1f57691e3ef6678703ae5bc49480fcf42988258b0f95264c24236767bd9d23ac",
+      "sha256": "bd330ead64cc7614cb2723b88d50b124a1003c5a69a5f158a52258d2dcc3cdac",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +176,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Warm light separates the rigging and jetty from their reflections."
+      "note": "The opposite view from the water shows the striped sail and rigging beside the crew on the pier."
     },
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "4a5f188178e3efcf831863b2e0a07824d77ffae761383f06da974b2ada9a0835",
+      "sha256": "6c19bc416a6d5dbe727979e0aa7b974aa29d850665193070ada764591ac23776",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +192,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The skills panel shows levels, progress bars and transfer controls with more entries below the scroll area."
+      "note": "Walking Speed, Strength and Vitality each fit with their XP and milestone text. The transfer controls sit below the third row."
     },
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "1def04d046d0585cfec987fcc49ca56aae006444f3058b24ea7c87cca84c8962",
+      "sha256": "edac71884d6c97686ccc0b0fffa66163cb7dc7c568ac5ef78e75051d698107c6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The icy border and falling snow frame the cold status icons and the player."
+      "note": "The icy border and snowfall frame the player with the torch and longhouse still visible ahead."
     },
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "b3142a6ca7e3a98c82d661e5a42af056777b6fed913954cc9ddbceb5736a8380",
+      "sha256": "ee56bfef8d7ee2748cd2d994b73d7b0c59755b0c801a54412169af8f2540a6d5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,12 +224,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The protected grave displays the timer and item count above the lamp."
+      "note": "The soul lantern lights the grave and the four lines show the owner, death, contents and protection timer."
     },
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "edbe5c34818f8d2fb94a88afbbe7b991b67da77d03765446a61c49d39d98a0a8",
+      "sha256": "8db01804138fd2bd6d9f915eb4bb7ab0f55396919440a97bbbccda5e05ff51ab",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -240,7 +240,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "The title and short description stand out over open sky above the moored vessel."
+      "note": "The Mineheim title and subtitle fit against open sky clear of the ship and roof."
     },
     {
       "path": "media/icon-400.png",
@@ -249,7 +249,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "The axe silhouette clears the shield rim and the alternating planks stay distinct at small size."
+      "note": "The red and gold shield reads clearly at small size with the axe set diagonally against a plain dark field."
     }
   ]
 }
