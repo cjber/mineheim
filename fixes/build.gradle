@@ -49,7 +49,7 @@ dependencies {
 	implementation pinned('thermoo')
 	compileOnly pinned('iris')
 	// The pack mods the gametests check the fixes against.
-	['cardinal-components-api', 'polymer', 'frostiful', 'yacl'].each {
+	['cardinal-components-api', 'polymer', 'frostiful', 'yacl', 'smoky-firewood'].each {
 		gametestRuntimeOnly pinned(it)
 	}
 }

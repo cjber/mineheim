@@ -24,7 +24,7 @@ A zombie closes in at the longhouse, with the stamina bar half spent.
 
 ## Comfort, Rested and smoke
 
-Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney.
+Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney. Outdoors, stand a block back from a lit furnace, or give it a chimney: a smoke pipe topped with a chimney outlet. Standing back does not help in a sealed room.
 
 ![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-2-hearth.png)
 
