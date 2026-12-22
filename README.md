@@ -151,6 +151,7 @@ Every player needs the same pack version as the server.
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
 | [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |
+| [Mineheim Fixes](fixes/) | cjber | MIT | Makes the pack's mods work together |
 | [Regional Resources](https://github.com/cjber/regional-resources) | cjber | MIT | Locks ores to seeded regions and the biome tiers |
 | [Food Overhaul](https://modrinth.com/mod/food-overhaul) | TheRedBrain | MIT | Foods give timed effects instead of filling a hunger bar; up to three at once |
 | [Food Overhaul - Vanilla Foods](https://modrinth.com/mod/food-overhaul-vanilla-foods) | TheRedBrain | MIT | Food Overhaul effects for vanilla foods |
@@ -191,20 +192,20 @@ Sodium is held at 0.9.2, because newer versions do not start with the bundled Ir
 The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the five mods made for Mineheim, which ship inside the pack until they are
+official download, except the six mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the five Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+builds the six Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
 `build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 
 ## Licence
 
-The pack's own files, No Ore Through Portals, Mineheim Islands and Mineheim Mead are under the MIT licence. Each mod keeps its own
+The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead and Mineheim Fixes are under the MIT licence. Each mod keeps its own
 licence, listed above.
 
 ## Support

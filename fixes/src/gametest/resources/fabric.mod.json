@@ -1,0 +1,12 @@
+{
+	"schemaVersion": 1,
+	"id": "mineheim-fixes-gametest",
+	"version": "1.0.0",
+	"name": "Mineheim Fixes game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"dev.cjber.mineheimfixes.gametest.FixesGameTest"
+		]
+	}
+}

@@ -48,6 +48,9 @@ jobs:
       - name: Check and test Mineheim Islands
         working-directory: islands
         run: ./gradlew --console=plain spotlessCheck runGametest
+      - name: Check and test Mineheim Fixes
+        working-directory: fixes
+        run: ./gradlew --console=plain spotlessCheck runGametest
       - name: Check the pack index matches its files
         working-directory: pack
         run: |

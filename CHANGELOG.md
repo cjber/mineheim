@@ -7,6 +7,7 @@ All notable changes to this pack are documented here. The format follows
 
 ### Fixed
 
+- A skill transfer too small to add any points to the other skill is refused, instead of taking the points.
 - Replacing a mead fermenter and starting a new batch now takes the full half day, even in the same spot.
 - In the Modrinth pack, an unvented campfire keeps producing hazardous smoke after cooking finishes.
 - Picking up logs reveals the sailboat builder in the recipe book. Each builder reveals the next conversion.

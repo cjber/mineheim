@@ -112,6 +112,7 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
 - [No Ore Through Portals](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Mineheim Islands](https://github.com/cjber/mineheim) by cjber (MIT)
+- [Mineheim Fixes](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Regional Resources](https://github.com/cjber/regional-resources) by cjber (MIT)
 - [Food Overhaul](https://modrinth.com/mod/food-overhaul) by TheRedBrain (MIT)
 - [Food Overhaul - Vanilla Foods](https://modrinth.com/mod/food-overhaul-vanilla-foods) by TheRedBrain (MIT)

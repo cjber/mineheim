@@ -10,6 +10,9 @@ mead/run/
 islands/build/
 islands/.gradle/
 islands/run/
+fixes/build/
+fixes/.gradle/
+fixes/run/
 capture/build/
 capture/.gradle/
 capture/run/

@@ -1,0 +1,82 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	id 'com.diffplug.spotless' version '8.12.0'
+}
+
+version = project.version
+
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "mineheim-fixes-gametest"
+		enableGameTests = true
+		enableClientGameTests = false
+		eula = true
+	}
+}
+
+repositories {
+	// Only Modrinth is asked for its artifacts, so a lookup never reaches the other repositories.
+	exclusiveContent {
+		forRepository {
+			maven { url = 'https://api.modrinth.com/maven' }
+		}
+		filter { includeGroup 'maven.modrinth' }
+	}
+}
+
+// A dependency of the pack, at the version its metafile pins.
+def pinned = { String name ->
+	def metafile = file("../pack/mods/${name}.pw.toml").text
+	def ids = (metafile =~ /(?m)^mod-id = "(.+)"\nversion = "(.+)"$/)[0]
+	"maven.modrinth:${ids[1]}:${ids[2]}"
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	implementation pinned('experience-skills')
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	// classfile: dependency jars (Gson) reference annotations not on the classpath; not our code.
+	it.options.compilerArgs += ['-Xlint:all,-classfile', '-Werror']
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName" }
+	}
+}
+
+spotless {
+	java {
+		target 'src/**/*.java'
+		googleJavaFormat('2.0.0')
+	}
+}
+
+// Every game started from Gradle is silent, whatever environment Gradle itself has.
+tasks.withType(JavaExec).configureEach {
+	environment 'SDL_AUDIODRIVER', 'dummy'
+	environment 'ALSOFT_DRIVERS', 'null'
+}

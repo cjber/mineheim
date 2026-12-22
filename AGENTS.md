@@ -2,7 +2,7 @@
 
 Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
 [packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals,
-`mead/` is Mineheim Mead and `islands/` is Mineheim Islands (Fabric mods made for it), and
+`mead/` is Mineheim Mead, `islands/` is Mineheim Islands and `fixes/` is Mineheim Fixes (Fabric mods made for it), and
 `capture/` is a client gametest that takes the gallery screenshots and films the trailer.
 
 ## Commands
@@ -15,6 +15,7 @@ Java 25, Python 3 with Pillow, and packwiz on `PATH` (`go install github.com/pac
 (cd mead && ./gradlew spotlessCheck runGametest)        # Mineheim Mead's gate: format, compile, gametests
 scripts/regional-source.sh                              # build pinned Regional Resources for Islands tests
 (cd islands && ./gradlew spotlessCheck runGametest)     # Mineheim Islands' gate: format, compile, gametests
+(cd fixes && ./gradlew spotlessCheck runGametest)       # Mineheim Fixes' gate: format, compile, gametests
 python3 scripts/mead_art.py                             # redraw Mineheim Mead's textures
 (cd pack && packwiz refresh)                            # after editing anything in pack/
 scripts/build.sh                                        # build the companion mods, export build/dist/*.mrpack and *-curseforge.zip
@@ -36,8 +37,8 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
   food, stamina or skills HUD.
 - Config files that differ from a mod's defaults live in `pack/config/`; keep everything else at
   defaults so mod updates carry their own fixes.
-- Hearth & Comfort, Regional Resources, No Ore Through Portals, Mineheim Islands and Mineheim Mead
-  are not on the stores yet, so `scripts/build.sh` builds them from source into a staging copy of the
+- Hearth & Comfort, Regional Resources, No Ore Through Portals, Mineheim Islands, Mineheim Mead and Mineheim
+  Fixes are not on the stores yet, so `scripts/build.sh` builds them from source into a staging copy of the
   pack. Once each is published, add it as a normal metafile and delete its build step. `hearth_ref` in
   `build.sh` and `regional_ref` in `scripts/regional-source.sh` pin those commits.
 - CurseForge accepts a jar from outside CurseForge only when it is on its approved non-CurseForge list.
@@ -57,7 +58,7 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 
 ## Release
 
-Set `version` in `pack/pack.toml` and the `gradle.properties` of `mod/`, `mead/` and `islands/`, move the Unreleased notes under a dated
+Set `version` in `pack/pack.toml` and the `gradle.properties` of `mod/`, `mead/`, `islands/` and `fixes/`, move the Unreleased notes under a dated
 heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the packs, attaches
 both to the GitHub release and uploads them to Modrinth (`MODRINTH_TOKEN`, variable
 `MODRINTH_PROJECT_ID`) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).
