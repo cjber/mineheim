@@ -50,9 +50,13 @@ Carrying iron into a portal stops you at the edge.
 
 Build ships and sail the coast to reach new land. An unfinished cog is see-through up close, so you can reach its builder wherever you put it.
 
-![A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-6-ship.png)
+![A cog moored at the end of the jetty, its sail furled, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-6-ship.png)
 
-A cog under sail by the jetty.
+A cog moored by the jetty.
+
+![The builder of an unfinished cog, seen through its hull at the end of the jetty](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-14-cog.png)
+
+The builder of an unfinished cog, seen through its hull at the end of the jetty.
 
 ## Islands
 
@@ -74,9 +78,9 @@ Copper ore in a taiga cave, lit by a torch, the first metal tier.
 
 Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress. A transfer between skills keeps half the points, and the screen shows what it will take and give before you press Transfer. If Bottle XP is not available, it says what is missing.
 
-![The skills screen, opened with R](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-7-skills.png)
+![The skills screen, opened with R, showing what a transfer of 100 points takes and gives](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-7-skills.png)
 
-The skills screen, opened with R.
+The skills screen, opened with R, showing what a transfer of 100 points takes and gives.
 
 ## Cold
 
@@ -104,7 +108,7 @@ The world map fills in as you travel.
 
 ## A shader, if you want it
 
-Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. J opens the shader pack screen. If you played an earlier version, your saved controls still open it with O: rebind it in Options > Controls > Key Binds so O can sleep aboard a ship. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
+Iris and the Complementary Reimagined shader by EminGT come with the pack, switched off. Press K in a world to turn the shader on or off. J opens the shader pack screen. If you played an earlier version, your saved controls still open it with O and reload shaders with R: change both in Options > Controls > Key Binds so O can sleep aboard a ship and R only opens Skills. Images marked "with the bundled Complementary shader" show it on; the rest show the game as it first starts.
 
 ## Mods in the pack
 
