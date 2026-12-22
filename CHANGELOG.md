@@ -12,6 +12,7 @@ All notable changes to this pack are documented here. The format follows
 
 ### Fixed
 
+- The recipe book lists the mead fermenter once you have an iron ingot, and the mead bases once you have a honey bottle.
 - An unfinished cog is drawn see-through while you are close to it, so you can see yourself and the builder on a pier.
 - O sleeps aboard a ship again and R only opens the Skills screen: the Iris shader pack screen now defaults to J and reload shaders has no key. Saved controls are kept, so with an existing install, change them in Options > Controls > Key Binds.
 - A first grave no longer logs a missing temperature source error.

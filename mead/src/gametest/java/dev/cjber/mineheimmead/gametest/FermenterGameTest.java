@@ -3,11 +3,15 @@ package dev.cjber.mineheimmead.gametest;
 import dev.cjber.mineheimmead.FermenterBlock;
 import dev.cjber.mineheimmead.Kind;
 import dev.cjber.mineheimmead.MineheimMead;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
@@ -15,6 +19,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -220,5 +225,20 @@ public final class FermenterGameTest {
   @GameTest
   public void wardingMeadToughens(GameTestHelper helper) {
     drink(helper, Kind.WARDING, MobEffects.RESISTANCE);
+  }
+
+  @GameTest
+  public void everyMeadRecipeCanBeUnlocked(GameTestHelper helper) {
+    MinecraftServer server = helper.getLevel().getServer();
+    Set<ResourceKey<Recipe<?>>> taught =
+        server.getAdvancements().getAllAdvancements().stream()
+            .flatMap(advancement -> advancement.value().rewards().recipes().stream())
+            .collect(Collectors.toSet());
+    for (var recipe : server.getRecipeManager().getRecipes()) {
+      if (recipe.id().identifier().getNamespace().equals("mineheim_mead")) {
+        helper.assertTrue(taught.contains(recipe.id()), "nothing teaches " + recipe.id());
+      }
+    }
+    helper.succeed();
   }
 }
