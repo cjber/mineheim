@@ -165,6 +165,35 @@ public final class FermenterGameTest {
     helper.succeed();
   }
 
+  @GameTest
+  public void replacementStartsItsOwnBatchTimer(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos at = helper.absolutePos(SPOT);
+    BlockPos adjacent = at.east();
+    place(helper);
+    // Stand in for a batch with two ticks left, alongside an independent timer.
+    level.scheduleTick(at, MineheimMead.fermenter, 2);
+    fill(helper, Kind.HEALING);
+    level.setBlock(adjacent, state(helper), Block.UPDATE_ALL);
+    level.scheduleTick(adjacent, MineheimMead.fermenter, 2);
+    level.destroyBlock(at, false);
+    place(helper);
+    fill(helper, Kind.WARDING);
+
+    helper.runAfterDelay(
+        4,
+        () -> {
+          helper.assertTrue(
+              level.getBlockState(adjacent).getValue(FermenterBlock.READY), "neighbor finished");
+          helper.assertFalse(
+              state(helper).getValue(FermenterBlock.READY), "new batch still brewing");
+          helper.assertTrue(
+              level.getBlockTicks().hasScheduledTick(at, MineheimMead.fermenter),
+              "replacement has its own timer");
+          helper.succeed();
+        });
+  }
+
   @SafeVarargs
   private static void drink(GameTestHelper helper, Kind kind, Holder<MobEffect>... effects) {
     Player player = helper.makeMockPlayer(GameType.SURVIVAL);
