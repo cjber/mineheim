@@ -289,8 +289,9 @@ public class Captures implements FabricClientGameTest {
     context.getInput().pressKey(GLFW.GLFW_KEY_R);
     context.waitTicks(5);
     // 1728x972 fits three full skill rows at GUI scale four. Resizing clears the amount, so type
-    // after it.
+    // once the resize has reached the screen.
     context.getInput().resizeWindow(1728, 972);
+    context.waitTicks(5);
     typeAmount("100");
     frame("mineheim-7-skills", true, 1728, 972, 1727, 971);
     context.setScreen(() -> null);
@@ -318,12 +319,15 @@ public class Captures implements FabricClientGameTest {
     String builder = x + " " + y + " " + z;
     run(
         "gamemode survival @a",
-        // Nothing left over from the other scenes stands on the jetty or moors beside it.
-        "kill @e[type=!player]",
         "time set 9000",
         "weather clear",
+        "tp @p " + (x + 0.5) + " " + y + " " + (z - 2.5) + " 0 30");
+    // The jetty's chunks must load before its entities can be cleared and the builder placed.
+    settle(40);
+    run(
+        // Nothing left over from the other scenes stands on the jetty or moors beside it.
+        "kill @e[type=!player]",
         "setblock " + builder + " shippy-ships:cog_builder[facing=north]",
-        "tp @p " + (x + 0.5) + " " + y + " " + (z - 2.5) + " 0 30",
         "item replace entity @a hotbar.0 with spruce_log");
     select(0);
     context.runOnClient(mc -> mc.options.fov().set(70));

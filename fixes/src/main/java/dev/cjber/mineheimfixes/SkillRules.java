@@ -32,10 +32,12 @@ public record SkillRules(boolean transfers, double efficiency, boolean bottling,
     return (int) Math.floor(moved * efficiency);
   }
 
-  /** Of the points received, those a skill holding `held` can use before its highest level. */
-  public static int usable(ExperienceType skill, int held, int received) {
-    int room = skill.totalPointsForLevel(skill.getMaxLevel()) - held;
-    return Math.max(0, Math.min(received, room));
+  /**
+   * Whether a skill holding `held` points is at its highest level. Short of it, Experience Skills
+   * credits all the points received, past the level's total too.
+   */
+  public static boolean full(ExperienceType skill, int held) {
+    return held >= skill.totalPointsForLevel(skill.getMaxLevel());
   }
 
   @Override

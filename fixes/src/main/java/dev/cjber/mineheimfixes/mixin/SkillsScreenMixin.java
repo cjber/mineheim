@@ -98,7 +98,7 @@ abstract class SkillsScreenMixin extends Screen {
     String digits = amountBox.getValue().replaceAll("[^0-9]", "");
     int amount = digits.isEmpty() ? 0 : (int) Math.min(Long.parseLong(digits), Integer.MAX_VALUE);
     int moved = Math.min(amount, SkillManager.getPoints(player, from));
-    int gain = SkillRules.usable(to, SkillManager.getPoints(player, to), rules.received(moved));
+    int gain = rules.received(moved);
     Component problem = null;
     if (!rules.transfers()) {
       problem = Component.translatable("commands.experienceskills.transfer.disabled");
@@ -106,10 +106,10 @@ abstract class SkillsScreenMixin extends Screen {
       problem = Component.translatable("commands.experienceskills.transfer.same");
     } else if (amount > 0 && moved == 0) {
       problem = Component.translatable("commands.experienceskills.transfer.empty");
-    } else if (amount > 0 && rules.received(moved) == 0) {
+    } else if (amount > 0 && gain == 0) {
       problem =
           Component.literal("Too few: " + moved + " would add nothing to " + mineheim$name(to));
-    } else if (amount > 0 && gain == 0) {
+    } else if (amount > 0 && SkillRules.full(to, SkillManager.getPoints(player, to))) {
       problem = Component.literal(mineheim$name(to) + " is already at its highest level");
     }
     mineheim$transfer.active = problem == null && amount > 0;

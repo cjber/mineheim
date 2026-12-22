@@ -69,6 +69,19 @@ public final class FixesGameTest {
     helper.succeed();
   }
 
+  /** The Skills screen's preview is the whole of what is credited, past the highest level too. */
+  @GameTest
+  public void transferOnePointShortOfTheHighestLevelCreditsAllReceived(GameTestHelper helper) {
+    ServerPlayer player = FakePlayer.get(helper.getLevel());
+    ExperienceType strength = skill("strength");
+    int full = strength.totalPointsForLevel(strength.getMaxLevel());
+    SkillManager.setPoints(player, skill("walking_speed"), 100, false);
+    SkillManager.setPoints(player, strength, full - 1, false);
+    transfer(helper, player, 100);
+    assertPoints(helper, player, 0, full + 49);
+    helper.succeed();
+  }
+
   /** Polymer draws graves in a stand-in world, which fell back to an unsafe one with Thermoo. */
   @GameTest
   public void polymerBuildsItsStandInWorld(GameTestHelper helper) {

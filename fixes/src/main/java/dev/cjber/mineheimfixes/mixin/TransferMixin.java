@@ -39,7 +39,7 @@ abstract class TransferMixin {
           "nothing", "Nothing moved: too few points to add any to the other skill");
     }
     int held = SkillManager.getPoints(source.getPlayerOrException(), to);
-    if (SkillRules.usable(to, held, received) == 0) {
+    if (SkillRules.full(to, held)) {
       throw mineheim$refusal("full", "Nothing moved: the other skill is at its highest level");
     }
   }
