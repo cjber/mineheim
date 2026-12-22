@@ -43,4 +43,19 @@ public final class FixesGameTest {
     assertPoints(helper, player, 1, 1);
     helper.succeed();
   }
+
+  /** Polymer draws graves in a stand-in world, which fell back to an unsafe one with Thermoo. */
+  @GameTest
+  public void polymerBuildsItsStandInWorld(GameTestHelper helper) {
+    try {
+      Object world =
+          Class.forName("eu.pb4.polymer.common.impl.FakeWorld")
+              .getField("INSTANCE_REGULAR")
+              .get(null);
+      helper.assertTrue(world != null, "Polymer's stand-in world failed to build");
+    } catch (ReflectiveOperationException e) {
+      throw new AssertionError(e);
+    }
+    helper.succeed();
+  }
 }
