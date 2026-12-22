@@ -6,7 +6,9 @@
 		"TemperatureSourcesMixin",
 		"TransferMixin"
 	],
-	"client": [],
+	"client": [
+		"SkillsScreenMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

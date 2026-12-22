@@ -32,11 +32,20 @@ def pinned = { String name ->
 	"maven.modrinth:${ids[1]}:${ids[2]}"
 }
 
+configurations {
+	// Holds Experience Skills alone, to read the config library nested in its jar.
+	experienceSkills { transitive = false }
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	experienceSkills pinned('experience-skills')
 	implementation pinned('experience-skills')
+	compileOnly files({
+		zipTree(configurations.experienceSkills.singleFile).matching { include 'META-INF/jars/coolerconfig-*.jar' }
+	})
 	implementation pinned('thermoo')
 	// The pack mods the gametests check the fixes against.
 	['cardinal-components-api', 'polymer', 'frostiful', 'yacl'].each {

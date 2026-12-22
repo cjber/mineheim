@@ -12,6 +12,14 @@
 	},
 	"license": "MIT",
 	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.mineheimfixes.MineheimFixes"
+		],
+		"client": [
+			"dev.cjber.mineheimfixes.MineheimFixesClient"
+		]
+	},
 	"mixins": [
 		"mineheim_fixes.mixins.json"
 	],

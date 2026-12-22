@@ -5,6 +5,10 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Skills screen says what a transfer will take and give before you press Transfer.
+
 ### Fixed
 
 - A first grave no longer logs a missing temperature source error.
