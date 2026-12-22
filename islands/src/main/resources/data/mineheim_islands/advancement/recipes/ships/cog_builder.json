@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_barge_builder": {
+      "conditions": {
+        "items": [
+          {
+            "items": "shippy-ships:barge_builder"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "shippy-ships:cog_builder"
+    ]
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "shippy-ships"
+      ]
+    }
+  ]
+}

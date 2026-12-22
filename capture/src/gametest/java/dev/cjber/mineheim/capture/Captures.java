@@ -47,7 +47,7 @@ public class Captures implements FabricClientGameTest {
   private static final int RENDER_DISTANCE = 24;
 
   private static final String SEED = "fjord";
-  // Waiting is quicker in a small window; every shot is taken at 1920x1080.
+  // Waiting is quicker in a small window; most shots are taken at 1920x1080.
   private static final int FAST_WIDTH = 480;
   private static final int FAST_HEIGHT = 270;
   static final double EYE_HEIGHT = 1.62;
@@ -282,7 +282,8 @@ public class Captures implements FabricClientGameTest {
     context.waitTicks(10);
     context.getInput().pressKey(GLFW.GLFW_KEY_R);
     context.waitTicks(5);
-    shot("7-skills", true, 1919, 1079);
+    // 1728x972 fits three full skill rows at GUI scale four.
+    frame("mineheim-7-skills", true, 1728, 972, 1727, 971);
     context.setScreen(() -> null);
   }
 
