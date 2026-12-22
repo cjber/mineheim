@@ -7,6 +7,7 @@
 		"TransferMixin"
 	],
 	"client": [
+		"CogRendererMixin",
 		"IrisKeysMixin",
 		"SkillsScreenMixin"
 	],

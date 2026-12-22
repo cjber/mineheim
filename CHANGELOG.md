@@ -12,6 +12,7 @@ All notable changes to this pack are documented here. The format follows
 
 ### Fixed
 
+- An unfinished cog is drawn see-through while you are close to it, so you can see yourself and the builder on a pier.
 - O sleeps aboard a ship again and R only opens the Skills screen: the Iris shader pack screen now defaults to J and reload shaders has no key. Saved controls are kept, so with an existing install, change them in Options > Controls > Key Binds.
 - A first grave no longer logs a missing temperature source error.
 - A skill transfer too small to add any points to the other skill is refused, instead of taking the points.

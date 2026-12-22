@@ -51,7 +51,7 @@ Carrying iron into a portal stops you at the edge.
 
 ## Sailing
 
-Build ships and sail the coast to reach new land.
+Build ships and sail the coast to reach new land. An unfinished cog is see-through up close, so you can reach its builder wherever you put it.
 
 ![A cog under sail at the end of the jetty, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-6-ship.png)
 
