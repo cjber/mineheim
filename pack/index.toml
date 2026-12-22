@@ -9,6 +9,10 @@ file = "config/iris.properties"
 hash = "776d8c1edbb41b54d029b02ec7c2718b75ebcb58f1feed753e474d9777243991"
 
 [[files]]
+file = "config/lithium.properties"
+hash = "a132f971b57ce9ba0fc7976810dc7766d954718d0a687d38a3a01b1e0298108a"
+
+[[files]]
 file = "config/regional-resources.json"
 hash = "8e4b1cdcf85e01a81ecc492792c1eb54d9b3f7434dcc38f16914f99aa7c6dad4"
 
