@@ -15,7 +15,7 @@ All notable changes to this pack are documented here. The format follows
 - An unfinished cog is drawn see-through while you are close to it, so you can see yourself and the builder on a pier.
 - O sleeps aboard a ship again and R only opens the Skills screen: the Iris shader pack screen now defaults to J and reload shaders has no key. Saved controls are kept, so with an existing install, change them in Options > Controls > Key Binds.
 - A first grave no longer logs a missing temperature source error.
-- A skill transfer too small to add any points to the other skill is refused, instead of taking the points.
+- A skill transfer that would add nothing to the other skill, being too small or into a skill at its highest level, is refused instead of taking the points.
 - Replacing a mead fermenter and starting a new batch now takes the full half day, even in the same spot.
 - In the Modrinth pack, an unvented campfire keeps producing hazardous smoke after cooking finishes.
 - Picking up logs reveals the sailboat builder in the recipe book. Each builder reveals the next conversion.

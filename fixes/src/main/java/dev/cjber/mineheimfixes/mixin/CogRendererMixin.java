@@ -41,7 +41,9 @@ abstract class CogRendererMixin {
       SubmitNodeCollector collector,
       CameraRenderState camera,
       CallbackInfo callback) {
+    // A modded wood brings its own texture, which the original renderer looks up.
     if (!state.underConstruction
+        || state.moddedWoodId != null
         || camera.pos.distanceToSqr(state.x, state.y, state.z) > MINEHEIM$NEAR * MINEHEIM$NEAR) {
       return;
     }

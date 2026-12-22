@@ -28,7 +28,7 @@ repositories {
 // A dependency of the pack, at the version its metafile pins.
 def pinned = { String name ->
 	def metafile = file("../pack/mods/${name}.pw.toml").text
-	def ids = (metafile =~ /(?m)^mod-id = "(.+)"\nversion = "(.+)"$/)[0]
+	def ids = (metafile =~ /(?m)^mod-id = "(.+)"\Rversion = "(.+)"$/)[0]
 	"maven.modrinth:${ids[1]}:${ids[2]}"
 }
 

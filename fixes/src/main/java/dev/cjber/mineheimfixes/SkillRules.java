@@ -1,5 +1,6 @@
 package dev.cjber.mineheimfixes;
 
+import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -29,6 +30,12 @@ public record SkillRules(boolean transfers, double efficiency, boolean bottling,
    */
   public int received(int moved) {
     return (int) Math.floor(moved * efficiency);
+  }
+
+  /** Of the points received, those a skill holding `held` can use before its highest level. */
+  public static int usable(ExperienceType skill, int held, int received) {
+    int room = skill.totalPointsForLevel(skill.getMaxLevel()) - held;
+    return Math.max(0, Math.min(received, room));
   }
 
   @Override

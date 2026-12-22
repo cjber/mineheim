@@ -57,6 +57,18 @@ public final class FixesGameTest {
     helper.succeed();
   }
 
+  @GameTest
+  public void transferIntoASkillAtItsHighestLevelTakesNothing(GameTestHelper helper) {
+    ServerPlayer player = FakePlayer.get(helper.getLevel());
+    ExperienceType strength = skill("strength");
+    int full = strength.totalPointsForLevel(strength.getMaxLevel());
+    SkillManager.setPoints(player, skill("walking_speed"), 10, false);
+    SkillManager.setPoints(player, strength, full, false);
+    transfer(helper, player, 10);
+    assertPoints(helper, player, 10, full);
+    helper.succeed();
+  }
+
   /** Polymer draws graves in a stand-in world, which fell back to an unsafe one with Thermoo. */
   @GameTest
   public void polymerBuildsItsStandInWorld(GameTestHelper helper) {
