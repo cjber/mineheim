@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_caravel_builder": {
+      "conditions": {
+        "items": [
+          {
+            "items": "shippy-ships:caravel_builder"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "shippy-ships:galleon_builder"
+    ]
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "shippy-ships"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_galleon_builder": {
+      "conditions": {
+        "items": [
+          {
+            "items": "shippy-ships:galleon_builder"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "shippy-ships:ship_builder_deco"
+    ]
+  },
+  "fabric:load_conditions": [
+    {
+      "condition": "fabric:all_mods_loaded",
+      "values": [
+        "shippy-ships"
+      ]
+    }
+  ]
+}
