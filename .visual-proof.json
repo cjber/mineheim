@@ -1,17 +1,17 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "9d540b87f3761481e7d6fc963e34b857a50022fe51f64af426fd3bed044c20c0",
+  "input_digest": "8b0a201b3abe73936a38479836373bdfdbdacb488f00e0989bd830de2c2ace1d",
   "digest_scheme": 4,
-  "source_commit": "df528411479a70dbee7f15cf49228705d98c3694",
+  "source_commit": "7867c9244cc73544dcd278e8c939a83f9fe27da3",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/50943695440",
-    "finished_at": "2026-12-22T01:58:33Z"
+    "where": "https://github.com/cjber/mineheim/actions/runs/50951574156",
+    "finished_at": "2026-12-22T02:46:20Z"
   },
   "review": {
     "reviewer": "model:gpt-6",
-    "reviewed_at": "2026-12-22T01:59:15Z",
+    "reviewed_at": "2026-12-22T02:46:44Z",
     "coverage": {
       "verdict": "pass",
       "note": "The gallery pairs the island home and ship with the survival loop in the README. Food, smoke, combat, portal restrictions, navigation, skills, weather, death, mead and copper each have a distinct view."
@@ -21,7 +21,7 @@
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "e22ed68ce0fc794c28de3d9e3faff6b02f4cedd2f41bd904fb582db075261e9b",
+      "sha256": "f5c56f51ff67bb3c8f006d68efe89041eb764844baf2be71350de93792138391",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "b4ff041744d45b971979ecb1dc028fb4164feb8c5eea931fdee6c398bb16688f",
+      "sha256": "b1db87c451999d01237fa9fbfac518f542c97a1464f6b24f122a878463d0abcb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "50ab984af869c30f668a3cf7b61edc4a069e94ee98c25d8a9fda1ffeb4ed4770",
+      "sha256": "8ace7f1f351acc8e8582d1281f1ebe69a007d0bedd7965057225ca574364fe5b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Red, yellow and blue lids show different batches beside the hearth."
+      "note": "The lanterns illuminate the red, gold and blue finished batches and the fourth sealed barrel. All four lids are distinct."
     },
     {
       "path": "docs/screenshots/mineheim-12-island-coast.png",
       "kind": "capture",
-      "sha256": "b18032d9d347baf5f4668ccca7d8d951fb424ea9d3e744c6d3df8eefb76cb631",
+      "sha256": "be3af12c0c94ae2fa7880e8a71e3b6f7a3c11fde857b3a7404a70fbaee2b0bc5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/mineheim-13-copper-ore.png",
       "kind": "capture",
-      "sha256": "cb7ce08fe3097ed1058516426705a38a366cd6c2c2fd546f61ea0ab1edb6aa66",
+      "sha256": "bd383792a0b0faf2c1522fdc3b4a5c0cae4dbea7b76c4538403f066b9773760a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "32437a0a9172227eb689faec17298ce5912c66b5c020e8c6793abd493eab4a79",
+      "sha256": "e3b1b20f8e85fa0c97c39a7312c603aeca9cf64a5e73fb00f8c1e51c9701d0d4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Smoke rises between the benches above the central flame and the back wall is visible."
+      "note": "The smoke column above the flame is visible against the hall beams and the benches remain clear."
     },
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "9c2dc8284f4c76b8a038efba1136a553f9b24b85c8c3aa55aa05a9a3f457836e",
+      "sha256": "03e91245e310720f7e93828d714b1dad18dd4f682b74de3a2051224b2d861983",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "ef0efdfe1e99990977a02dfefef8c42e124bd34f407a68cd586e7287ca1ddff7",
+      "sha256": "f6419df814cc81a631e850779276d1a948f21575a13217b5cc347e9d7a000c9e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "55d83e9b35998794f2fd981417e8bcbebf6c3a787cc3cdd26da022f22a9a8355",
+      "sha256": "c65f6884dca37f4457178b93d6a32ed63d9251f469048355f67399e46e7dbe76",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "12991032b370af71aca66db1862561c382804ed3611fe8114f5214c6ded4900c",
+      "sha256": "1f57691e3ef6678703ae5bc49480fcf42988258b0f95264c24236767bd9d23ac",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "a8497215a42a3fde8d08e977e6c457dcda7e42839aacc358ffce57d360fe5982",
+      "sha256": "4a5f188178e3efcf831863b2e0a07824d77ffae761383f06da974b2ada9a0835",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "abc4e092ab54cbae19574451740472354cad0a5b7fb6025d34095562de730305",
+      "sha256": "1def04d046d0585cfec987fcc49ca56aae006444f3058b24ea7c87cca84c8962",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +213,7 @@
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "ee5ec2e561e021597e84e6a8b567cd1f4124be09735e1786210ea7dcece49150",
+      "sha256": "b3142a6ca7e3a98c82d661e5a42af056777b6fed913954cc9ddbceb5736a8380",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -229,7 +229,7 @@
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "1240ec7df259b00d7df0e031a3ab0c70b10279e8b7a7663ca1ed9c74745a8364",
+      "sha256": "edbe5c34818f8d2fb94a88afbbe7b991b67da77d03765446a61c49d39d98a0a8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
