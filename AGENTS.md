@@ -61,7 +61,7 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 Set `version` in `pack/pack.toml` and the `gradle.properties` of `mod/`, `mead/`, `islands/` and `fixes/`, move the Unreleased notes under a dated
 heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the packs, attaches
 both to the GitHub release and uploads them to Modrinth (`MODRINTH_TOKEN`, variable
-`MODRINTH_PROJECT_ID`) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).
+`MODRINTH_PROJECT_ID`; only while the project is approved, unlisted, private or archived) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).
 
 The store copy is `docs/store.json`, with the description in `docs/curseforge.md` for CurseForge and
 `docs/store.md` for Modrinth. `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue.
