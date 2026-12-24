@@ -45,8 +45,8 @@ public final class TrappedSmoke {
         BlockPos to = from.relative(direction);
         if (box.contains(to.getCenter())
             && !smoke.contains(to)
-            && (free || !bars(level, from, direction.getAxis()))
-            && enters(level, to, direction.getAxis())) {
+            && (free || !bars(level, from, direction))
+            && enters(level, to, direction.getOpposite())) {
           smoke.add(to);
           queue.add(to);
         }
@@ -61,16 +61,16 @@ public final class TrappedSmoke {
     if (state.isSolidRender() && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
       Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
       BlockPos front = burner.relative(facing);
-      if (!isPipe(level, front) && !bars(level, front, facing.getAxis())) {
+      if (!isPipe(level, front) && !bars(level, front, facing.getOpposite())) {
         return front;
       }
     }
     return burner;
   }
 
-  private static boolean enters(Level level, BlockPos pos, Direction.Axis axis) {
+  private static boolean enters(Level level, BlockPos pos, Direction side) {
     // A pipe through a roof is not a hole in it.
-    return !isPipe(level, pos) && !bars(level, pos, axis) && !underOpenSky(level, pos);
+    return !isPipe(level, pos) && !bars(level, pos, side) && !underOpenSky(level, pos);
   }
 
   /** Not {@code canSeeSky}, which looks through a skylight that still holds the smoke in. */
@@ -83,19 +83,25 @@ public final class TrappedSmoke {
   }
 
   /**
-   * Whether the block leaves no gap along the axis: a full block, a closed door, a joined pane, or
-   * a slab from above and below.
+   * Whether smoke cannot cross the block's side: a full block, the side a closed door, slab or
+   * carpet lies against, or a joined pane, which stands in the middle and bars both sides.
    */
-  private static boolean bars(Level level, BlockPos pos, Direction.Axis axis) {
+  private static boolean bars(Level level, BlockPos pos, Direction side) {
     BlockState state = level.getBlockState(pos);
     VoxelShape shape = state.getCollisionShape(level, pos);
     if (shape.isEmpty()) {
       return false;
     }
+    if (Block.isFaceFull(shape, side)) {
+      return true;
+    }
+    if (Block.isFaceFull(shape, side.getOpposite())) {
+      return false;
+    }
     VoxelShape shadow = Shapes.empty();
     for (AABB part : shape.toAabbs()) {
       AABB stretched =
-          switch (axis) {
+          switch (side.getAxis()) {
             case X -> new AABB(0, part.minY, part.minZ, 1, part.maxY, part.maxZ);
             case Y -> new AABB(part.minX, 0, part.minZ, part.maxX, 1, part.maxZ);
             case Z -> new AABB(part.minX, part.minY, 0, part.maxX, part.maxY, 1);

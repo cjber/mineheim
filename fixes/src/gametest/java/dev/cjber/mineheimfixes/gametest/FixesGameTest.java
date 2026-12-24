@@ -307,6 +307,26 @@ public final class FixesGameTest {
         });
   }
 
+  /** Smoke lies on a carpet, and is not held under it. */
+  @GameTest(maxTicks = 200)
+  public void carpetDoesNotHoldTheSmokeDown(GameTestHelper helper) {
+    light(helper);
+    seal(helper);
+    for (BlockPos pos : BlockPos.betweenClosed(1, 2, 1, 5, 2, 3)) {
+      if (!pos.equals(FURNACE)) {
+        helper.setBlock(pos.immutable(), Blocks.WHITE_CARPET);
+      }
+    }
+    helper.setBlock(new BlockPos(4, 2, 2), Blocks.STONE);
+    LivingEntity raised = villager(helper, 4.5, 3, 2.5);
+    helper.runAfterDelay(
+        60,
+        () -> {
+          helper.assertTrue(smoked(raised), "no smoke above a carpet");
+          helper.succeed();
+        });
+  }
+
   /** A chimney with no cap still smokes the room its fire is in, and not the roof around it. */
   @GameTest(skyAccess = true, maxTicks = 200)
   public void uncappedChimneySmokesOnlyItsRoom(GameTestHelper helper) {
