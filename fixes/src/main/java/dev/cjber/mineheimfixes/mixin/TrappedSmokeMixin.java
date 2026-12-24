@@ -1,6 +1,7 @@
 package dev.cjber.mineheimfixes.mixin;
 
 import com.firewood.world.BurnerEffects;
+import com.firewood.world.VentilationHelper;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -36,14 +37,14 @@ abstract class TrappedSmokeMixin {
       ServerLevel level,
       AABB box,
       Operation<Void> harm,
-      @Local(argsOnly = true, ordinal = 0) BlockPos burner) {
+      @Local(argsOnly = true, ordinal = 0) BlockPos burner,
+      @Local VentilationHelper.SmokeFlowResult flow) {
     List<LivingEntity> near =
         level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive);
     if (near.isEmpty()) {
       return;
     }
-    Set<BlockPos> smoke =
-        TrappedSmoke.reach(level, box, burner, BlockPos.containing(box.getCenter()));
+    Set<BlockPos> smoke = TrappedSmoke.reach(level, box, burner, flow);
     for (LivingEntity entity : near) {
       AABB body = entity.getBoundingBox();
       if (BlockPos.betweenClosedStream(body).anyMatch(smoke::contains)) {

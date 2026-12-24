@@ -204,60 +204,105 @@ public final class FixesGameTest {
         });
   }
 
-  /** The guide's warning: with no way up for the smoke, standing back does not help. */
-  @GameTest(skyAccess = true, maxTicks = 200)
+  /**
+   * The guide's warning: with no way up for the smoke, standing back does not help. Under a test's
+   * ceiling smoke cannot rise away, so only the walls and the roof hold it.
+   */
+  @GameTest(maxTicks = 200)
   public void sealedRoomFurnaceSmokesOnlyThatRoom(GameTestHelper helper) {
     light(helper);
     seal(helper);
     assertSmokeStaysIn(helper);
   }
 
-  @GameTest(skyAccess = true, maxTicks = 200)
+  @GameTest(maxTicks = 200)
   public void sealedRoomCampfireSmokesOnlyThatRoom(GameTestHelper helper) {
     seal(helper);
     helper.setBlock(FURNACE, Blocks.CAMPFIRE);
     assertSmokeStaysIn(helper);
   }
 
-  /** A closed door and a paned window are walls to smoke, and an upstairs room is another room. */
-  @GameTest(maxTicks = 200)
-  public void smokeStaysBehindAClosedDoorAPaneAndAFloor(GameTestHelper helper) {
+  /** Daylight through a skylight is no way out. */
+  @GameTest(skyAccess = true, maxTicks = 200)
+  public void skylightHoldsTheSmokeIn(GameTestHelper helper) {
+    light(helper);
     seal(helper);
-    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
-    BlockState door =
-        Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST);
-    helper.setBlock(new BlockPos(6, 2, 2), door);
-    helper.setBlock(new BlockPos(6, 3, 2), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
-    helper.setBlock(
-        new BlockPos(3, 3, 4),
-        Blocks.GLASS_PANE
-            .defaultBlockState()
-            .setValue(IronBarsBlock.EAST, true)
-            .setValue(IronBarsBlock.WEST, true));
+    for (BlockPos pos : BlockPos.betweenClosed(3, 5, 1, 5, 5, 3)) {
+      helper.setBlock(pos.immutable(), Blocks.GLASS);
+    }
     assertSmokeStaysIn(helper);
   }
 
-  /** An open door lets the smoke through to the next room. */
-  @GameTest(maxTicks = 200)
-  public void smokePassesAnOpenDoor(GameTestHelper helper) {
-    seal(helper);
-    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+  private static void door(GameTestHelper helper, boolean open) {
     BlockState door =
         Blocks.OAK_DOOR
             .defaultBlockState()
             .setValue(DoorBlock.FACING, Direction.EAST)
-            .setValue(DoorBlock.OPEN, true);
+            .setValue(DoorBlock.OPEN, open);
     helper.setBlock(new BlockPos(6, 2, 2), door);
     helper.setBlock(new BlockPos(6, 3, 2), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+  }
+
+  @GameTest(maxTicks = 200)
+  public void closedDoorHoldsTheSmokeIn(GameTestHelper helper) {
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+    door(helper, false);
+    assertSmokeStaysIn(helper);
+  }
+
+  @GameTest(maxTicks = 200)
+  public void panedWindowHoldsTheSmokeIn(GameTestHelper helper) {
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+    helper.setBlock(
+        new BlockPos(6, 3, 2),
+        Blocks.GLASS_PANE
+            .defaultBlockState()
+            .setValue(IronBarsBlock.NORTH, true)
+            .setValue(IronBarsBlock.SOUTH, true));
+    assertSmokeStaysIn(helper);
+  }
+
+  @GameTest(maxTicks = 200)
+  public void openDoorLetsTheSmokeIntoTheNextRoom(GameTestHelper helper) {
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+    door(helper, true);
     helper.setBlock(new BlockPos(7, 1, 2), Blocks.STONE);
-    for (BlockPos pos : BlockPos.betweenClosed(7, 4, 1, 7, 4, 3)) {
-      helper.setBlock(pos.immutable(), Blocks.STONE);
-    }
     LivingEntity next = villager(helper, 7.5, 2, 2.5);
     helper.runAfterDelay(
         60,
         () -> {
           helper.assertTrue(smoked(next), "no smoke through an open door");
+          helper.succeed();
+        });
+  }
+
+  @GameTest(skyAccess = true, maxTicks = 200)
+  public void smokeFromAnOpenDoorRisesAway(GameTestHelper helper) {
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+    door(helper, true);
+    assertSmokeStaysIn(helper);
+  }
+
+  /** Smoky Firewood lets furnace smoke rise through slabs, to gather under the next roof. */
+  @GameTest(maxTicks = 200)
+  public void slabFloorKeepsSmokeFromTheRoomUpstairs(GameTestHelper helper) {
+    light(helper);
+    seal(helper);
+    for (BlockPos pos : BlockPos.betweenClosed(1, 5, 1, 5, 5, 3)) {
+      helper.setBlock(pos.immutable(), Blocks.OAK_SLAB);
+      helper.setBlock(pos.above(2), Blocks.STONE);
+    }
+    LivingEntity inside = villager(helper, 4.5, 2, 2.5);
+    LivingEntity upstairs = helper.spawnWithNoFreeWill(EntityType.CHICKEN, new Vec3(3.5, 5.5, 2.5));
+    helper.runAfterDelay(
+        60,
+        () -> {
+          helper.assertTrue(smoked(inside), "no smoke inside the room");
+          helper.assertFalse(smoked(upstairs), "smoke through a slab floor");
           helper.succeed();
         });
   }
@@ -277,7 +322,7 @@ public final class FixesGameTest {
   }
 
   /** A furnace built into a wall, its top covered, smokes from its face and not out of its back. */
-  @GameTest(skyAccess = true, maxTicks = 200)
+  @GameTest(maxTicks = 200)
   public void furnaceInAWallSmokesFromItsFace(GameTestHelper helper) {
     light(helper);
     seal(helper);

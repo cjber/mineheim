@@ -1,6 +1,7 @@
 package dev.cjber.mineheimfixes;
 
 import com.firewood.registry.ModBlocks;
+import com.firewood.world.VentilationHelper;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Queue;
@@ -11,6 +12,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -21,19 +23,19 @@ public final class TrappedSmoke {
   private TrappedSmoke() {}
 
   /**
-   * The blocks inside the box that smoke reaches from the fire, or from where it gathers, without
-   * passing a wall. Under the open sky it rises away.
+   * The blocks inside the box that smoke reaches from the fire and its chimney without passing a
+   * wall. Under the open sky it rises away.
    */
-  public static Set<BlockPos> reach(Level level, AABB box, BlockPos burner, BlockPos gathered) {
-    Set<BlockPos> smoke = new HashSet<>();
+  public static Set<BlockPos> reach(
+      Level level, AABB box, BlockPos burner, VentilationHelper.SmokeFlowResult flow) {
+    Set<BlockPos> sources = new HashSet<>(flow.outletCaps());
     // A chimney that fails backs up into the room its fire is in.
-    smoke.add(mouth(level, burner));
-    // A cap pressed against a ceiling reports the ceiling's block.
-    if (!gathered.equals(burner)) {
-      boolean inCeiling = level.getBlockState(gathered).isSolidRender() && !isPipe(level, gathered);
-      smoke.add(inCeiling ? gathered.below() : gathered);
+    sources.add(mouth(level, burner));
+    // The end of a chimney with no cap. Any other blocked position is only the fire's own column.
+    if (flow.blockedPos() != null && isPipe(level, flow.blockedPos())) {
+      sources.add(flow.blockedPos());
     }
-    Set<BlockPos> sources = Set.copyOf(smoke);
+    Set<BlockPos> smoke = new HashSet<>(sources);
     Queue<BlockPos> queue = new ArrayDeque<>(sources);
     while (!queue.isEmpty()) {
       BlockPos from = queue.remove();
@@ -68,7 +70,12 @@ public final class TrappedSmoke {
 
   private static boolean enters(Level level, BlockPos pos, Direction.Axis axis) {
     // A pipe through a roof is not a hole in it.
-    return !isPipe(level, pos) && !bars(level, pos, axis) && !level.canSeeSky(pos);
+    return !isPipe(level, pos) && !bars(level, pos, axis) && !underOpenSky(level, pos);
+  }
+
+  /** Not {@code canSeeSky}, which looks through a skylight that still holds the smoke in. */
+  private static boolean underOpenSky(Level level, BlockPos pos) {
+    return pos.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
   }
 
   private static boolean isPipe(Level level, BlockPos pos) {
