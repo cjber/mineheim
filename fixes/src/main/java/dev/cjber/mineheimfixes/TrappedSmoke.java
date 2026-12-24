@@ -1,0 +1,102 @@
+package dev.cjber.mineheimfixes;
+
+import com.firewood.registry.ModBlocks;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Queue;
+import java.util.Set;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** Where the smoke of a fire with no way out can drift. */
+public final class TrappedSmoke {
+  private TrappedSmoke() {}
+
+  /**
+   * The blocks inside the box that smoke reaches from the fire, or from where it gathers, without
+   * passing a wall. Under the open sky it rises away.
+   */
+  public static Set<BlockPos> reach(Level level, AABB box, BlockPos burner, BlockPos gathered) {
+    Set<BlockPos> smoke = new HashSet<>();
+    // A chimney that fails backs up into the room its fire is in.
+    smoke.add(mouth(level, burner));
+    // A cap pressed against a ceiling reports the ceiling's block.
+    if (!gathered.equals(burner)) {
+      boolean inCeiling = level.getBlockState(gathered).isSolidRender() && !isPipe(level, gathered);
+      smoke.add(inCeiling ? gathered.below() : gathered);
+    }
+    Set<BlockPos> sources = Set.copyOf(smoke);
+    Queue<BlockPos> queue = new ArrayDeque<>(sources);
+    while (!queue.isEmpty()) {
+      BlockPos from = queue.remove();
+      // Smoke leaves a fire or a pipe's end on every side, whatever the block's shape.
+      boolean free = sources.contains(from) && (from.equals(burner) || isPipe(level, from));
+      for (Direction direction : Direction.values()) {
+        BlockPos to = from.relative(direction);
+        if (box.contains(to.getCenter())
+            && !smoke.contains(to)
+            && (free || !bars(level, from, direction.getAxis()))
+            && enters(level, to, direction.getAxis())) {
+          smoke.add(to);
+          queue.add(to);
+        }
+      }
+    }
+    return smoke;
+  }
+
+  /** A furnace built into a wall smokes from its face, not out of its back. */
+  private static BlockPos mouth(Level level, BlockPos burner) {
+    BlockState state = level.getBlockState(burner);
+    if (state.isSolidRender() && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
+      Direction facing = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
+      BlockPos front = burner.relative(facing);
+      if (!isPipe(level, front) && !bars(level, front, facing.getAxis())) {
+        return front;
+      }
+    }
+    return burner;
+  }
+
+  private static boolean enters(Level level, BlockPos pos, Direction.Axis axis) {
+    // A pipe through a roof is not a hole in it.
+    return !isPipe(level, pos) && !bars(level, pos, axis) && !level.canSeeSky(pos);
+  }
+
+  private static boolean isPipe(Level level, BlockPos pos) {
+    return ModBlocks.isSmokeNode(level.getBlockState(pos));
+  }
+
+  /**
+   * Whether the block leaves no gap along the axis: a full block, a closed door, a joined pane, or
+   * a slab from above and below.
+   */
+  private static boolean bars(Level level, BlockPos pos, Direction.Axis axis) {
+    BlockState state = level.getBlockState(pos);
+    VoxelShape shape = state.getCollisionShape(level, pos);
+    if (shape.isEmpty()) {
+      return false;
+    }
+    VoxelShape shadow = Shapes.empty();
+    for (AABB part : shape.toAabbs()) {
+      AABB stretched =
+          switch (axis) {
+            case X -> new AABB(0, part.minY, part.minZ, 1, part.maxY, part.maxZ);
+            case Y -> new AABB(part.minX, 0, part.minZ, part.maxX, 1, part.maxZ);
+            case Z -> new AABB(part.minX, part.minY, 0, part.maxX, part.maxY, 1);
+          };
+      // Fences and walls collide above their own block.
+      stretched = stretched.intersect(new AABB(0, 0, 0, 1, 1, 1));
+      shadow = Shapes.joinUnoptimized(shadow, Shapes.create(stretched), BooleanOp.OR);
+    }
+    return Block.isShapeFullBlock(shadow);
+  }
+}

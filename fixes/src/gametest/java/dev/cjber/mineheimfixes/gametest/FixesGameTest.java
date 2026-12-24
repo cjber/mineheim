@@ -5,6 +5,7 @@ import com.coolerpromc.experienceskills.skill.SkillManager;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -15,7 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FurnaceBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 
 /** The fixes against the pack's real mods in a real test world. */
@@ -162,10 +168,8 @@ public final class FixesGameTest {
         });
   }
 
-  /** The guide's warning: with no way up for the smoke, standing back does not help. */
-  @GameTest(maxTicks = 200)
-  public void sealedRoomFurnaceSmokesTheWholeRoom(GameTestHelper helper) {
-    light(helper);
+  /** A closed stone room, 7 by 5 by 5 outside, with its floor at the light's floor. */
+  private static void seal(GameTestHelper helper) {
     for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 6, 5, 4)) {
       boolean shell =
           pos.getX() == 0
@@ -178,12 +182,112 @@ public final class FixesGameTest {
         helper.setBlock(pos.immutable(), Blocks.STONE);
       }
     }
-    LivingEntity back = bystander(helper, 2.0);
+  }
+
+  private static LivingEntity villager(GameTestHelper helper, double x, double y, double z) {
+    return helper.spawnWithNoFreeWill(EntityType.VILLAGER, new Vec3(x, y, z));
+  }
+
+  /** Smoke reaches the one inside, and neither the one on the roof nor the one past the wall. */
+  private static void assertSmokeStaysIn(GameTestHelper helper) {
+    helper.setBlock(new BlockPos(7, 1, 2), Blocks.STONE);
+    LivingEntity inside = villager(helper, 4.5, 2, 2.5);
+    LivingEntity roof = villager(helper, 4.5, 6, 2.5);
+    LivingEntity beyond = villager(helper, 7.5, 2, 2.5);
     helper.runAfterDelay(
         60,
         () -> {
-          helper.assertTrue(smoked(back), "no smoke across a sealed room");
+          helper.assertTrue(smoked(inside), "no smoke inside the room");
+          helper.assertFalse(smoked(roof), "smoke through the roof");
+          helper.assertFalse(smoked(beyond), "smoke through the wall");
           helper.succeed();
         });
+  }
+
+  /** The guide's warning: with no way up for the smoke, standing back does not help. */
+  @GameTest(skyAccess = true, maxTicks = 200)
+  public void sealedRoomFurnaceSmokesOnlyThatRoom(GameTestHelper helper) {
+    light(helper);
+    seal(helper);
+    assertSmokeStaysIn(helper);
+  }
+
+  @GameTest(skyAccess = true, maxTicks = 200)
+  public void sealedRoomCampfireSmokesOnlyThatRoom(GameTestHelper helper) {
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+    assertSmokeStaysIn(helper);
+  }
+
+  /** A closed door and a paned window are walls to smoke, and an upstairs room is another room. */
+  @GameTest(maxTicks = 200)
+  public void smokeStaysBehindAClosedDoorAPaneAndAFloor(GameTestHelper helper) {
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+    BlockState door =
+        Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.EAST);
+    helper.setBlock(new BlockPos(6, 2, 2), door);
+    helper.setBlock(new BlockPos(6, 3, 2), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+    helper.setBlock(
+        new BlockPos(3, 3, 4),
+        Blocks.GLASS_PANE
+            .defaultBlockState()
+            .setValue(IronBarsBlock.EAST, true)
+            .setValue(IronBarsBlock.WEST, true));
+    assertSmokeStaysIn(helper);
+  }
+
+  /** An open door lets the smoke through to the next room. */
+  @GameTest(maxTicks = 200)
+  public void smokePassesAnOpenDoor(GameTestHelper helper) {
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.CAMPFIRE);
+    BlockState door =
+        Blocks.OAK_DOOR
+            .defaultBlockState()
+            .setValue(DoorBlock.FACING, Direction.EAST)
+            .setValue(DoorBlock.OPEN, true);
+    helper.setBlock(new BlockPos(6, 2, 2), door);
+    helper.setBlock(new BlockPos(6, 3, 2), door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+    helper.setBlock(new BlockPos(7, 1, 2), Blocks.STONE);
+    for (BlockPos pos : BlockPos.betweenClosed(7, 4, 1, 7, 4, 3)) {
+      helper.setBlock(pos.immutable(), Blocks.STONE);
+    }
+    LivingEntity next = villager(helper, 7.5, 2, 2.5);
+    helper.runAfterDelay(
+        60,
+        () -> {
+          helper.assertTrue(smoked(next), "no smoke through an open door");
+          helper.succeed();
+        });
+  }
+
+  /** A chimney with no cap still smokes the room its fire is in, and not the roof around it. */
+  @GameTest(skyAccess = true, maxTicks = 200)
+  public void uncappedChimneySmokesOnlyItsRoom(GameTestHelper helper) {
+    light(helper);
+    seal(helper);
+    Block pipe =
+        BuiltInRegistries.BLOCK.getValue(
+            Identifier.fromNamespaceAndPath("firewood", "metal_smoke_pipe"));
+    for (int y = 3; y <= 6; y++) {
+      helper.setBlock(new BlockPos(2, y, 2), pipe);
+    }
+    assertSmokeStaysIn(helper);
+  }
+
+  /** A furnace built into a wall, its top covered, smokes from its face and not out of its back. */
+  @GameTest(skyAccess = true, maxTicks = 200)
+  public void furnaceInAWallSmokesFromItsFace(GameTestHelper helper) {
+    light(helper);
+    seal(helper);
+    helper.setBlock(FURNACE, Blocks.AIR);
+    BlockPos wall = new BlockPos(6, 2, 2);
+    helper.setBlock(
+        wall, Blocks.FURNACE.defaultBlockState().setValue(FurnaceBlock.FACING, Direction.WEST));
+    FurnaceBlockEntity furnace = helper.getBlockEntity(wall, FurnaceBlockEntity.class);
+    furnace.setItem(0, new ItemStack(Items.RAW_IRON, 8));
+    furnace.setItem(1, new ItemStack(Items.COAL, 8));
+    assertSmokeStaysIn(helper);
   }
 }
