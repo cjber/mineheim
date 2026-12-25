@@ -86,6 +86,10 @@ Two islands across open sea, seen from above with the cog under sail between the
 
 The further you go, the harder the wilds hit. In the Black Forest hostile mobs have a quarter more health than in the Meadows; by the Plains they have twice as much and deal 60% more damage. Some carry one or two stars, shown beside their name when you look at them. A starred mob is bigger, takes two or three times the punishment, hits harder and drops more. Mobs from spawners never have stars.
 
+![A two-star Revenant in a dark spruce forest at nightfall, a smaller one without stars behind it, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-19-stars.png)
+
+Two stars in the Black Forest: three times the health and twice the damage of its companion.
+
 ## Ores by biome
 
 Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore.
