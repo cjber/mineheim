@@ -29,6 +29,10 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -139,6 +143,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("portal")) {
       portal();
     }
+    if (scene("smithy")) {
+      smithy();
+    }
 
     shaders(true);
     if (scene("homestead")) {
@@ -154,6 +161,12 @@ public class Captures implements FabricClientGameTest {
     }
     if (scene("grave")) {
       grave();
+    }
+    if (scene("stars")) {
+      stars();
+    }
+    if (scene("altar")) {
+      altar();
     }
     if (scene("gates")) {
       gates();
@@ -177,10 +190,10 @@ public class Captures implements FabricClientGameTest {
     }
   }
 
-  /** Whether a scene runs: all of them, or only the one named by CAPTURE_ONLY while iterating. */
+  /** Whether a scene runs: all of them, or only those named by CAPTURE_ONLY, split by commas. */
   private static boolean scene(String name) {
     String only = System.getenv("CAPTURE_ONLY");
-    return only == null || only.isEmpty() || only.equals(name);
+    return only == null || only.isEmpty() || List.of(only.split(",")).contains(name);
   }
 
   /** A wide view of the homestead without the HUD. */
@@ -768,6 +781,112 @@ public class Captures implements FabricClientGameTest {
     view("15-portals", 12300, x - 7, y + 2, z + 4, x + 1.5, y + 1.9, z + 1.6);
   }
 
+  /** A worn sword on the forge with the iron for its next level, then the smithy at dusk. */
+  private void smithy() {
+    server.runOnServer(s -> new Homestead(s).smithy());
+    run("kill @e[type=item]");
+    BlockPos forge =
+        new BlockPos(Homestead.SMITHY + 4, Homestead.FLOOR + 1, Homestead.SMITHY_BACK + 1);
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "time set 12300",
+        look(forge.getX() + 0.5, forge.getY(), forge.getZ() + 2.5,
+            forge.getX() + 0.5, forge.getY() + 0.8, forge.getZ() + 0.5),
+        "item replace entity @a hotbar.0 with iron_ingot 9",
+        "item replace entity @a hotbar.1 with copper_ingot 14",
+        "item replace entity @a hotbar.2 with bow[damage=120]",
+        "item replace entity @a hotbar.3 with torch 32");
+    settle(40);
+    context.getInput().pressKey(options -> options.keyUse);
+    context.waitTicks(10);
+    server.runOnServer(
+        s ->
+            s.getPlayerList().getPlayers().getFirst().containerMenu.getSlot(0).set(sword()));
+    context.waitTicks(10);
+    shot("17-forge", true, 1919, 420);
+    context.setScreen(() -> null);
+
+    shaders(true);
+    double x = forge.getX();
+    double y = forge.getY();
+    double z = forge.getZ();
+    view("16-smithy", 12300, x - 3, y + 1.6, z + 15, x + 2, y + 3.8, z + 4);
+    cart();
+  }
+
+  /** A hand cart of ore, hitched with H and pulled from the longhouse door to the smithy. */
+  private void cart() {
+    int y = Homestead.FLOOR + 1;
+    double z = Homestead.RIDGE + 0.5;
+    dress();
+    run(
+        "gamemode survival @a",
+        "item replace entity @a weapon.mainhand with air",
+        "item replace entity @a weapon.offhand with air",
+        "time set 12200",
+        "summon usefulcarts:hand_cart %s %d %s {Rotation:[90f,0f],WoodType:spruce,Items:[%s]}"
+            .formatted(Homestead.WEST - 2.5, y, z, cartload()),
+        look(Homestead.WEST - 4.5, y, z, Homestead.SMITHY, y + EYE_HEIGHT, z));
+    settle(20);
+    context.getInput().pressKey(GLFW.GLFW_KEY_H);
+    context.waitTicks(5);
+    // Walked to a spot, not for a time: the player's speed depends on food and rest.
+    context.getInput().holdKey(options -> options.keyUp);
+    for (int tick = 0; cartX() > Homestead.SMITHY + 1.8; tick++) {
+      if (tick == 200) {
+        throw new AssertionError("the hand cart did not follow the player to the smithy");
+      }
+      context.waitTicks(1);
+    }
+    context.getInput().releaseKey(options -> options.keyUp);
+    context.waitTicks(10);
+    // Turned aside, so the cart shows past the player's shoulder.
+    context.runOnClient(
+        mc -> {
+          mc.player.setYRot(35);
+          mc.player.setXRot(-15);
+          mc.options.fov().set(54);
+        });
+    camera(CameraType.THIRD_PERSON_FRONT);
+    run("attribute @p camera_distance base set 5");
+    drawn();
+    shot("18-cart", false);
+    run("attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+    context.getInput().pressKey(GLFW.GLFW_KEY_H);
+    run("kill @e[type=usefulcarts:hand_cart]", "kill @e[type=item]");
+  }
+
+  /** Blocks of raw iron and coal in every slot of a hand cart. */
+  private static String cartload() {
+    List<String> slots = new ArrayList<>();
+    for (int slot = 0; slot < 27; slot++) {
+      String block = slot % 3 == 2 ? "coal_block" : "raw_iron_block";
+      slots.add("{Slot:%db,id:%s,count:64}".formatted(slot, block));
+    }
+    return String.join(",", slots);
+  }
+
+  private double cartX() {
+    return server.computeOnServer(
+        s -> {
+          for (Entity entity : s.overworld().getAllEntities()) {
+            if (EntityType.getKey(entity.getType()).getPath().equals("hand_cart")) {
+              return entity.getX();
+            }
+          }
+          throw new AssertionError("no hand cart");
+        });
+  }
+
+  /** An iron sword worn down to a third. */
+  private static ItemStack sword() {
+    ItemStack sword = new ItemStack(Items.IRON_SWORD);
+    sword.setDamageValue(sword.getMaxDamage() * 2 / 3);
+    return sword;
+  }
+
   /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */
   private void portal() {
     BlockPos site = ring();
@@ -806,10 +925,7 @@ public class Captures implements FabricClientGameTest {
     int z = site.getZ();
     // Fell the trees inside the ring, then raise standing stones around the portal, open on the
     // side the camera looks from.
-    run(
-        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
-        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
-        "kill @e[type=item]");
+    fell(site, 9);
     // Frostiful's glowing sun lichen on the rocks around the clearing reads as lava beside the
     // portal.
     run(f(x - 14, y - 2, z - 14, x + 14, y + 8, z + 14, "air replace #frostiful:sun_lichens"));
@@ -828,6 +944,19 @@ public class Captures implements FabricClientGameTest {
           s(sx, sy + height + 1, sz, "mossy_cobblestone_wall"));
     }
     return site;
+  }
+
+  /** Clears every tree within a square around a spot. */
+  private void fell(BlockPos site, int radius) {
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    for (String part : List.of("logs", "leaves")) {
+      run(
+          f(x - radius, y + 1, z - radius, x + radius, y + 40, z + radius,
+              "air replace #minecraft:" + part));
+    }
+    run("kill @e[type=item]");
   }
 
   /**
@@ -947,6 +1076,89 @@ public class Captures implements FabricClientGameTest {
     shot("9-grave", true);
   }
 
+  /** A two-star revenant and its plain companion coming through the spruce at nightfall. */
+  private void stars() {
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2955, 1745, 5, false));
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    // Trees and plants would stand between the player and the mob.
+    fell(site, 5);
+    run(
+        "time set 12700",
+        "gamemode survival @a",
+        "clear @a",
+        f(x - 3, y + 1, z - 3, x + 3, y + 4, z + 5, "air replace #minecraft:replaceable"),
+        f(x - 3, y + 1, z - 3, x + 3, y + 4, z + 5, "air replace #minecraft:flowers"),
+        "item replace entity @a hotbar.0 with iron_axe",
+        "item replace entity @a hotbar.1 with bread 7",
+        "item replace entity @a hotbar.2 with torch 24",
+        "item replace entity @a weapon.offhand with shield",
+        s(x + 2, top(x + 2, z + 1) + 1, z + 1, "lantern"),
+        look(x + 0.5, top(x, z + 4) + 1, z + 4.5, x + 0.5, y + 2.2, z + 0.5));
+    dress();
+    select(0);
+    run(revenant(x + 0.5, y + 1, z + 0.5, 2), revenant(x - 2.5, top(x - 3, z - 3) + 1, z - 2.5, 0));
+    context.runOnClient(mc -> mc.options.fov().set(60));
+    drawn();
+    shot("19-stars", true);
+    run("kill @e[type=graveyard:revenant]");
+  }
+
+  /**
+   * The Meadows altar as the world grows it, in the woods north of the homestead, then Skovhorn
+   * called up beside its stone.
+   */
+  private void altar() {
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2985, 1695, 8, false));
+    run(
+        "place structure mineheim_wilds:meadows_altar %d %d %d"
+            .formatted(site.getX(), site.getY(), site.getZ()));
+    BlockPos stone = server.computeOnServer(s -> offeringStone(s.overworld(), site));
+    double x = stone.getX() + 0.5;
+    int y = stone.getY();
+    double z = stone.getZ() + 0.5;
+    fell(stone.below(), 14);
+    run("kill @e[type=item]");
+    view("21-altar", 12300, x - 9, y + 3.5, z + 13, x, y + 1.5, z);
+
+    double standX = x + 0.5;
+    double standZ = z + 7;
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "summon mineheim_wilds:skovhorn %s %d %s {NoAI:1b,PersistenceRequired:1b,Rotation:[-20f,0f]}"
+            .formatted(x - 1.5, y, z + 1.5),
+        look(standX, top((int) standX, (int) standZ) + 1, standZ, x - 1.5, y + 2, z + 1.5));
+    dress();
+    run("item replace entity @a hotbar.0 with iron_axe", "item replace entity @a hotbar.1 with bow");
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    context.runOnClient(mc -> mc.options.fov().set(60));
+    drawn();
+    shot("20-skovhorn", true);
+    camera(CameraType.FIRST_PERSON);
+    run("kill @e[type=mineheim_wilds:skovhorn]");
+  }
+
+  /** The offering stone of the altar grown within a chunk or two of a spot. */
+  private static BlockPos offeringStone(ServerLevel level, BlockPos near) {
+    for (BlockPos pos : BlockPos.withinManhattan(near, 40, 24, 40)) {
+      if (level.getBlockState(pos).getBlock().getDescriptionId().endsWith(".offering_stone")) {
+        return pos.immutable();
+      }
+    }
+    throw new AssertionError("no altar was grown near " + near);
+  }
+
+  /** Standing still and facing south, with the stars a wild one has to roll for. */
+  private static String revenant(double x, int y, double z, int stars) {
+    return "summon graveyard:revenant %s %d %s {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f],"
+            .formatted(x, y, z)
+        + "\"fabric:attachments\":{\"mineheim_wilds:danger\":{tier:\"black_forest\",stars:%d}}}"
+            .formatted(stars);
+  }
+
   /** Freezing in a snowstorm on the way back to the longhouse door, seen from behind. */
   private void cold() {
     int west = Homestead.WEST;
@@ -960,7 +1172,9 @@ public class Captures implements FabricClientGameTest {
               + " minecraft:snowy_taiga");
     }
     server.runOnServer(s -> snow(s.overworld(), west - 30, ridge - 12, west - 3, ridge + 12));
-    int ground = top(west - 17, ridge + 2);
+    double x = west - 6.5;
+    double z = ridge + 1.5;
+    int ground = standGround((int) Math.floor(x), (int) Math.floor(z));
     run(
         f(
             west - 24,
@@ -984,26 +1198,18 @@ public class Captures implements FabricClientGameTest {
         "item replace entity @a hotbar.7 with torch 32",
         "attribute @p camera_distance base set 4",
         // Aimed past the door's south side, so the lit door shows beside the player.
-        look(west - 16.5, ground + 1, ridge + 2.5, west + 0.5, Homestead.FLOOR + 2, ridge + 5.5));
+        look(x, ground + 1, z, west + 0.5, Homestead.FLOOR + 2, ridge + 3.5));
     dress();
     select(0);
     camera(CameraType.THIRD_PERSON_BACK);
     shaders(true);
-    context.runOnClient(
-        mc -> {
-          mc.options.fov().set(70);
-          // Up the bank's steps without stopping.
-          mc.options.autoJump().set(true);
-        });
+    context.runOnClient(mc -> mc.options.fov().set(70));
     drawn();
     run("thermoo temperature set @a -6000");
     // Frostiful's advancement toast covers the effect icons for a few seconds.
     settle(140);
     run("thermoo temperature set @a -6000");
-    // Walking only while the shot settles, so the player is still well short of the door.
-    context.getInput().holdKey(options -> options.keyUp);
     shot("8-cold", true);
-    context.getInput().releaseKey(options -> options.keyUp);
   }
 
   /** Two layers of snow on the open ground of an area. */

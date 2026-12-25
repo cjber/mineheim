@@ -158,7 +158,7 @@ public final class ForgeGameTest {
   }
 
   @GameTest
-  public void everyKindOfGearIsTaken(GameTestHelper helper) {
+  public void everyKindOfGearCanBeUpgraded(GameTestHelper helper) {
     Stream.of(
             Items.WOODEN_SWORD,
             Items.STONE_PICKAXE,
@@ -176,10 +176,28 @@ public final class ForgeGameTest {
             Items.TRIDENT,
             Items.MACE)
         .forEach(item ->
-            helper.assertTrue(UpgradeCost.accepts(new ItemStack(item)), item + " is taken"));
-    Stream.of(Items.DIRT, Items.IRON_INGOT, Items.ELYTRA, Items.SHEARS, Items.FISHING_ROD)
-        .forEach(item ->
-            helper.assertFalse(UpgradeCost.accepts(new ItemStack(item)), item + " is not taken"));
+            helper.assertTrue(
+                UpgradeCost.next(new ItemStack(item)).isPresent(), item + " can be upgraded"));
+    helper.succeed();
+  }
+
+  @GameTest
+  public void otherThingsThatWearOutAreOnlyRepaired(GameTestHelper helper) {
+    Player player = player(helper);
+    player.getAbilities().instabuild = true;
+    for (Item item :
+        List.of(
+            Items.SHEARS, Items.FISHING_ROD, Items.FLINT_AND_STEEL, Items.BRUSH, Items.ELYTRA)) {
+      ItemStack worn = new ItemStack(item);
+      worn.setDamageValue(5);
+      ForgeMenu menu = openWith(helper, player, worn);
+      helper.assertTrue(menu.getSlot(WORKPIECE).mayPlace(worn), item + " goes in");
+      helper.assertFalse(menu.clickMenuButton(player, 2), item + " is not upgraded");
+      helper.assertTrue(menu.clickMenuButton(player, ForgeMenu.REPAIR), item + " is repaired");
+      helper.assertValueEqual(menu.workpiece().getDamageValue(), 0, item + " damage");
+    }
+    helper.assertFalse(
+        open(helper, player).getSlot(WORKPIECE).mayPlace(new ItemStack(Items.DIRT)), "dirt");
     helper.succeed();
   }
 

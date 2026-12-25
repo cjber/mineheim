@@ -35,6 +35,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
@@ -220,6 +221,35 @@ public final class DangerGameTest {
       natural.discard();
     }
     helper.assertTrue(naturalStars > 0, "the same place gives stars to natural spawns");
+    helper.succeed();
+  }
+
+  /** The Nether has no tiers, so its spawners leave no mark that would tell their mobs apart. */
+  @GameTest
+  public void mobsThroughAPortalOrCalledForHelpHaveNoStars(GameTestHelper helper) {
+    Surface.set(helper, Biomes.DESERT);
+    ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+    nether.getChunk(0, 0);
+    for (int i = 0; i < 50; i++) {
+      Mob blaze = EntityType.BLAZE.create(nether, EntitySpawnReason.SPAWNER);
+      blaze.snapTo(8, 100, 8, 0, 0);
+      nether.addFreshEntity(blaze);
+      Entity arrived =
+          blaze.teleport(
+              new TeleportTransition(
+                  helper.getLevel(),
+                  helper.absoluteVec(SPOT),
+                  Vec3.ZERO,
+                  0,
+                  0,
+                  TeleportTransition.DO_NOTHING));
+      assertMark(helper, arrived, Tier.PLAINS, 0, "a blaze from the Nether");
+      arrived.discard();
+
+      Mob called = spawnUnmarked(helper, EntityType.ZOMBIE, EntitySpawnReason.REINFORCEMENT);
+      assertMark(helper, called, Tier.PLAINS, 0, "a zombie called for help");
+      called.discard();
+    }
     helper.succeed();
   }
 

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "minecraft:iron_pickaxe",
+  "addition": "mineheim_wilds:bog_eye",
+  "result": {
+    "id": "mineheim_wilds:bog_iron_pickaxe"
+  }
+}

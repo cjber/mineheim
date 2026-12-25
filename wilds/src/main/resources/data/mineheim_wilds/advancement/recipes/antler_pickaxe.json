@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "mineheim_wilds:antler_pickaxe"
+      }
+    },
+    "has_hard_antler": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mineheim_wilds:hard_antler"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hard_antler"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mineheim_wilds:antler_pickaxe"
+    ]
+  }
+}

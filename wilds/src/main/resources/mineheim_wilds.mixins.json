@@ -5,11 +5,17 @@
 	"mixins": [
 		"AmphibiousNodeEvaluatorMixin",
 		"FarmlandBlockMixin",
+		"LeavesBlockMixin",
 		"LivingEntityMixin",
 		"MobAccessor",
+		"OreDropsMixin",
 		"PathNavigationMixin",
 		"PlayerMixin",
+		"PowerMixin",
+		"PowerPlayerMixin",
 		"ProjectileMixin",
+		"ServerLevelAccessor",
+		"StructureCheckAccessor",
 		"TurtleEggBlockMixin"
 	],
 	"client": [

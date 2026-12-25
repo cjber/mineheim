@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:needs_diamond_tool",
+    "#minecraft:needs_iron_tool",
+    "#mineheim_wilds:needs_rooted_tool",
+    "#mineheim_wilds:needs_bog_iron_tool",
+    "#mineheim_wilds:needs_frost_tool"
+  ]
+}

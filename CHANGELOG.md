@@ -8,9 +8,18 @@ All notable changes to this pack are documented here. The format follows
 ### Added
 
 - Wooden portals: craft two from logs and an ender pearl, give them the same name, and step from one to the other. Metal still has to go by ship.
-- A smith's forge, made from copper, logs and stone. It repairs tools, weapons, armour and shields for free, and upgrades them to level 4 for more damage, armour and durability.
+- A smith's forge, made from copper, logs and stone. It repairs anything that wears out for free, and upgrades weapons, tools, armour and shields to level 4 for more damage, armour and durability.
 - Useful Carts: a hand cart you pull yourself, and supply carts and wagons for a horse. H hitches and lets go. A cart is left behind when its puller goes through a portal, so it cannot carry metal past one.
 - Hostile mobs grow stronger with each tier of biomes, from the Meadows to the Plains. Some carry one or two stars: they are bigger, tougher, hit harder and drop more.
+- Five bosses, one for each tier: Skovhorn, Rotvid, Mosekong, Isgrim and Solbrand. Each has an altar in its own land and rises when you lay the right offering on the stone.
+- The carved rune, made from stone and flint, flies towards the altar of the next boss.
+- Antler, Rooted, Bog Iron and Frost pickaxes, made from what the bosses drop.
+- Boss trophies: hang one and use it to take that boss's power, then press B to call on it for five minutes.
+- A smithing table can be made from copper ingots.
+
+### Changed
+
+- Copper, iron, gold, emerald, diamond, redstone and lapis ores now need the pickaxe made from the last tier's boss. Iron and diamond pickaxes no longer mine them.
 
 ## [1.3.0] - 2026-12-25
 

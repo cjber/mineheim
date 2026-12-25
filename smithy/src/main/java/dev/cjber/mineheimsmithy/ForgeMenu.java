@@ -39,7 +39,7 @@ public final class ForgeMenu extends AbstractContainerMenu {
         new Slot(workpiece, 0, 17, 32) {
           @Override
           public boolean mayPlace(ItemStack stack) {
-            return UpgradeCost.accepts(stack);
+            return stack.isDamageableItem();
           }
 
           @Override
@@ -57,7 +57,7 @@ public final class ForgeMenu extends AbstractContainerMenu {
   @Override
   public boolean clickMenuButton(Player player, int button) {
     ItemStack stack = workpiece();
-    if (!UpgradeCost.accepts(stack)) {
+    if (!stack.isDamageableItem()) {
       return false;
     }
     return button == REPAIR ? repair(stack) : upgrade(player, stack, button);
@@ -96,7 +96,7 @@ public final class ForgeMenu extends AbstractContainerMenu {
     boolean moved;
     if (index < INVENTORY_START) {
       moved = moveItemStackTo(stack, INVENTORY_START, END, true);
-    } else if (workpiece().isEmpty() && UpgradeCost.accepts(stack)) {
+    } else if (workpiece().isEmpty() && stack.isDamageableItem()) {
       moved = moveItemStackTo(stack, 0, INVENTORY_START, false);
     } else if (index < HOTBAR_START) {
       moved = moveItemStackTo(stack, HOTBAR_START, END, false);
