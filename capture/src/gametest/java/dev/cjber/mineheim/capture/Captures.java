@@ -776,8 +776,9 @@ public class Captures implements FabricClientGameTest {
   /** A worn sword on the forge with the iron for its next level, then the smithy at dusk. */
   private void smithy() {
     server.runOnServer(s -> new Homestead(s).smithy());
+    run("kill @e[type=item]");
     BlockPos forge =
-        new BlockPos(Homestead.SMITHY + 3, Homestead.FLOOR + 1, Homestead.SMITHY_BACK + 1);
+        new BlockPos(Homestead.SMITHY + 4, Homestead.FLOOR + 1, Homestead.SMITHY_BACK + 1);
     run(
         "gamemode survival @a",
         "clear @a",
@@ -799,9 +800,10 @@ public class Captures implements FabricClientGameTest {
     context.setScreen(() -> null);
 
     shaders(true);
-    double x = forge.getX() + 0.5;
-    double z = forge.getZ() + 0.5;
-    view("16-smithy", 12500, x - 5.5, forge.getY() + 1.6, z + 8, x + 1.2, forge.getY() + 1.4, z);
+    double x = forge.getX();
+    double y = forge.getY();
+    double z = forge.getZ();
+    view("16-smithy", 12300, x - 3, y + 1.6, z + 15, x + 2, y + 3.8, z + 4);
   }
 
   /** An iron sword worn down to a third. */
