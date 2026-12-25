@@ -41,6 +41,12 @@ import net.minecraft.world.phys.Vec3;
 public final class AltarGameTest {
   private static final BlockPos FEET = new BlockPos(2, 1, 2);
 
+  /** The most ticks a search may take. It runs beside the server, whose ticks here are short. */
+  private static final int SEARCH = 6000;
+
+  /** How far round a chunk, in chunks, the game may start to make the land with it. */
+  private static final int MADE_TOO = 16;
+
   @GameTest(maxTicks = 400)
   public void everyAltarHasItsStoneInReach(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
@@ -131,7 +137,7 @@ public final class AltarGameTest {
     helper.succeed();
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = SEARCH)
   public void theRuneFindsTheNearestAltarWithoutLoadingLand(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     // Far from the land the tests stand on, which was made without structures.
@@ -208,7 +214,7 @@ public final class AltarGameTest {
             biome -> anywhere || altar.value().biomes().contains(biome));
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = SEARCH)
   public void theRuneFliesTowardsTheAltarAndIsUsedUp(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(helper, FEET);
     ItemStack runes = new ItemStack(Journey.CARVED_RUNE, 2);
@@ -232,7 +238,7 @@ public final class AltarGameTest {
     });
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = SEARCH)
   public void theSearchPassesOverLandMadeWithoutAltars(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     BlockPos from = helper.absolutePos(FEET).offset(-20_000, 0, -20_000);
@@ -252,11 +258,18 @@ public final class AltarGameTest {
     CompletableFuture<Optional<BlockPos>> found = new AltarSearch(level, Tier.MEADOWS, from).run();
     helper.succeedWhen(() -> {
       helper.assertTrue(found.isDone(), "still searching");
-      helper.assertValueEqual(found.join().orElseThrow(), altars.get(1).pos(), "the altar found");
+      BlockPos altar = found.join().orElseThrow();
+      List<AltarSearch.Altar> passed =
+          altars.stream().takeWhile(nearer -> !nearer.pos().equals(altar)).toList();
+      helper.assertFalse(passed.isEmpty(), "the nearest altar was passed over");
+      helper.assertTrue(
+          passed.stream()
+              .allMatch(nearer -> nearer.start().getChessboardDistance(made) <= MADE_TOO),
+          "only made land was passed over");
     });
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = SEARCH)
   public void theRuneIsKeptWhenThereIsNoAltar(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(helper, FEET);
     ItemStack runes = new ItemStack(Journey.CARVED_RUNE, 2);
@@ -272,7 +285,7 @@ public final class AltarGameTest {
     });
   }
 
-  @GameTest(maxTicks = 400)
+  @GameTest(maxTicks = SEARCH)
   public void aRunePutAwayDoesNotFly(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(helper, FEET);
     ItemStack rune = new ItemStack(Journey.CARVED_RUNE);

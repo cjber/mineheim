@@ -103,6 +103,8 @@ public class Captures implements FabricClientGameTest {
             mc.options.simulationDistance().set(8);
             mc.options.entityDistanceScaling().set(5.0);
             mc.options.bobView().set(false);
+            // The view would widen with the walking speed the skills scene gives.
+            mc.options.fovEffectScale().set(0.0);
             // The server sends only as many chunks as the client last told it to.
             mc.options.broadcastOptions();
           });
@@ -858,7 +860,10 @@ public class Captures implements FabricClientGameTest {
     woodenPortal(x, y, z, "Homestead");
     woodenPortal(x, y, z - 40, "Homestead");
     settle(60);
-    run("kill @e[type=item]");
+    run(
+        "kill @e[type=item]",
+        // The smith, who stands in the way.
+        "kill @e[type=mannequin,x=%d,y=%d,z=%d,distance=..5]".formatted(x - 7, y, z + 4));
     view("15-portals", 12300, x - 7, y + 2, z + 4, x + 1.5, y + 1.9, z + 1.6);
   }
 
@@ -1221,16 +1226,18 @@ public class Captures implements FabricClientGameTest {
           for (int i = 0; i < raiders.size(); i++) {
             double[] spot = spots[i % spots.length];
             Mob mob = raiders.get(i);
-            mob.snapTo(x + spot[0], y, z + spot[1], -90, 0);
-            mob.setYHeadRot(-90);
-            mob.setYBodyRot(-90);
+            // The bearer is turned a little, to show the banner.
+            float yaw = i == 0 ? -40 : -90;
+            mob.snapTo(x + spot[0], y, z + spot[1], yaw, 0);
+            mob.setYHeadRot(yaw);
+            mob.setYBodyRot(yaw);
           }
           Homestead homestead = new Homestead(s);
           homestead.raider(x - 2.9, y, z + 1.4, 90, "iron", "iron_axe");
           homestead.raider(x - 2.4, y, z - 0.9, 90, "chainmail", "iron_axe");
         });
     run("kill @e[type=item]", "kill @e[type=arrow]");
-    view("22-raid", time, x - 5.5, y + 2.4, z + 9.5, x - 5.5, y + 1.6, z);
+    view("22-raid", time, x - 5.5, y + 2.6, z + 8.5, x - 5.5, y + 1.7, z);
     run("mineheim raid stop", "kill @e[tag=raider]");
     server.runOnServer(s -> new Homestead(s).raiders());
   }
