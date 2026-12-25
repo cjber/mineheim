@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smoking",
+  "category": "food",
+  "cookingtime": 100,
+  "experience": 0.35,
+  "ingredient": "mineheim_wilds:serpent_meat",
+  "result": {
+    "id": "mineheim_wilds:cooked_serpent_meat"
+  }
+}

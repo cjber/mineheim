@@ -1,5 +1,6 @@
 package dev.cjber.mineheimwilds;
 
+import dev.cjber.mineheimwilds.sea.Sea;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
@@ -13,5 +14,6 @@ public final class MineheimWilds implements ModInitializer {
   @Override
   public void onInitialize() {
     Danger.register();
+    Sea.register();
   }
 }

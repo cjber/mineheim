@@ -1,0 +1,9 @@
+{
+	"entity.mineheim_wilds.serpent": "Sea Serpent",
+	"item.mineheim_wilds.serpent_meat": "Serpent Meat",
+	"item.mineheim_wilds.cooked_serpent_meat": "Cooked Serpent Meat",
+	"item.mineheim_wilds.serpent_scale": "Serpent Scale",
+	"item.mineheim_wilds.scale_shield": "Scale Shield",
+	"effect.mineheim_wilds.serpent_meat": "Serpent Meat",
+	"effect.mineheim_wilds.cooked_serpent_meat": "Cooked Serpent Meat"
+}

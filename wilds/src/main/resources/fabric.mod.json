@@ -15,6 +15,9 @@
 	"entrypoints": {
 		"main": [
 			"dev.cjber.mineheimwilds.MineheimWilds"
+		],
+		"client": [
+			"dev.cjber.mineheimwilds.client.MineheimWildsClient"
 		]
 	},
 	"mixins": [

@@ -3,6 +3,7 @@
 		"#c:bosses",
 		"minecraft:elder_guardian",
 		"minecraft:warden",
+		"mineheim_wilds:serpent",
 		{
 			"id": "graveyard:lich",
 			"required": false
