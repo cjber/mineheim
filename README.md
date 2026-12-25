@@ -103,7 +103,7 @@ An altar in the Meadows, its offering stone waiting.
 
 Each boss shows an attack before it lands, so you have time to block, dodge or step back. It gets tougher when more players join the fight, never breaks blocks, and can be called again. What it drops makes the pickaxe for the next metal.
 
-![Skovhorn the Old Stag in a Meadows clearing at dusk, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-20-skovhorn.png)
+![Skovhorn the Old Stag beside the altar that called it, at dusk, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-20-skovhorn.png)
 
 Skovhorn, the Old Stag, the first of the five.
 
