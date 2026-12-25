@@ -71,6 +71,11 @@ hash = "c0b2ef21bc60669005e02850175e8ce0e38211a2414f8b46fa221912f3fe1863"
 metafile = true
 
 [[files]]
+file = "mods/forge-config-api-port.pw.toml"
+hash = "a416f5aaa49502e57b9279d76d9e325cc6f702b1d9e410c76eb45dd81f57e87e"
+metafile = true
+
+[[files]]
 file = "mods/frostiful.pw.toml"
 hash = "05707bc4577172b463f8e3f4337bd2dbde687f30206c433d94618b2f20e26369"
 metafile = true
@@ -163,6 +168,11 @@ metafile = true
 [[files]]
 file = "mods/universal-graves.pw.toml"
 hash = "85a45f2cea6d5be67b3a92c190ff7a175cb73797d16ab0f011d58b57f02ced16"
+metafile = true
+
+[[files]]
+file = "mods/useful-carts.pw.toml"
+hash = "4b9714ca2a9e201d7a4b4ec2b71df495902cce3cb0e253e77ffae845a886a714"
 metafile = true
 
 [[files]]

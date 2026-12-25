@@ -6,6 +6,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
+			"dev.cjber.mineheimfixes.gametest.CartGameTest",
 			"dev.cjber.mineheimfixes.gametest.FixesGameTest"
 		]
 	}

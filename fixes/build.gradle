@@ -25,6 +25,9 @@ repositories {
 	}
 }
 
+// No Ore Through Portals is built first so the gametests check the metal rule on carts with it loaded.
+def noPortalOreJar = fileTree(dir: '../mod/build/libs', include: 'no-ore-through-portals-*.jar', exclude: '*-sources.jar')
+
 // A dependency of the pack, at the version its metafile pins.
 def pinned = { String name ->
 	def metafile = file("../pack/mods/${name}.pw.toml").text
@@ -47,13 +50,15 @@ dependencies {
 		zipTree(configurations.experienceSkills.singleFile).matching { include 'META-INF/jars/coolerconfig-*.jar' }
 	})
 	implementation pinned('thermoo')
+	implementation pinned('useful-carts')
 	compileOnly pinned('iris')
 	compileOnly pinned('shippy-ships')
 	compileOnly pinned('smoky-firewood')
 	// The pack mods the gametests check the fixes against.
-	['cardinal-components-api', 'polymer', 'frostiful', 'yacl', 'smoky-firewood'].each {
+	['cardinal-components-api', 'polymer', 'frostiful', 'yacl', 'smoky-firewood', 'forge-config-api-port'].each {
 		gametestRuntimeOnly pinned(it)
 	}
+	gametestRuntimeOnly noPortalOreJar
 }
 
 processResources {

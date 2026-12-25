@@ -54,6 +54,10 @@ Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot g
 
 Carrying iron into a portal stops you at the edge.
 
+## Ore by the cartload
+
+A hand cart carries 27 stacks, so one trip empties the mine. Craft it from planks, a chest and two wheels, put it down, stand beside it and press H to hitch it; press H again to let go. Supply carts and wagons need a horse in front. A cart never follows you through a portal: it is unhitched and stays where it was, metal and all.
+
 ## Sailing
 
 Build ships and sail the coast to reach new land. An unfinished cog is see-through up close, so you can reach its builder wherever you put it.
@@ -139,6 +143,8 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 - [Experience Skills](https://modrinth.com/mod/experience-skills) by CoolerProMC (MIT)
 - [Shippy Ships](https://modrinth.com/mod/shippy-ships) by Caesius_Leo (Custom (modpacks allowed with credit))
 - [Ingenium API](https://modrinth.com/mod/ingeniumapi) by Caesius_Leo (MIT)
+- [Useful Carts](https://modrinth.com/mod/useful-carts) by jonahsnotmyname, after NiftyCarts by jmb05 and AstikorCarts by MennoMax (MIT)
+- [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) by Fuzs (MPL-2.0)
 - [Treeliable](https://modrinth.com/mod/treeliable) by evanbones (MIT)
 - [Smoky Firewood](https://modrinth.com/mod/smoky-firewood) by GeoRgiO (MIT)
 - [Frostiful](https://modrinth.com/mod/frostiful) by TheDeathlyCow (LGPL-3.0)

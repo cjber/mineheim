@@ -3,11 +3,13 @@
 	"package": "dev.cjber.mineheimfixes.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"DrawnCartMixin",
 		"TemperatureSourcesMixin",
 		"TransferMixin",
 		"TrappedSmokeMixin"
 	],
 	"client": [
+		"CartKeysMixin",
 		"CogRendererMixin",
 		"IrisKeysMixin",
 		"SkillsScreenMixin"

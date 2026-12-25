@@ -18,7 +18,7 @@ Java 25, Python 3 with Pillow, and packwiz on `PATH` (`go install github.com/pac
 (cd smithy && ./gradlew spotlessCheck runGametest)      # Mineheim Smithy's gate: format, compile, gametests
 scripts/regional-source.sh                              # build pinned Regional Resources for Islands tests
 (cd islands && ./gradlew spotlessCheck runGametest)     # Mineheim Islands' gate: format, compile, gametests
-(cd fixes && ./gradlew spotlessCheck runGametest)       # Mineheim Fixes' gate: format, compile, gametests
+(cd fixes && ./gradlew spotlessCheck runGametest)       # Mineheim Fixes' gate: build the mod/ jar first for the cart test
 python3 scripts/mead_art.py                             # redraw Mineheim Mead's textures
 python3 scripts/portal_art.py                           # redraw Mineheim Portals' models and textures
 python3 scripts/smithy_art.py                           # redraw Mineheim Smithy's model and textures
