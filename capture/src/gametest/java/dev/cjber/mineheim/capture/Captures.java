@@ -828,12 +828,16 @@ public class Captures implements FabricClientGameTest {
     settle(20);
     context.getInput().pressKey(GLFW.GLFW_KEY_H);
     context.waitTicks(5);
-    double before = cartX();
-    context.getInput().holdKeyFor(options -> options.keyUp, 45);
-    context.waitTicks(10);
-    if (before - cartX() < 3) {
-      throw new AssertionError("the hand cart did not follow the player");
+    // Walked to a spot, not for a time: the player's speed depends on food and rest.
+    context.getInput().holdKey(options -> options.keyUp);
+    for (int tick = 0; cartX() > Homestead.SMITHY + 1.8; tick++) {
+      if (tick == 200) {
+        throw new AssertionError("the hand cart did not follow the player to the smithy");
+      }
+      context.waitTicks(1);
     }
+    context.getInput().releaseKey(options -> options.keyUp);
+    context.waitTicks(10);
     // Turned aside, so the cart shows past the player's shoulder.
     context.runOnClient(
         mc -> {
