@@ -11,7 +11,6 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -45,16 +44,6 @@ public final class Skovhorn extends BossMob {
         Boss.SKOVHORN,
         BossEvent.BossBarColor.GREEN,
         List.of(ROAR, GORE, CHARGE, STOMP, BOLT, DAZED));
-  }
-
-  @Override
-  protected void registerGoals() {
-    goalSelector.addGoal(0, new FloatGoal(this));
-  }
-
-  @Override
-  protected Move roar() {
-    return ROAR;
   }
 
   @Override

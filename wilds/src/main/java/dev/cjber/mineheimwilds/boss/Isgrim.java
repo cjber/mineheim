@@ -13,7 +13,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariants;
 import net.minecraft.world.level.Level;
@@ -56,21 +55,11 @@ public final class Isgrim extends BossMob {
   }
 
   @Override
-  protected void registerGoals() {
-    goalSelector.addGoal(0, new FloatGoal(this));
-  }
-
-  @Override
-  protected Move roar() {
-    return ROAR;
-  }
-
-  @Override
   protected boolean usable(Move move, LivingEntity target) {
     if (move == HOWL) {
       return BossMinion.countOf(this) == 0;
     }
-    return move != LEAP || (onGround() && target.getY() - getY() < LEAP_HEIGHT);
+    return move != LEAP || canLeap(target, LEAP_HEIGHT);
   }
 
   /** It circles its prey instead of standing still. */
@@ -127,7 +116,7 @@ public final class Isgrim extends BossMob {
           way.z,
           0.45);
     }
-    if (tick % 10 != 0) {
+    if (tick % HIT_GAP != 0) {
       return;
     }
     noise(SoundEvents.BREEZE_SHOOT, 1.5F, 0.6F);

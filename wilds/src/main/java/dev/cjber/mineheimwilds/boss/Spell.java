@@ -168,17 +168,18 @@ public final class Spell extends Entity {
     } else if (age > 0 && age % 10 == 0 && kind != Kind.BOLT && kind != Kind.ROOT) {
       for (LivingEntity foe : owner.foes(level, position(), kind.radius())) {
         if (near(foe)) {
-          if (kind == Kind.BOG) {
-            foe.addEffect(new MobEffectInstance(MobEffects.POISON, 60), owner);
-          } else {
+          if (kind != Kind.BOG) {
             foe.hurtServer(level, level.damageSources().inFire(), SCORCH_DAMAGE);
+          } else if (!foe.hasEffect(MobEffects.POISON)) {
+            // Renewed every time, it would never get to its first damage.
+            foe.addEffect(new MobEffectInstance(MobEffects.POISON, 60), owner);
           }
         }
       }
     }
   }
 
-  /** The ring strikes whoever stands in it. A jump clears it, and so does higher ground. */
+  /** The ring runs over steps and strikes whoever stands in it. Only a jump clears it. */
   private void run(ServerLevel level, BossMob owner, int age) {
     double radius = kind().grown(age);
     for (LivingEntity foe : owner.foes(level, position(), radius + RING_WIDTH)) {

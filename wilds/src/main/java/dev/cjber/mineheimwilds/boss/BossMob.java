@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -23,7 +24,6 @@ import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,10 +42,8 @@ import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
@@ -73,8 +71,15 @@ public abstract class BossMob extends Monster {
   private static final int FAST_BIT = 64;
   private static final float FAST_PACE = 1.25F;
 
-  private static final Identifier CROWD_MODIFIER = MineheimWilds.id("crowd");
-  private static final double CROWD_HEALTH = 0.4;
+  /**
+   * The ticks of a move between two hits on the same player. At the fast pace they last the ten
+   * game ticks during which a hit protects from another.
+   */
+  static final int HIT_GAP = 13;
+
+  /** How much more damage each extra player has to do. */
+  private static final float CROWD_TOUGHNESS = 0.4F;
+
   private static final int SPOILS_EACH = 3;
 
   static final double LEASH = 64;
@@ -93,7 +98,7 @@ public abstract class BossMob extends Monster {
 
   private final Boss boss;
   private final List<Move> moves;
-  private final ServerBossEvent bar;
+  final ServerBossEvent bar;
 
   /** Runs on the client while a move plays. */
   public final AnimationState moveAnimation = new AnimationState();
@@ -121,6 +126,10 @@ public abstract class BossMob extends Monster {
   private int walkingHome;
   private Vec3 stuckCheck = Vec3.ZERO;
 
+  /**
+   * @param moves its moves: first the roar, which it gives when it appears, and again when it falls
+   *     below half health
+   */
   protected BossMob(
       EntityType<? extends BossMob> type,
       Level level,
@@ -137,6 +146,11 @@ public abstract class BossMob extends Monster {
             type.getDescription(),
             color,
             BossEvent.BossBarOverlay.PROGRESS);
+  }
+
+  @Override
+  protected void registerGoals() {
+    goalSelector.addGoal(0, new FloatGoal(this));
   }
 
   /** Leaves let it through and small hazards do not hurt it, so neither turns it from its way. */
@@ -159,9 +173,6 @@ public abstract class BossMob extends Monster {
 
   /** One tick of a move: it strikes when the tick reaches the end of the wind up. */
   protected abstract void act(ServerLevel level, Move move, int tick);
-
-  /** What it does when it appears, and again when it falls below half health. */
-  protected abstract Move roar();
 
   protected double walkSpeed() {
     return fast() ? 1.2 : 1;
@@ -192,9 +203,9 @@ public abstract class BossMob extends Monster {
   void rise(ServerLevel level, BlockPos home) {
     this.home = home.immutable();
     lastSeen = level.getGameTime();
-    begin(roar());
+    begin(moves.get(0));
     for (ServerPlayer player : level.players()) {
-      if (player.distanceToSqr(this) < LEASH * LEASH) {
+      if (near(player)) {
         player.connection.send(new ClientboundSetTitlesAnimationPacket(10, 50, 20));
         player.connection.send(new ClientboundSetSubtitleTextPacket(epithet()));
         player.connection.send(new ClientboundSetTitleTextPacket(getName()));
@@ -236,7 +247,7 @@ public abstract class BossMob extends Monster {
     }
     if (!raged && fast()) {
       raged = true;
-      begin(roar());
+      begin(moves.get(0));
       return;
     }
     fight(level, target);
@@ -404,6 +415,11 @@ public abstract class BossMob extends Monster {
         0.3);
   }
 
+  /** Whether it can leap at a target that is less than this much higher. */
+  protected boolean canLeap(LivingEntity target, double height) {
+    return onGround() && target.getY() - getY() < height;
+  }
+
   /**
    * One tick of a leap at the place it aimed for.
    *
@@ -530,22 +546,26 @@ public abstract class BossMob extends Monster {
         && entity.level() == level()
         && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(entity)
         && canAttack(entity)
-        && distanceToSqr(entity) < LEASH * LEASH;
+        && near(entity);
+  }
+
+  private boolean near(LivingEntity entity) {
+    return distanceToSqr(entity) < LEASH * LEASH;
   }
 
   private void watch(ServerLevel level) {
     bar.setName(getDisplayName());
     bar.setProgress(getHealth() / getMaxHealth());
-    boolean seen = false;
-    for (ServerPlayer player : level.players()) {
-      boolean near = player.distanceToSqr(this) < LEASH * LEASH;
-      if (near) {
+    for (ServerPlayer player : PlayerLookup.tracking(this)) {
+      if (near(player)) {
         bar.addPlayer(player);
       } else {
         bar.removePlayer(player);
       }
-      seen |= near && player.isAlive() && !player.isSpectator();
     }
+    boolean seen =
+        level.players().stream()
+            .anyMatch(player -> near(player) && player.isAlive() && !player.isSpectator());
     if (seen || getTarget() != null) {
       lastSeen = level.getGameTime();
     }
@@ -559,7 +579,6 @@ public abstract class BossMob extends Monster {
           fighters.add(player.getUUID());
         }
       }
-      gauge();
     }
     boolean astray = !home().closerToCenterThan(position(), LEASH);
     if (astray || level.getGameTime() - lastSeen >= LEASH_TICKS) {
@@ -584,21 +603,6 @@ public abstract class BossMob extends Monster {
       best = current == null ? attacker : current;
     }
     setTarget(best != null && valid(best) ? best : null);
-  }
-
-  /** Gives the boss more health for each extra player, and keeps how hurt it is. */
-  private void gauge() {
-    AttributeInstance maxHealth = getAttribute(Attributes.MAX_HEALTH);
-    double extra = CROWD_HEALTH * Math.max(0, fighters.size() - 1);
-    AttributeModifier crowd = maxHealth.getModifier(CROWD_MODIFIER);
-    if (extra == (crowd == null ? 0 : crowd.amount())) {
-      return;
-    }
-    float healthy = getHealth() / getMaxHealth();
-    maxHealth.addOrReplacePermanentModifier(
-        new AttributeModifier(
-            CROWD_MODIFIER, extra, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-    setHealth(healthy * getMaxHealth());
   }
 
   private void goBack() {
@@ -627,8 +631,6 @@ public abstract class BossMob extends Monster {
       stalled = 0;
       fighters.clear();
       setLastHurtByMob(null);
-      gauge();
-      setHealth(getMaxHealth());
       lastSeen = level().getGameTime();
     }
   }
@@ -662,6 +664,18 @@ public abstract class BossMob extends Monster {
     return true;
   }
 
+  /**
+   * Each extra player makes it tougher. More health would do the same, but the game allows no more
+   * than 1024. Armor and enchantments count before this.
+   */
+  @Override
+  protected float getDamageAfterMagicAbsorb(DamageSource source, float damage) {
+    float hurt = super.getDamageAfterMagicAbsorb(source, damage);
+    return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+        ? hurt
+        : hurt / (1 + CROWD_TOUGHNESS * (crowd() - 1));
+  }
+
   // Death
 
   @Override
@@ -672,7 +686,7 @@ public abstract class BossMob extends Monster {
       Progress.get(level.getServer()).markDefeated(boss.tier());
       Component news = Component.translatable("mineheim_wilds.boss.fallen", getName(), epithet());
       for (ServerPlayer player : level.players()) {
-        if (player.distanceToSqr(this) < LEASH * LEASH) {
+        if (near(player)) {
           player.sendSystemMessage(news);
         }
       }
@@ -705,10 +719,11 @@ public abstract class BossMob extends Monster {
     }
   }
 
+  /** The bar goes with the boss: when either is unloaded, far away or in another dimension. */
   @Override
-  public void remove(RemovalReason reason) {
-    bar.removeAllPlayers();
-    super.remove(reason);
+  public void stopSeenByPlayer(ServerPlayer player) {
+    super.stopSeenByPlayer(player);
+    bar.removePlayer(player);
   }
 
   // Saving

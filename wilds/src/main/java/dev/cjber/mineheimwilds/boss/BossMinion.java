@@ -12,7 +12,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.animal.wolf.WolfSoundVariant;
@@ -115,10 +114,7 @@ public final class BossMinion extends Monster {
         && boss.isAlive()
         && !boss.returning()) {
       forsaken = 0;
-      LivingEntity target = getTarget();
-      if (target == null || !target.isAlive()) {
-        setTarget(boss.getTarget());
-      }
+      setTarget(boss.getTarget());
     } else {
       forsaken += 10;
       if (forsaken >= FORSAKEN_TICKS) {

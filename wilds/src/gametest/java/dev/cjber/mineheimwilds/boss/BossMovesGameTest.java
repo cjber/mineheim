@@ -1,10 +1,13 @@
 package dev.cjber.mineheimwilds.boss;
 
 import dev.cjber.mineheimwilds.Boss;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -115,9 +118,100 @@ public class BossMovesGameTest {
         }
         helper.assertTrue(
             player.getHealth() == player.getMaxHealth(), attack + " went through a shield");
+        // Blocking Overhaul pushes whoever blocks by this much.
+        helper.assertTrue(
+            boss.getAttributeValue(Attributes.ATTACK_KNOCKBACK) == 0,
+            attack + " pushes through a shield");
         helper.assertTrue(
             player.getOffhandItem().getDamageValue() > 0, attack + " never met the shield");
       }
+    }
+    helper.succeed();
+  }
+
+  /** The hits of a move on a player who stands still. */
+  private static List<Float> hits(
+      GameTestHelper helper, Boss which, Move move, double distance, boolean fast) {
+    List<Float> hits = new ArrayList<>();
+    try (Arena arena = new Arena(helper)) {
+      BossMob boss = arena.boss(which);
+      if (fast) {
+        boss.setHealth(boss.getMaxHealth() * 0.4F);
+      }
+      Vec3 stood = boss.position().add(0, 0, distance);
+      ServerPlayer player = arena.player(stood);
+      boss.setTarget(player);
+      boss.begin(move);
+      while (boss.move() == move || !arena.all(Spell.class).isEmpty()) {
+        if (boss.move() == move) {
+          arena.tick();
+        } else {
+          // What it called up may strike after the move, but no other move may.
+          arena.tickSpells();
+        }
+        if (player.getHealth() < player.getMaxHealth()) {
+          hits.add(player.getMaxHealth() - player.getHealth());
+        }
+        player.setHealth(player.getMaxHealth());
+        player.setTicksFrozen(0);
+        player.setPos(stood);
+        player.setOnGround(true);
+      }
+    }
+    return hits;
+  }
+
+  @GameTest
+  public void everyHitOfARowLands(GameTestHelper helper) {
+    for (boolean fast : new boolean[] {false, true}) {
+      String pace = fast ? " at the fast pace" : " at the calm pace";
+      List<Float> breath = hits(helper, Boss.ISGRIM, Isgrim.BREATH, 4, fast);
+      helper.assertValueEqual(
+          breath, Collections.nCopies(4, breath.getFirst()), "hits of the breath" + pace);
+      helper.assertValueEqual(
+          hits(helper, Boss.ROTVID, Rotvid.ROOTS, 8, fast).size(), fast ? 4 : 3, "roots" + pace);
+      helper.assertValueEqual(
+          hits(helper, Boss.SKOVHORN, Skovhorn.STOMP, 4, fast).size(),
+          fast ? 2 : 1,
+          "rings" + pace);
+      helper.assertValueEqual(
+          hits(helper, Boss.SOLBRAND, Solbrand.SWEEP, 4, fast).size(),
+          fast ? 2 : 1,
+          "sweeps" + pace);
+    }
+    helper.succeed();
+  }
+
+  @GameTest
+  public void theBogPoisonsWhoStaysInIt(GameTestHelper helper) {
+    try (Arena arena = new Arena(helper)) {
+      BossMob boss = arena.boss(Boss.MOSEKONG);
+      Vec3 stood = arena.at(0, 0, 4);
+      ServerPlayer player = arena.player(stood);
+      Spell bog = Spell.cast(arena.level, boss, Spell.Kind.BOG, stood, null, 1);
+      int hits = 0;
+      while (!bog.isRemoved()) {
+        arena.tickSpells();
+        hits += player.getHealth() < player.getMaxHealth() ? 1 : 0;
+        player.setHealth(player.getMaxHealth());
+      }
+      helper.assertValueEqual(hits, 5, "hits of the lump and its poison");
+    }
+    helper.succeed();
+  }
+
+  @GameTest
+  public void aStepIsNoWayOutOfARing(GameTestHelper helper) {
+    try (Arena arena = new Arena(helper)) {
+      BossMob boss = arena.boss(Boss.SKOVHORN);
+      arena.set(0, 0, -5, Blocks.STONE);
+      ServerPlayer player = arena.player(arena.at(0, 1, -5));
+      boss.setTarget(player);
+      boss.begin(Skovhorn.STOMP);
+      for (int tick = 0; tick < 32; tick++) {
+        arena.tick();
+      }
+      helper.assertTrue(player.getHealth() < player.getMaxHealth(), "the ring passed under them");
     }
     helper.succeed();
   }

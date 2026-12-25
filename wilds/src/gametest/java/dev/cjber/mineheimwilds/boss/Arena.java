@@ -6,10 +6,12 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ServerboundChunkBatchReceivedPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -101,6 +103,14 @@ final class Arena implements AutoCloseable {
     return player;
   }
 
+  /** Sends a player the land around them, and what they can see there. */
+  void see(ServerPlayer player) {
+    level.getChunkSource().move(player);
+    player.connection.chunkSender.sendNextChunks(player);
+    player.connection.handleChunkBatchReceived(new ServerboundChunkBatchReceivedPacket(64));
+    level.getChunkSource().move(player);
+  }
+
   void raiseShield(ServerPlayer player) {
     player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
     player.startUsingItem(InteractionHand.OFF_HAND);
@@ -114,10 +124,19 @@ final class Arena implements AutoCloseable {
   }
 
   void tick() {
+    tick(e -> e instanceof BossMob || e instanceof BossMinion || e instanceof Spell);
+  }
+
+  /** A tick in which the boss stands still, but not what it called up. */
+  void tickSpells() {
+    tick(e -> e instanceof Spell);
+  }
+
+  private void tick(Predicate<Entity> what) {
     // What appears during a tick starts to tick in the next one, as in the game.
-    all(Entity.class).stream()
-        .filter(e -> e instanceof BossMob || e instanceof BossMinion || e instanceof Spell)
-        .forEach(level::tickNonPassenger);
+    List<Entity> ticking = all(Entity.class).stream().filter(what).toList();
+    players.forEach(level::tickNonPassenger);
+    ticking.forEach(level::tickNonPassenger);
     players.forEach(ServerPlayer::doTick);
   }
 
