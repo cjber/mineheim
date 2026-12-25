@@ -238,12 +238,16 @@ public class BossFightGameTest {
           }
         }
         BossMob boss = arena.boss(which);
-        ServerPlayer player = arena.player(arena.at(0, 0, 9));
+        Vec3 spot = arena.at(0, 0, 9);
+        ServerPlayer player = arena.player(spot);
         float health = boss.getHealth();
         boolean through = false;
-        for (int tick = 0; tick < 900 && !through; tick++) {
+        // Rotvid stops for a spell every few steps.
+        for (int tick = 0; tick < 2400 && !through; tick++) {
           arena.tick();
           player.setHealth(player.getMaxHealth());
+          // Its blows would push the player off the arena.
+          player.snapTo(spot);
           through = boss.getZ() > arena.at(0, 0, -1).z;
         }
         helper.assertTrue(through, which.id() + " is stuck in the leaves");
