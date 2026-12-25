@@ -5,9 +5,12 @@
 	"mixins": [
 		"LeavesBlockMixin",
 		"LivingEntityMixin",
+		"OreDropsMixin",
 		"PlayerMixin",
 		"PowerMixin",
-		"PowerPlayerMixin"
+		"PowerPlayerMixin",
+		"ServerLevelAccessor",
+		"StructureCheckAccessor"
 	],
 	"client": [
 		"EntityRendererMixin"

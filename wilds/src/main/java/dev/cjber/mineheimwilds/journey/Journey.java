@@ -85,6 +85,7 @@ public final class Journey {
   public static void register() {
     Pickaxes.register();
     Altars.register();
+    CarvedRune.register();
     Powers.register();
     OreGate.register();
     CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)

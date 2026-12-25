@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -35,6 +36,16 @@ public final class PowerGameTest {
     helper.setBlock(WALL, Blocks.AIR);
     helper.assertBlockPresent(Blocks.AIR, TROPHY);
     helper.assertItemEntityPresent(Journey.trophy(Boss.ISGRIM).asItem(), TROPHY, 2);
+    helper.succeed();
+  }
+
+  @GameTest
+  public void anAttributeAnotherModDroppedIsMissedOnlyWithThatMod(GameTestHelper helper) {
+    helper.assertTrue(Powers.missing("minecraft"::equals).isEmpty(), "without the other mods");
+    helper.assertTrue(
+        Powers.missing(mod -> true)
+            .contains(Identifier.fromNamespaceAndPath("thermoo", "frost_resistance")),
+        "with Thermoo but not its attribute");
     helper.succeed();
   }
 

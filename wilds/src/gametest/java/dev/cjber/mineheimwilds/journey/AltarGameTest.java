@@ -6,12 +6,14 @@ import dev.cjber.mineheimwilds.Progress;
 import dev.cjber.mineheimwilds.Tier;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -135,10 +137,11 @@ public final class AltarGameTest {
     // Far from the land the tests stand on, which was made without structures.
     BlockPos from = helper.absolutePos(FEET).offset(20_000, 0, 20_000);
     int loaded = level.getChunkSource().getLoadedChunksCount();
-    CompletableFuture<Optional<BlockPos>> search = AltarSearch.nearest(level, Tier.MEADOWS, from);
+    CompletableFuture<Optional<BlockPos>> search = new AltarSearch(level, Tier.MEADOWS, from).run();
     helper.assertValueEqual(
         level.getChunkSource().getLoadedChunksCount(), loaded, "chunks loaded by the search");
-    CompletableFuture<Optional<BlockPos>> elsewhere = AltarSearch.nearest(level, Tier.SWAMP, from);
+    CompletableFuture<Optional<BlockPos>> elsewhere =
+        new AltarSearch(level, Tier.SWAMP, from).run();
     helper.succeedWhen(() -> {
       helper.assertTrue(search.isDone() && elsewhere.isDone(), "still searching");
       helper.assertTrue(elsewhere.join().isEmpty(), "there is no swamp in this world");
@@ -211,8 +214,10 @@ public final class AltarGameTest {
     ItemStack runes = new ItemStack(Journey.CARVED_RUNE, 2);
     player.setItemInHand(InteractionHand.MAIN_HAND, runes);
     player.gameMode.useItem(player, helper.getLevel(), runes, InteractionHand.MAIN_HAND);
+    CarvedRune.seek(helper.getLevel(), player, InteractionHand.MAIN_HAND, Tier.MEADOWS);
+    helper.assertValueEqual(player.told(), "rune.mineheim_wilds.searching", "a second throw");
     CompletableFuture<Optional<BlockPos>> search =
-        AltarSearch.nearest(helper.getLevel(), Tier.MEADOWS, player.blockPosition());
+        new AltarSearch(helper.getLevel(), Tier.MEADOWS, player.blockPosition()).run();
     helper.succeedWhen(() -> {
       helper.assertTrue(search.isDone(), "still searching");
       BlockPos altar = search.join().orElseThrow();
@@ -227,17 +232,58 @@ public final class AltarGameTest {
     });
   }
 
-  @GameTest
+  @GameTest(maxTicks = 400)
+  public void theSearchPassesOverLandMadeWithoutAltars(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos from = helper.absolutePos(FEET).offset(-20_000, 0, -20_000);
+    AltarSearch search = new AltarSearch(level, Tier.MEADOWS, from);
+    List<AltarSearch.Altar> altars =
+        Stream.generate(search::next).limit(30).map(Optional::orElseThrow).toList();
+    helper.assertValueEqual(
+        altars,
+        altars.stream()
+            .distinct()
+            .sorted(Comparator.comparingDouble(altar -> distance(altar.pos(), from)))
+            .toList(),
+        "altars in order");
+    // The test world makes land without structures.
+    ChunkPos made = altars.getFirst().start();
+    level.getChunk(made.x(), made.z());
+    CompletableFuture<Optional<BlockPos>> found = new AltarSearch(level, Tier.MEADOWS, from).run();
+    helper.succeedWhen(() -> {
+      helper.assertTrue(found.isDone(), "still searching");
+      helper.assertValueEqual(found.join().orElseThrow(), altars.get(1).pos(), "the altar found");
+    });
+  }
+
+  @GameTest(maxTicks = 400)
   public void theRuneIsKeptWhenThereIsNoAltar(GameTestHelper helper) {
     TestPlayer player = TestPlayer.join(helper, FEET);
     ItemStack runes = new ItemStack(Journey.CARVED_RUNE, 2);
     player.setItemInHand(InteractionHand.MAIN_HAND, runes);
-    ((CarvedRune) Journey.CARVED_RUNE)
-        .fly(helper.getLevel(), player, InteractionHand.MAIN_HAND, Optional.empty());
-    helper.assertValueEqual(player.told(), "rune.mineheim_wilds.nothing_near", "the action bar");
-    helper.assertValueEqual(runes.getCount(), 2, "runes left");
-    player.leave();
-    helper.succeed();
+    CarvedRune.seek(helper.getLevel(), player, InteractionHand.MAIN_HAND, Tier.SWAMP);
+    helper.succeedWhen(() -> {
+      helper.assertValueEqual(player.told(), "rune.mineheim_wilds.nothing_near", "first throw");
+      CarvedRune.seek(helper.getLevel(), player, InteractionHand.MAIN_HAND, Tier.SWAMP);
+      helper.assertValueEqual(
+          player.told(), "rune.mineheim_wilds.nothing_near", "answered without a new search");
+      helper.assertValueEqual(runes.getCount(), 2, "runes left");
+      player.leave();
+    });
+  }
+
+  @GameTest(maxTicks = 400)
+  public void aRunePutAwayDoesNotFly(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(helper, FEET);
+    ItemStack rune = new ItemStack(Journey.CARVED_RUNE);
+    player.setItemInHand(InteractionHand.MAIN_HAND, rune);
+    CarvedRune.seek(helper.getLevel(), player, InteractionHand.MAIN_HAND, Tier.MEADOWS);
+    player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+    helper.succeedWhen(() -> {
+      helper.assertValueEqual(player.told(), "rune.mineheim_wilds.not_in_hand", "the action bar");
+      helper.assertValueEqual(rune.getCount(), 1, "runes left");
+      player.leave();
+    });
   }
 
   @GameTest

@@ -1,17 +1,21 @@
 package dev.cjber.mineheimwilds.journey;
 
+import com.mojang.logging.LogUtils;
 import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.MineheimWilds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -28,6 +32,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.player.Player;
+import org.slf4j.Logger;
 
 /** The powers of the bosses: one held at a time, called by key, decided by the server. */
 public final class Powers {
@@ -39,6 +44,8 @@ public final class Powers {
                   .persistent(Power.CODEC)
                   .copyOnDeath()
                   .syncWith(Power.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
+
+  private static final Logger LOGGER = LogUtils.getLogger();
 
   static final float MOSEKONG_DAMAGE = 0.5F;
 
@@ -115,6 +122,12 @@ public final class Powers {
   }
 
   static void register() {
+    ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+      List<Identifier> missing = missing(FabricLoader.getInstance()::isModLoaded);
+      if (!missing.isEmpty()) {
+        LOGGER.warn("Boss powers do less, their mods no longer have the attributes {}", missing);
+      }
+    });
     PayloadTypeRegistry.serverboundPlay().register(CallPowerPayload.TYPE, CallPowerPayload.CODEC);
     ServerPlayNetworking.registerGlobalReceiver(
         CallPowerPayload.TYPE, (payload, context) -> call(context.player()));
@@ -127,6 +140,15 @@ public final class Powers {
         end(player);
       }
     });
+  }
+
+  /** The attributes the powers change that a loaded mod should have but does not. */
+  static List<Identifier> missing(Predicate<String> loaded) {
+    return CHANGES.stream()
+        .map(Change::attribute)
+        .filter(id -> loaded.test(id.getNamespace()))
+        .filter(id -> !BuiltInRegistries.ATTRIBUTE.containsKey(id))
+        .toList();
   }
 
   public static Optional<Power> held(Player player) {

@@ -4,17 +4,21 @@ import dev.cjber.mineheimwilds.MineheimWilds;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemInstance;
+import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jspecify.annotations.Nullable;
 
-/** Tells a player which pickaxe an ore needs. The tool tags are what stop the drops. */
-final class OreGate {
+/** Which ores need a boss's pickaxe. The tool tags decide which pickaxe is good enough. */
+public final class OreGate {
   private record Gate(TagKey<Block> ores, Item pickaxe) {}
 
   private static final List<Gate> GATES =
@@ -37,6 +41,15 @@ final class OreGate {
       }
       return InteractionResult.PASS;
     });
+  }
+
+  /** Whether an ore gives nothing to this tool, or to whatever broke it without one. */
+  public static boolean keeps(BlockState state, @Nullable ItemInstance tool) {
+    if (GATES.stream().noneMatch(gate -> state.is(gate.ores()))) {
+      return false;
+    }
+    Tool digging = tool == null ? null : tool.get(DataComponents.TOOL);
+    return digging == null || !digging.isCorrectForDrops(state);
   }
 
   static Optional<Component> hint(Player player, BlockState state) {

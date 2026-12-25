@@ -25,9 +25,11 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.display.SlotDisplayContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /** Which pickaxe digs which ore, and that the way through all of them is always open. */
 public final class OreGameTest {
@@ -48,6 +50,7 @@ public final class OreGameTest {
     ORES.put(Blocks.DEEPSLATE_IRON_ORE, 2);
     ORES.put(Blocks.GOLD_ORE, 3);
     ORES.put(Blocks.DEEPSLATE_GOLD_ORE, 3);
+    ORES.put(Blocks.NETHER_GOLD_ORE, 3);
     ORES.put(Blocks.EMERALD_ORE, 3);
     ORES.put(Blocks.DEEPSLATE_EMERALD_ORE, 3);
     ORES.put(Blocks.DIAMOND_ORE, 4);
@@ -86,6 +89,22 @@ public final class OreGameTest {
           helper.killAllEntitiesOfClass(ItemEntity.class);
         }));
     player.leave();
+    helper.succeed();
+  }
+
+  @GameTest
+  public void anExplosionBreaksAGatedOreButDropsNothingOfIt(GameTestHelper helper) {
+    BlockPos blast = ORE.above(2);
+    helper.setBlock(blast.west(), Blocks.COPPER_ORE);
+    helper.setBlock(blast.east(), Blocks.COAL_ORE);
+    Vec3 middle = Vec3.atCenterOf(helper.absolutePos(blast));
+    helper
+        .getLevel()
+        .explode(null, middle.x, middle.y, middle.z, 2, Level.ExplosionInteraction.TNT);
+    helper.assertBlockPresent(Blocks.AIR, blast.west());
+    helper.assertBlockPresent(Blocks.AIR, blast.east());
+    helper.assertItemEntityPresent(Items.COAL, blast, 4);
+    helper.assertItemEntityNotPresent(Items.RAW_COPPER, blast, 4);
     helper.succeed();
   }
 

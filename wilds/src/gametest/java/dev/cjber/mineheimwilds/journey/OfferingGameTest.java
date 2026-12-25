@@ -7,11 +7,14 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** What the offering stone takes and when it calls its boss. */
 public final class OfferingGameTest {
@@ -78,6 +81,14 @@ public final class OfferingGameTest {
     helper.assertValueEqual(gold.getCount(), 8, "ingots left");
     helper.assertValueEqual(player.told(), "altar.mineheim_wilds.peaceful", "the action bar");
     player.leave();
+    helper.succeed();
+  }
+
+  @GameTest
+  public void theWitherAndTheDragonLeaveTheStoneStanding(GameTestHelper helper) {
+    BlockState stone = Journey.OFFERING_STONE.defaultBlockState();
+    helper.assertFalse(WitherBoss.canDestroy(stone), "the wither breaks it");
+    helper.assertTrue(stone.is(BlockTags.DRAGON_IMMUNE), "the dragon leaves it");
     helper.succeed();
   }
 
