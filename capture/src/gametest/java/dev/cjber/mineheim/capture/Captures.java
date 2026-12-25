@@ -341,10 +341,6 @@ public class Captures implements FabricClientGameTest {
         });
   }
 
-  /**
-   * A cog half built at the end of the jetty, its builder and the hand working at it seen through the
-   * hull. It runs last, and takes the moored cog away.
-   */
   /** A sea serpent risen beside a cog on the deep water west of the homestead, stopped mid-hunt. */
   private void serpent() {
     double x = 2822.5;
@@ -376,8 +372,8 @@ public class Captures implements FabricClientGameTest {
     server.runOnServer(
         s -> {
           Homestead homestead = new Homestead(s);
-          homestead.raider(ship.x, ship.y + 0.5, ship.z + 1.6, yaw, "iron", "iron_axe");
-          homestead.raider(ship.x, ship.y + 0.5, ship.z - 1.6, yaw, "chainmail", "bow");
+          homestead.raider(ship.x, ship.y + 2.1, ship.z + 1.6, yaw, "iron", "iron_axe");
+          homestead.raider(ship.x, ship.y + 2.1, ship.z - 1.6, yaw, "chainmail", "bow");
         });
     Vec3 eye = ship.add(out.scale(-10)).add(across.scale(9));
     Vec3 at = ship.lerp(head, 0.5);
@@ -411,6 +407,10 @@ public class Captures implements FabricClientGameTest {
     throw new AssertionError("nothing tagged " + tag);
   }
 
+  /**
+   * A cog half built at the end of the jetty, its builder and the hand working at it seen through the
+   * hull. It runs last, and takes the moored cog away.
+   */
   private void unfinishedCog() {
     int x = Homestead.JETTY;
     int y = Homestead.DECK + 1;
