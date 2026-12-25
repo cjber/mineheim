@@ -960,7 +960,9 @@ public class Captures implements FabricClientGameTest {
               + " minecraft:snowy_taiga");
     }
     server.runOnServer(s -> snow(s.overworld(), west - 30, ridge - 12, west - 3, ridge + 12));
-    int ground = top(west - 17, ridge + 2);
+    double x = west - 6.5;
+    double z = ridge + 1.5;
+    int ground = standGround((int) Math.floor(x), (int) Math.floor(z));
     run(
         f(
             west - 24,
@@ -984,7 +986,7 @@ public class Captures implements FabricClientGameTest {
         "item replace entity @a hotbar.7 with torch 32",
         "attribute @p camera_distance base set 4",
         // Aimed past the door's south side, so the lit door shows beside the player.
-        look(west - 16.5, ground + 1, ridge + 2.5, west + 0.5, Homestead.FLOOR + 2, ridge + 5.5));
+        look(x, ground + 1, z, west + 0.5, Homestead.FLOOR + 2, ridge + 3.5));
     dress();
     select(0);
     camera(CameraType.THIRD_PERSON_BACK);
