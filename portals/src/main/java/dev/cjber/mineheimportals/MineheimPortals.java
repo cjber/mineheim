@@ -12,7 +12,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -61,7 +60,7 @@ public final class MineheimPortals implements ModInitializer {
         Registry.register(
             BuiltInRegistries.ITEM,
             itemKey,
-            new BlockItem(
+            new WoodenPortalItem(
                 WOODEN_PORTAL, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
 
     CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)

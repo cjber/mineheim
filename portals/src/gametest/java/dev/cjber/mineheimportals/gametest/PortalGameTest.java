@@ -40,6 +40,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
@@ -667,6 +668,167 @@ public final class PortalGameTest {
         start.equals(network.name(key(helper, A, Direction.NORTH))),
         "out of reach rename does not reach the network");
     helper.discard(player);
+    removePortal(helper, A, Direction.NORTH);
+    helper.succeed();
+  }
+
+  @GameTest
+  public void placingOverSnowOrATallPlantKeepsThePortal(GameTestHelper helper) {
+    floor(helper);
+    ServerLevel level = helper.getLevel();
+    BlockPos foot = helper.absolutePos(A);
+    clearItems(helper);
+    for (Block cover : new Block[] {Blocks.SNOW, Blocks.TALL_GRASS}) {
+      for (int x = 1; x <= 3; x++) {
+        helper.setBlock(new BlockPos(x, 1, 1), Blocks.GRASS_BLOCK);
+      }
+      if (cover == Blocks.TALL_GRASS) {
+        DoublePlantBlock.placeAt(level, cover.defaultBlockState(), foot, Block.UPDATE_ALL);
+      } else {
+        level.setBlock(foot, cover.defaultBlockState(), Block.UPDATE_ALL);
+      }
+      ItemStack placed = place(helper, A, Direction.NORTH);
+      helper.assertTrue(placed.isEmpty(), "placing over " + cover + " uses the item");
+      assertLinked(helper, A, Direction.NORTH, false);
+      helper.assertTrue(countPortalItems(helper) == 0, "nothing drops over " + cover);
+      removePortal(helper, A, Direction.NORTH);
+      clearItems(helper);
+    }
+    helper.succeed();
+  }
+
+  @GameTest
+  public void lavaInFrontArrivesAtTheBack(GameTestHelper helper) {
+    floor(helper);
+    String name = unique(helper, "lava");
+    placeNamed(helper, A, Direction.NORTH, name);
+    placeNamed(helper, B, Direction.NORTH, name);
+    helper.setBlock(new BlockPos(2, 2, 3), Blocks.LAVA);
+    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    TeleportTransition arrival =
+        MineheimPortals.WOODEN_PORTAL.getPortalDestination(
+            helper.getLevel(), player, helper.absolutePos(A));
+    double back = helper.absolutePos(B).getZ() + 0.5 + 1.2;
+    helper.assertTrue(
+        arrival != null && Math.abs(arrival.position().z - back) < 0.01,
+        "arrives away from the lava, at " + (arrival == null ? null : arrival.position()));
+    helper.setBlock(new BlockPos(2, 2, 3), Blocks.AIR);
+    removePortal(helper, A, Direction.NORTH);
+    removePortal(helper, B, Direction.NORTH);
+    helper.succeed();
+  }
+
+  @GameTest
+  public void lowCeilingForTheRiderArrivesAtTheBack(GameTestHelper helper) {
+    floor(helper);
+    String name = unique(helper, "low");
+    placeNamed(helper, A, Direction.NORTH, name);
+    placeNamed(helper, B, Direction.NORTH, name);
+    helper.setBlock(new BlockPos(2, 4, 3), Blocks.STONE);
+    Horse horse = helper.spawn(EntityType.HORSE, new Vec3(2.5, 2.0, 6.5));
+    horse.setNoAi(true);
+    Player rider = helper.makeMockPlayer(GameType.SURVIVAL);
+    rider.startRiding(horse, true, false);
+    horse.positionRider(rider);
+    TeleportTransition arrival =
+        MineheimPortals.WOODEN_PORTAL.getPortalDestination(
+            helper.getLevel(), horse, helper.absolutePos(A));
+    double back = helper.absolutePos(B).getZ() + 0.5 + 1.2;
+    helper.assertTrue(
+        arrival != null && Math.abs(arrival.position().z - back) < 0.01,
+        "arrives clear of the ceiling, at " + (arrival == null ? null : arrival.position()));
+    rider.stopRiding();
+    helper.discard(rider);
+    helper.discard(horse);
+    helper.setBlock(new BlockPos(2, 4, 3), Blocks.AIR);
+    removePortal(helper, A, Direction.NORTH);
+    removePortal(helper, B, Direction.NORTH);
+    helper.succeed();
+  }
+
+  @GameTest
+  @SuppressWarnings("removal")
+  public void joiningInsideAPortalDoesNotTravel(GameTestHelper helper) {
+    floor(helper);
+    placeNamed(helper, A, Direction.NORTH, unique(helper, "join"));
+    BlockPos foot = helper.absolutePos(A);
+    Vec3 inside = new Vec3(foot.getX() + 0.5, foot.getY(), foot.getZ() + 0.5);
+    ServerPlayer joined = helper.makeMockServerPlayerInLevel();
+    joined.setPos(inside);
+    joined.portalProcess = null;
+    joined.tickCount = 1;
+    joined.applyEffectsFromBlocks(inside, inside);
+    helper.assertTrue(joined.portalProcess == null, "a player who joins inside stays");
+    helper.discard(joined);
+    ServerPlayer walked = helper.makeMockServerPlayerInLevel();
+    walked.setPos(inside);
+    walked.portalProcess = null;
+    walked.tickCount = 200;
+    walked.applyEffectsFromBlocks(inside, inside);
+    helper.assertTrue(walked.portalProcess != null, "a player who walks in travels");
+    helper.discard(walked);
+    removePortal(helper, A, Direction.NORTH);
+    helper.succeed();
+  }
+
+  @GameTest
+  @SuppressWarnings("removal")
+  public void renamingFromAReachableTopPartWorks(GameTestHelper helper) {
+    floor(helper);
+    placeNamed(helper, A, Direction.NORTH, unique(helper, "low"));
+    BlockPos foot = helper.absolutePos(A);
+    ServerPlayer player = helper.makeMockServerPlayerInLevel();
+    player.setPos(foot.getX() + 0.5, foot.getY() + 6.5, foot.getZ() + 0.5);
+    String renamed = unique(helper, "top");
+    WoodenPortalBlock.handleSetName(player, foot, renamed);
+    helper.assertTrue(
+        renamed.equals(helper.getBlockEntity(A, WoodenPortalBlockEntity.class).getName()),
+        "a part in reach is enough to rename");
+    helper.discard(player);
+    removePortal(helper, A, Direction.NORTH);
+    helper.succeed();
+  }
+
+  @GameTest
+  public void aRealBlastDropsExactlyOne(GameTestHelper helper) {
+    floor(helper);
+    clearItems(helper);
+    place(helper, A, Direction.NORTH);
+    BlockPos foot = helper.absolutePos(A);
+    helper
+        .getLevel()
+        .explode(
+            null,
+            foot.getX() + 0.5,
+            foot.getY() + 1.5,
+            foot.getZ() + 0.5,
+            2.0F,
+            Level.ExplosionInteraction.TNT);
+    assertRemoved(helper, A, Direction.NORTH);
+    helper.assertTrue(
+        countPortalItems(helper) == 1, "a blast drops one, found " + countPortalItems(helper));
+    clearItems(helper);
+    helper.succeed();
+  }
+
+  @GameTest
+  public void linksReachAnotherDimension(GameTestHelper helper) {
+    floor(helper);
+    String name = unique(helper, "nether");
+    placeNamed(helper, A, Direction.NORTH, name);
+    ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+    BlockPos far = new BlockPos(8, 200, 8);
+    MineheimPortals.WOODEN_PORTAL.raise(nether, far, Direction.NORTH);
+    PortalNetwork.Key there =
+        new PortalNetwork.Key(GlobalPos.of(nether.dimension(), far), Direction.NORTH);
+    PortalNetwork.get(nether).add(there, name);
+    TeleportTransition arrival =
+        MineheimPortals.WOODEN_PORTAL.getPortalDestination(
+            helper.getLevel(), helper.makeMockPlayer(GameType.SURVIVAL), helper.absolutePos(A));
+    helper.assertTrue(
+        arrival != null && arrival.newLevel() == nether, "the nether partner is the destination");
+    nether.setBlock(far, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+    helper.assertFalse(PortalNetwork.get(nether).contains(there), "breaking it clears its link");
     removePortal(helper, A, Direction.NORTH);
     helper.succeed();
   }

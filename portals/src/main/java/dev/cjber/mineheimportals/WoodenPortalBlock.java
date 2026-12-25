@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -227,7 +228,7 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
     Level level = context.getLevel();
     BlockPos bottom = context.getClickedPos();
     Direction facing = context.getHorizontalDirection().getOpposite();
-    if (bottom.getY() < level.getMinY() || bottom.getY() + 2 >= level.getMaxY()) {
+    if (bottom.getY() < level.getMinY() || bottom.getY() + 2 > level.getMaxY()) {
       return null;
     }
     for (PortalColumn column : PortalColumn.values()) {
@@ -251,16 +252,11 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
         .setValue(LINKED, false);
   }
 
-  @Override
-  public void setPlacedBy(
-      Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack itemStack) {
-    Direction facing = state.getValue(FACING);
+  /** Sets all nine parts before any neighbour reacts, so none sees a portal half built. */
+  public void raise(Level level, BlockPos pos, Direction facing) {
     for (PortalColumn column : PortalColumn.values()) {
       for (int row = 0; row <= 2; row++) {
         BlockPos cell = cell(facing, pos, column, row);
-        if (cell.equals(pos)) {
-          continue;
-        }
         level.setBlock(
             cell,
             defaultBlockState()
@@ -281,6 +277,12 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
         }
       }
     }
+  }
+
+  @Override
+  public void setPlacedBy(
+      Level level, BlockPos pos, BlockState state, @Nullable LivingEntity by, ItemStack itemStack) {
+    Direction facing = state.getValue(FACING);
     if (level instanceof ServerLevel server) {
       PortalNetwork network = PortalNetwork.get(server);
       PortalNetwork.Key key = new PortalNetwork.Key(GlobalPos.of(server.dimension(), pos), facing);
@@ -319,8 +321,7 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
 
   @Override
   public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-    if (!level.isClientSide()
-        && (player.preventsBlockDrops() || !player.hasCorrectToolForDrops(state))) {
+    if (!level.isClientSide() && player.preventsBlockDrops()) {
       clearOtherParts(level, pos, state);
     }
     return super.playerWillDestroy(level, pos, state, player);
@@ -449,13 +450,17 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
 
   public static void handleSetName(ServerPlayer player, BlockPos pos, String rawName) {
     ServerLevel level = player.level();
+    // The position comes from the client: reading an unloaded one would load or generate its chunk.
+    if (!level.isLoaded(pos)) {
+      return;
+    }
     BlockState state = level.getBlockState(pos);
     if (!state.is(MineheimPortals.WOODEN_PORTAL)
         || state.getValue(COLUMN) != PortalColumn.MIDDLE
         || state.getValue(ROW) != 0) {
       return;
     }
-    if (!player.isWithinBlockInteractionRange(pos, 1.0)
+    if (!anyPartInReach(player, pos, state.getValue(FACING))
         || !player.mayBuild()
         || player.isSpectator()
         || !level.mayInteract(player, pos)) {
@@ -474,6 +479,17 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
     BlockState current = level.getBlockState(pos);
     level.sendBlockUpdated(pos, current, current, Block.UPDATE_ALL);
     sendFeedback(player, status, name);
+  }
+
+  private static boolean anyPartInReach(ServerPlayer player, BlockPos bottom, Direction facing) {
+    for (PortalColumn column : PortalColumn.values()) {
+      for (int row = 0; row <= 2; row++) {
+        if (player.isWithinBlockInteractionRange(cell(facing, bottom, column, row), 1.0)) {
+          return true;
+        }
+      }
+    }
+    return false;
   }
 
   private static void sendFeedback(ServerPlayer player, PortalNetwork.Status status, String name) {
@@ -630,8 +646,17 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
   private static boolean canStand(ServerLevel level, Entity entity, Vec3 feet) {
     EntityDimensions dimensions = entity.getDimensions(entity.getPose());
     AABB box = dimensions.makeBoundingBox(feet);
-    if (!level.noCollision(entity, box)) {
+    // Collision checks skip unloaded chunks, and the arrival can be a chunk away from the portal.
+    BlockPos.betweenClosedStream(box.inflate(1.0)).forEach(level::getChunkAt);
+    if (!level.noCollision(entity, box)
+        || level.getBlockStates(box).anyMatch(state -> state.getFluidState().is(FluidTags.LAVA))) {
       return false;
+    }
+    Vec3 move = feet.subtract(entity.position());
+    for (Entity rider : entity.getIndirectPassengers()) {
+      if (!level.noCollision(rider, rider.getBoundingBox().move(move))) {
+        return false;
+      }
     }
     BlockPos pos = BlockPos.containing(feet);
     for (int depth = 1; depth <= 2; depth++) {
