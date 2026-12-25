@@ -56,7 +56,7 @@ Carrying iron into a portal stops you at the edge.
 
 ## Ore by the cartload
 
-A hand cart carries 27 stacks, so one trip empties the mine. Craft it from planks, a chest and two wheels, put it down, stand beside it and press H to hitch it; press H again to let go. Supply carts and wagons need a horse in front. A cart never follows you through a portal: it is unhitched and stays where it was, metal and all.
+A hand cart carries 27 stacks, so one trip empties the mine. Craft it from planks, a chest and two wheels, put it down, stand beside it and press H to hitch it; press H again to let go. Supply carts and wagons can hold more, and need a horse: ride it to the front of the cart and press H. A cart never follows you through a portal: it is unhitched and stays where it was, metal and all.
 
 ![A hand cart of raw iron and coal pulled up to the smithy at dusk, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-18-cart.png)
 
