@@ -98,6 +98,8 @@ public class Captures implements FabricClientGameTest {
             mc.options.simulationDistance().set(8);
             mc.options.entityDistanceScaling().set(5.0);
             mc.options.bobView().set(false);
+            // The view would widen with the walking speed the skills scene gives.
+            mc.options.fovEffectScale().set(0.0);
             // The server sends only as many chunks as the client last told it to.
             mc.options.broadcastOptions();
           });
@@ -781,7 +783,10 @@ public class Captures implements FabricClientGameTest {
     woodenPortal(x, y, z, "Homestead");
     woodenPortal(x, y, z - 40, "Homestead");
     settle(60);
-    run("kill @e[type=item]");
+    run(
+        "kill @e[type=item]",
+        // The smith, who stands in the way.
+        "kill @e[type=mannequin,x=%d,y=%d,z=%d,distance=..5]".formatted(x - 7, y, z + 4));
     view("15-portals", 12300, x - 7, y + 2, z + 4, x + 1.5, y + 1.9, z + 1.6);
   }
 
