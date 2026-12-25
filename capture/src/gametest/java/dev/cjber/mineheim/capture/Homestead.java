@@ -483,6 +483,30 @@ final class Homestead {
     set(west + 7, y + 1, north + 3, "spruce_fence_gate[facing=east]");
   }
 
+  /** Levels the ground before the door to the longhouse's floor, paved from the door to a portal. */
+  void portalYard(int portalX, int portalZ) {
+    for (int x = portalX - 8; x < WEST - 1; x++) {
+      for (int z = portalZ - 4; z <= RIDGE + 3; z++) {
+        clear(x, FLOOR + 1, z, FLOOR + 12);
+        for (int y = Math.min(top(x, z), FLOOR - 1); y < FLOOR; y++) {
+          set(x, y, z, stone());
+        }
+        boolean paved =
+            Math.abs(z - portalZ) <= 2 && Math.abs(x - portalX) <= 2
+                || Math.abs(z - RIDGE) <= 1 && x >= portalX - 4
+                || Math.abs(x - portalX + 3) <= 1 && z >= portalZ - 1 && z <= RIDGE + 1;
+        set(x, FLOOR, z, paved ? pathBlock() : "grass_block");
+      }
+    }
+    for (int side = -1; side <= 1; side += 2) {
+      int z = portalZ + 3 * side;
+      set(portalX, FLOOR + 1, z, "spruce_fence");
+      set(portalX, FLOOR + 2, z, "lantern");
+      set(portalX + 1, FLOOR + 1, z, "fern");
+      set(portalX - 1, FLOOR + 1, z + side, "short_grass");
+    }
+  }
+
   /** Firewood along the south wall and drying racks by the shore. */
   private void yard() {
     for (int x = 2958; x <= 2961; x++) {

@@ -1,6 +1,6 @@
 {
   "name": "Mineheim",
-  "summary": "A Valheim-style survival pack on an island world: biome-tiered ores, food effects instead of hunger, stamina, comfort and Rested, sailing, brewing mead, and no metal through portals.",
+  "summary": "A Valheim-style survival pack on an island world: biome-tiered ores, food effects instead of hunger, stamina, comfort and Rested, sailing, brewing mead, and wooden portals that carry no metal.",
   "modrinth_project_id": "QFkLYfrG",
   "categories": [
     "adventure",
@@ -44,8 +44,12 @@
       "title": "Four fermenters of mead in the longhouse, three ready and one still fermenting, with the bundled Complementary shader (press K)"
     },
     {
+      "file": "docs/screenshots/mineheim-15-portals.png",
+      "title": "A linked wooden portal by the longhouse door at dusk, with the bundled Complementary shader (press K)"
+    },
+    {
       "file": "docs/screenshots/mineheim-5-portal.png",
-      "title": "Iron is stopped at a portal among standing stones in the woods"
+      "title": "Iron is stopped at a wooden portal among standing stones in the woods"
     },
     {
       "file": "docs/screenshots/mineheim-6-ship.png",

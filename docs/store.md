@@ -2,7 +2,7 @@
 
 [![Source on GitHub](https://img.shields.io/badge/source-GitHub-181717?logo=github)](https://github.com/cjber/mineheim) [![Discord](https://img.shields.io/badge/help-Discord-5865F2?logo=discord&logoColor=white)](https://discord.gg/FpHugGxRJY)
 
-Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric. Every world is an archipelago with ores tied to biome tiers, food gives timed effects instead of filling a hunger bar, stamina limits sprinting, a warm longhouse makes you Rested, mead ferments by the wall, and metal stays on its side of a portal, so ore goes home by ship.
+Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric. Every world is an archipelago with ores tied to biome tiers, food gives timed effects instead of filling a hunger bar, stamina limits sprinting, a warm longhouse makes you Rested, mead ferments by the wall, and wooden portals carry you home in a step but never your metal, so ore goes by ship.
 
 ![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-1-homestead.png)
 
@@ -38,11 +38,19 @@ Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with 
 
 Healing, swiftness and warding mead ready to collect by the longhouse wall, and a fourth fermenter still working.
 
-## Metal stays in its world
+## Wooden portals
 
-Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot go through a portal. Leave them in a chest before you step through.
+Craft two wooden portals from logs and an ender pearl each, and give them the same name. Step into one and you come out of the other, however far apart they stand. A lit portal is linked; a dark one is still waiting for its partner.
 
-![Iron is stopped at a portal among standing stones in the woods](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-5-portal.png)
+![A linked wooden portal by the longhouse door at dusk, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-15-portals.png)
+
+A linked portal at home, its name on the beam.
+
+## Metal goes by ship
+
+Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot go through any portal, wooden or Nether. Leave them in a chest before you step through, and bring them home by ship.
+
+![Iron is stopped at a wooden portal among standing stones in the woods](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-5-portal.png)
 
 Carrying iron into a portal stops you at the edge.
 
@@ -113,6 +121,7 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 ## Mods in the pack
 
 - [Mineheim Mead](https://github.com/cjber/mineheim) by cjber (MIT)
+- [Mineheim Portals](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
 - [No Ore Through Portals](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Mineheim Islands](https://github.com/cjber/mineheim) by cjber (MIT)

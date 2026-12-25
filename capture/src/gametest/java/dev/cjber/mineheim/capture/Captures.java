@@ -155,6 +155,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("grave")) {
       grave();
     }
+    if (scene("gates")) {
+      gates();
+    }
     if (scene("map")) {
       map();
     }
@@ -752,6 +755,19 @@ public class Captures implements FabricClientGameTest {
         });
   }
 
+  /** A linked wooden portal by the path to the longhouse, at dusk, its name on the beam. */
+  private void gates() {
+    int x = Homestead.WEST - 7;
+    int z = Homestead.RIDGE - 5;
+    int y = Homestead.FLOOR + 1;
+    server.runOnServer(s -> new Homestead(s).portalYard(x, z));
+    woodenPortal(x, y, z, "Homestead");
+    woodenPortal(x, y, z - 40, "Homestead");
+    settle(60);
+    run("kill @e[type=item]");
+    view("15-portals", 12300, x - 7, y + 2, z + 4, x + 1.5, y + 1.9, z + 1.6);
+  }
+
   /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */
   private void portal() {
     BlockPos site = ring();
@@ -759,19 +775,20 @@ public class Captures implements FabricClientGameTest {
     int y = site.getY();
     int z = site.getZ();
     run(
+        "gamemode survival @a",
         "time set 12300",
         "item replace entity @a hotbar.0 with iron_ingot 12",
         "item replace entity @a hotbar.1 with raw_copper 20",
         "attribute @p camera_distance base set 4",
         // Beside the portal rather than in front of it, so the lit frame shows next to the player.
-        look(x - 1.5, y + 2, z + 3, x + 6, y + 3, z + 2.2));
+        look(x - 1.5, y + 2, z + 2.5, x + 6, y + 3, z + 1.7));
     select(0);
     camera(CameraType.THIRD_PERSON_BACK);
     settle(80);
     run("execute as @a at @s run tp @s " + (x + 0.5) + " " + (y + 2) + " " + (z + 0.5) + " ~ ~");
     context.waitTicks(5);
     run(
-        "execute as @a at @s run tp @s " + (x - 1.5) + " " + (y + 2) + " " + (z + 3) + " ~ ~");
+        "execute as @a at @s run tp @s " + (x - 1.5) + " " + (y + 2) + " " + (z + 2.5) + " ~ ~");
     context.waitTicks(20);
     shot("5-portal", true);
     run("attribute @p camera_distance base reset");
@@ -1198,28 +1215,44 @@ public class Captures implements FabricClientGameTest {
     return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
   }
 
-  /** A lit portal on a low mossy dais, facing west, with a chest beside it for the metal. */
+  /**
+   * A linked wooden portal on a low mossy dais, facing west, with barrels beside it for the metal. Its
+   * partner stands in the woods behind it, out of the frame.
+   */
   private void buildPortal(BlockPos at) {
     int x = at.getX();
     int y = at.getY();
     int z = at.getZ();
     run(
-        f(x - 3, y + 1, z - 3, x + 2, y + 8, z + 4, "air"),
-        f(x - 3, y - 3, z - 3, x + 2, y, z + 4, "cobblestone"),
-        f(x - 3, y + 1, z - 3, x + 2, y + 1, z + 4, "stone_bricks"),
+        f(x - 3, y + 1, z - 3, x + 2, y + 8, z + 3, "air"),
+        f(x - 3, y - 3, z - 3, x + 2, y, z + 3, "cobblestone"),
+        f(x - 3, y + 1, z - 3, x + 2, y + 1, z + 3, "stone_bricks"),
         s(x - 3, y + 1, z - 2, "mossy_stone_bricks"),
         s(x - 2, y + 1, z + 1, "mossy_stone_bricks"),
         s(x - 1, y + 1, z - 1, "cracked_stone_bricks"),
         s(x - 3, y + 1, z + 3, "mossy_stone_bricks"),
-        f(x - 4, y + 1, z - 1, x - 4, y + 1, z + 2, "stone_brick_stairs[facing=east]"),
-        f(x, y + 1, z - 1, x, y + 5, z + 2, "obsidian"),
-        f(x, y + 2, z, x, y + 4, z + 1, "nether_portal[axis=z]"),
+        f(x - 4, y + 1, z - 1, x - 4, y + 1, z + 1, "stone_brick_stairs[facing=east]"),
         f(x, y + 2, z - 3, x, y + 3, z - 3, "mossy_stone_brick_wall"),
         s(x, y + 4, z - 3, "lantern"),
-        f(x, y + 2, z + 4, x, y + 3, z + 4, "mossy_stone_brick_wall"),
-        s(x, y + 4, z + 4, "lantern"),
-        s(x - 1, y + 2, z + 4, "chest[facing=west]"),
+        f(x, y + 2, z + 3, x, y + 3, z + 3, "mossy_stone_brick_wall"),
+        s(x, y + 4, z + 3, "lantern"),
+        s(x - 1, y + 2, z + 3, "barrel[facing=west]"),
         s(x - 1, y + 2, z - 3, "barrel[facing=up]"));
+    woodenPortal(x, y + 2, z, "Stones");
+    woodenPortal(x + 40, top(x + 40, z) + 1, z, "Stones");
+  }
+
+  /** A whole wooden portal facing west, its middle column's foot at the position. */
+  private void woodenPortal(int x, int y, int z, String name) {
+    String[] columns = {"left", "middle", "right"};
+    for (int column = 0; column < columns.length; column++) {
+      for (int row = 0; row < 3; row++) {
+        String foot = column == 1 && row == 0 ? "{name:\"" + name + "\"}" : "";
+        run(
+            s(x, y + row, z - 1 + column, "mineheim_portals:wooden_portal[facing=west,column="
+                + columns[column] + ",row=" + row + "]" + foot + " strict"));
+      }
+    }
   }
 
   private static String f(int x1, int y1, int z1, int x2, int y2, int z2, String block) {
