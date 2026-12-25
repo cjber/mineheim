@@ -5,6 +5,8 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-25
+
 ### Added
 
 - The Skills screen says what a transfer will take and give before you press Transfer.
