@@ -1,5 +1,6 @@
 package dev.cjber.mineheimwilds;
 
+import dev.cjber.mineheimwilds.journey.Journey;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
@@ -14,5 +15,6 @@ public final class MineheimWilds implements ModInitializer {
   public void onInitialize() {
     Boss.register();
     Danger.register();
+    Journey.register();
   }
 }

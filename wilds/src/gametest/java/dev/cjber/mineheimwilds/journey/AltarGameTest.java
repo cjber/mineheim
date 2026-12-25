@@ -1,0 +1,281 @@
+package dev.cjber.mineheimwilds.journey;
+
+import dev.cjber.mineheimwilds.Boss;
+import dev.cjber.mineheimwilds.MineheimWilds;
+import dev.cjber.mineheimwilds.Progress;
+import dev.cjber.mineheimwilds.Tier;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.EyeOfEnder;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * The altars themselves, and the carved rune that leads to the next one. The test world is flat.
+ */
+public final class AltarGameTest {
+  private static final BlockPos FEET = new BlockPos(2, 1, 2);
+
+  @GameTest(maxTicks = 400)
+  public void everyAltarHasItsStoneInReach(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    for (Tier tier : Tier.values()) {
+      ChunkPos chunk = new ChunkPos(300 + 20 * tier.ordinal(), 300);
+      Holder.Reference<Structure> altar =
+          level
+              .registryAccess()
+              .lookupOrThrow(Registries.STRUCTURE)
+              .getOrThrow(Altars.structure(tier));
+      StructureStart start = start(level, altar, chunk, true);
+      helper.assertTrue(start.isValid(), tier + " has an altar on flat land");
+      // The piece's own box: the start's is wider, to shape the land round it.
+      BoundingBox box = start.getPieces().getFirst().getBoundingBox();
+      ChunkPos.rangeClosed(
+              ChunkPos.containing(new BlockPos(box.minX() - 2, 0, box.minZ() - 2)),
+              ChunkPos.containing(new BlockPos(box.maxX() + 2, 0, box.maxZ() + 2)))
+          .forEach(part -> {
+            level.getChunk(part.x(), part.z());
+            start.placeInChunk(
+                level,
+                level.structureManager(),
+                level.getChunkSource().getGenerator(),
+                level.getRandom(),
+                new BoundingBox(
+                    part.getMinBlockX(),
+                    level.getMinY(),
+                    part.getMinBlockZ(),
+                    part.getMaxBlockX(),
+                    level.getMaxY(),
+                    part.getMaxBlockZ()),
+                part);
+          });
+      List<BlockPos> stones =
+          BlockPos.betweenClosedStream(box)
+              .filter(pos -> level.getBlockState(pos).is(Journey.OFFERING_STONE))
+              .map(BlockPos::immutable)
+              .toList();
+      helper.assertValueEqual(stones.size(), 1, tier + " offering stones");
+      BlockState stone = level.getBlockState(stones.getFirst());
+      helper.assertValueEqual(stone.getValue(OfferingStone.TIER), tier, "the tier of the stone");
+      helper.assertTrue(reachable(level, box, stones.getFirst()), tier + "'s stone can be reached");
+    }
+    helper.succeed();
+  }
+
+  /** Whether someone walking in from outside, a step up at a time, can stand beside the stone. */
+  private static boolean reachable(ServerLevel level, BoundingBox box, BlockPos stone) {
+    BlockPos outside = new BlockPos(box.minX() - 1, box.minY(), box.minZ() - 1);
+    BoundingBox around = box.inflatedBy(2);
+    Deque<BlockPos> next = new ArrayDeque<>(List.of(outside));
+    Set<BlockPos> seen = new HashSet<>(next);
+    while (!next.isEmpty()) {
+      BlockPos at = next.remove();
+      if (at.distManhattan(stone) <= 2) {
+        return true;
+      }
+      for (Direction direction : Direction.Plane.HORIZONTAL) {
+        for (int up = -1; up <= 1; up++) {
+          BlockPos to = at.relative(direction).above(up);
+          if (around.isInside(to)
+              && free(level, to)
+              && free(level, to.above())
+              && !free(level, to.below())
+              && (up < 1 || free(level, at.above(2)))
+              && seen.add(to)) {
+            next.add(to);
+          }
+        }
+      }
+    }
+    return false;
+  }
+
+  private static boolean free(ServerLevel level, BlockPos pos) {
+    return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
+  }
+
+  @GameTest
+  public void theRuneSeeksTheLowestTierStillStanding(GameTestHelper helper) {
+    Progress progress = Progress.TYPE.constructor().get();
+    progress.markDefeated(Tier.SWAMP);
+    for (Tier tier : List.of(Tier.MEADOWS, Tier.BLACK_FOREST, Tier.MOUNTAINS, Tier.PLAINS)) {
+      helper.assertValueEqual(AltarSearch.next(progress), Optional.of(tier), "the next tier");
+      progress.markDefeated(tier);
+    }
+    helper.assertTrue(AltarSearch.next(progress).isEmpty(), "none are left");
+    helper.succeed();
+  }
+
+  @GameTest(maxTicks = 400)
+  public void theRuneFindsTheNearestAltarWithoutLoadingLand(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    // Far from the land the tests stand on, which was made without structures.
+    BlockPos from = helper.absolutePos(FEET).offset(20_000, 0, 20_000);
+    int loaded = level.getChunkSource().getLoadedChunksCount();
+    CompletableFuture<Optional<BlockPos>> search = AltarSearch.nearest(level, Tier.MEADOWS, from);
+    helper.assertValueEqual(
+        level.getChunkSource().getLoadedChunksCount(), loaded, "chunks loaded by the search");
+    CompletableFuture<Optional<BlockPos>> elsewhere = AltarSearch.nearest(level, Tier.SWAMP, from);
+    helper.succeedWhen(() -> {
+      helper.assertTrue(search.isDone() && elsewhere.isDone(), "still searching");
+      helper.assertTrue(elsewhere.join().isEmpty(), "there is no swamp in this world");
+      double nearest =
+          altarsAround(level, Tier.MEADOWS, from).stream()
+              .mapToDouble(altar -> distance(altar, from))
+              .min()
+              .orElseThrow();
+      helper.assertValueEqual(distance(search.join().orElseThrow(), from), nearest, "distance");
+    });
+  }
+
+  private static List<BlockPos> altarsAround(ServerLevel level, Tier tier, BlockPos from) {
+    var registries = level.registryAccess();
+    Holder.Reference<Structure> altar =
+        registries.lookupOrThrow(Registries.STRUCTURE).getOrThrow(Altars.structure(tier));
+    var placement =
+        (RandomSpreadStructurePlacement)
+            registries
+                .lookupOrThrow(Registries.STRUCTURE_SET)
+                .getValueOrThrow(Altars.structureSet(tier))
+                .placement();
+    ChunkPos middle = ChunkPos.containing(from);
+    List<BlockPos> altars = new ArrayList<>();
+    for (int x = -3; x <= 3; x++) {
+      for (int z = -3; z <= 3; z++) {
+        ChunkPos chunk =
+            placement.getPotentialStructureChunk(
+                level.getSeed(),
+                middle.x() + x * placement.spacing(),
+                middle.z() + z * placement.spacing());
+        StructureStart start = start(level, altar, chunk, false);
+        if (start.isValid()
+            && placement.isStructureChunk(
+                level.getChunkSource().getGeneratorState(), chunk.x(), chunk.z())) {
+          altars.add(start.getBoundingBox().getCenter());
+        }
+      }
+    }
+    return altars;
+  }
+
+  private static double distance(BlockPos one, BlockPos other) {
+    return Math.hypot(one.getX() - other.getX(), one.getZ() - other.getZ());
+  }
+
+  private static StructureStart start(
+      ServerLevel level, Holder<Structure> altar, ChunkPos chunk, boolean anywhere) {
+    var generator = level.getChunkSource().getGenerator();
+    return altar
+        .value()
+        .generate(
+            altar,
+            level.dimension(),
+            level.registryAccess(),
+            generator,
+            generator.getBiomeSource(),
+            level.getChunkSource().randomState(),
+            level.getStructureManager(),
+            level.getSeed(),
+            chunk,
+            0,
+            level,
+            biome -> anywhere || altar.value().biomes().contains(biome));
+  }
+
+  @GameTest(maxTicks = 400)
+  public void theRuneFliesTowardsTheAltarAndIsUsedUp(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(helper, FEET);
+    ItemStack runes = new ItemStack(Journey.CARVED_RUNE, 2);
+    player.setItemInHand(InteractionHand.MAIN_HAND, runes);
+    player.gameMode.useItem(player, helper.getLevel(), runes, InteractionHand.MAIN_HAND);
+    CompletableFuture<Optional<BlockPos>> search =
+        AltarSearch.nearest(helper.getLevel(), Tier.MEADOWS, player.blockPosition());
+    helper.succeedWhen(() -> {
+      helper.assertTrue(search.isDone(), "still searching");
+      BlockPos altar = search.join().orElseThrow();
+      EyeOfEnder rune = helper.findOneEntity(EntityType.EYE_OF_ENDER);
+      Vec3 way = Vec3.atCenterOf(altar).subtract(player.position()).horizontal().normalize();
+      Vec3 flown = rune.position().subtract(player.position()).horizontal();
+      helper.assertTrue(flown.length() > 1, "still at the thrower");
+      helper.assertTrue(flown.normalize().dot(way) > 0.95, "it flies towards the altar");
+      helper.assertValueEqual(player.getMainHandItem().getCount(), 1, "runes left");
+      rune.discard();
+      player.leave();
+    });
+  }
+
+  @GameTest
+  public void theRuneIsKeptWhenThereIsNoAltar(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(helper, FEET);
+    ItemStack runes = new ItemStack(Journey.CARVED_RUNE, 2);
+    player.setItemInHand(InteractionHand.MAIN_HAND, runes);
+    ((CarvedRune) Journey.CARVED_RUNE)
+        .fly(helper.getLevel(), player, InteractionHand.MAIN_HAND, Optional.empty());
+    helper.assertValueEqual(player.told(), "rune.mineheim_wilds.nothing_near", "the action bar");
+    helper.assertValueEqual(runes.getCount(), 2, "runes left");
+    player.leave();
+    helper.succeed();
+  }
+
+  @GameTest
+  public void recipesUnlockAsTheyMatter(GameTestHelper helper) {
+    TestPlayer player = TestPlayer.join(helper, FEET);
+    player.tick();
+    knows(helper, player, "carved_rune", true);
+    List<ItemStack> finds =
+        List.of(
+            new ItemStack(Boss.SKOVHORN.spoil()),
+            new ItemStack(Items.COPPER_INGOT),
+            new ItemStack(Boss.ROTVID.spoil()),
+            new ItemStack(Boss.MOSEKONG.spoil()),
+            new ItemStack(Boss.ISGRIM.spoil()));
+    List<String> recipes =
+        List.of(
+            "antler_pickaxe",
+            "smithing_table_from_copper",
+            "rooted_pickaxe",
+            "bog_iron_pickaxe",
+            "frost_pickaxe");
+    for (int i = 0; i < finds.size(); i++) {
+      knows(helper, player, recipes.get(i), false);
+      player.getInventory().add(finds.get(i));
+      player.tick();
+      knows(helper, player, recipes.get(i), true);
+    }
+    player.leave();
+    helper.succeed();
+  }
+
+  private static void knows(
+      GameTestHelper helper, TestPlayer player, String recipe, boolean known) {
+    helper.assertValueEqual(
+        player
+            .getRecipeBook()
+            .contains(ResourceKey.create(Registries.RECIPE, MineheimWilds.id(recipe))),
+        known,
+        "whether the recipe book has " + recipe);
+  }
+}
