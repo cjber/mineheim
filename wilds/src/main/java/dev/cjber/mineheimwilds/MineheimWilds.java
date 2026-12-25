@@ -12,6 +12,7 @@ public final class MineheimWilds implements ModInitializer {
 
   @Override
   public void onInitialize() {
+    Boss.register();
     Danger.register();
   }
 }
