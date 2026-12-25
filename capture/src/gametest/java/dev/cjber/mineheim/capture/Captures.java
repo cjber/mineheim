@@ -165,6 +165,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("stars")) {
       stars();
     }
+    if (scene("altar")) {
+      altar();
+    }
     if (scene("gates")) {
       gates();
     }
@@ -1096,6 +1099,52 @@ public class Captures implements FabricClientGameTest {
     drawn();
     shot("19-stars", true);
     run("kill @e[type=graveyard:revenant]");
+  }
+
+  /**
+   * The Meadows altar as the world grows it, in the woods north of the homestead, then Skovhorn
+   * called up beside its stone.
+   */
+  private void altar() {
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2985, 1695, 8, false));
+    run(
+        "place structure mineheim_wilds:meadows_altar %d %d %d"
+            .formatted(site.getX(), site.getY(), site.getZ()));
+    BlockPos stone = server.computeOnServer(s -> offeringStone(s.overworld(), site));
+    double x = stone.getX() + 0.5;
+    int y = stone.getY();
+    double z = stone.getZ() + 0.5;
+    fell(stone.below(), 14);
+    run("kill @e[type=item]");
+    view("21-altar", 12300, x - 9, y + 3.5, z + 13, x, y + 1.5, z);
+
+    double standX = x + 0.5;
+    double standZ = z + 7;
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "summon mineheim_wilds:skovhorn %s %d %s {NoAI:1b,PersistenceRequired:1b,Rotation:[-20f,0f]}"
+            .formatted(x - 1.5, y, z + 1.5),
+        look(standX, top((int) standX, (int) standZ) + 1, standZ, x - 1.5, y + 2, z + 1.5));
+    dress();
+    run("item replace entity @a hotbar.0 with iron_axe", "item replace entity @a hotbar.1 with bow");
+    select(0);
+    camera(CameraType.THIRD_PERSON_BACK);
+    context.runOnClient(mc -> mc.options.fov().set(60));
+    drawn();
+    shot("20-skovhorn", true);
+    camera(CameraType.FIRST_PERSON);
+    run("kill @e[type=mineheim_wilds:skovhorn]");
+  }
+
+  /** The offering stone of the altar grown within a chunk or two of a spot. */
+  private static BlockPos offeringStone(ServerLevel level, BlockPos near) {
+    for (BlockPos pos : BlockPos.withinManhattan(near, 40, 24, 40)) {
+      if (level.getBlockState(pos).getBlock().getDescriptionId().endsWith(".offering_stone")) {
+        return pos.immutable();
+      }
+    }
+    throw new AssertionError("no altar was grown near " + near);
   }
 
   /** Standing still and facing south, with the stars a wild one has to roll for. */
