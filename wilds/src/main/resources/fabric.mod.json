@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "mineheim_wilds",
+	"version": "${version}",
+	"name": "Mineheim Wilds",
+	"description": "Makes the Mineheim world more dangerous the further you go: hostile mobs grow stronger with each tier of biomes, and some carry one or two stars.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"sources": "https://github.com/cjber/mineheim"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.mineheimwilds.MineheimWilds"
+		]
+	},
+	"mixins": [
+		"mineheim_wilds.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

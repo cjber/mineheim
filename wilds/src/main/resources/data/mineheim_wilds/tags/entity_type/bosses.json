@@ -1,0 +1,15 @@
+{
+	"values": [
+		"#c:bosses",
+		"minecraft:elder_guardian",
+		"minecraft:warden",
+		{
+			"id": "graveyard:lich",
+			"required": false
+		},
+		{
+			"id": "frostiful:frostologer",
+			"required": false
+		}
+	]
+}

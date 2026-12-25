@@ -1,0 +1,14 @@
+{
+	"schemaVersion": 1,
+	"id": "mineheim-wilds-gametest",
+	"version": "1.0.0",
+	"name": "Mineheim Wilds game tests",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"dev.cjber.mineheimwilds.gametest.TiersGameTest",
+			"dev.cjber.mineheimwilds.gametest.DangerGameTest",
+			"dev.cjber.mineheimwilds.gametest.ProgressGameTest"
+		]
+	}
+}
