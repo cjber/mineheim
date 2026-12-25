@@ -562,7 +562,7 @@ public final class WoodenPortalBlock extends BaseEntityBlock implements Portal {
         || !portalStands(destinationLevel, destinationBottom, partner.facing(), true)) {
       network.remove(partner);
       network.syncLoaded(currentLevel.getServer());
-      return null;
+      return getPortalDestination(currentLevel, entity, portalEntryPos);
     }
 
     BlockPos sourceBottom = bottomMiddle(entryState, portalEntryPos);

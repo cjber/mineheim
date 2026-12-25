@@ -468,6 +468,33 @@ public final class PortalGameTest {
   }
 
   @GameTest
+  public void travelSkipsAPartnerThatNoLongerStands(GameTestHelper helper) {
+    floor(helper);
+    String name = unique(helper, "gone");
+    placeNamed(helper, A, Direction.NORTH, name);
+    PortalNetwork network = PortalNetwork.get(helper.getLevel());
+    PortalNetwork.Key gone = key(helper, new BlockPos(5, 2, 6), Direction.NORTH);
+    network.add(gone, name);
+    placeNamed(helper, B, Direction.NORTH, name);
+    helper.assertTrue(
+        gone.equals(network.partner(key(helper, A, Direction.NORTH))), "the gone portal is linked");
+
+    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    TeleportTransition destination =
+        MineheimPortals.WOODEN_PORTAL.getPortalDestination(
+            helper.getLevel(), player, helper.absolutePos(A));
+    helper.assertTrue(destination != null, "the first walk through already travels");
+    helper.assertTrue(
+        destination.position().distanceTo(Vec3.atBottomCenterOf(helper.absolutePos(B))) < 1.5,
+        "it leads to the portal that stands");
+    helper.assertTrue(!network.contains(gone), "the gone portal is forgotten");
+    assertLinked(helper, B, Direction.NORTH, true);
+    removePortal(helper, A, Direction.NORTH);
+    removePortal(helper, B, Direction.NORTH);
+    helper.succeed();
+  }
+
+  @GameTest
   public void looseCowAndDroppedItemDoNotTravel(GameTestHelper helper) {
     floor(helper);
     String loose = unique(helper, "loose");
