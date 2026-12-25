@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "mineheim_portals:wooden_portal",
+              "properties": {
+                "column": "middle",
+                "row": "0"
+              }
+            }
+          ],
+          "name": "mineheim_portals:wooden_portal"
+        }
+      ]
+    }
+  ]
+}

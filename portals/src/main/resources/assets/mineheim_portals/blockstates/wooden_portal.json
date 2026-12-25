@@ -1,0 +1,208 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "column": "middle",
+        "row": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "column": "middle",
+        "row": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "column": "middle",
+        "row": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "column": "middle",
+        "row": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "column": "middle"
+          },
+          {
+            "row": "1"
+          },
+          {
+            "linked": "true"
+          },
+          {
+            "facing": "north"
+          }
+        ]
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_glow",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "column": "middle"
+          },
+          {
+            "row": "1"
+          },
+          {
+            "linked": "true"
+          },
+          {
+            "facing": "east"
+          }
+        ]
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_glow",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "column": "middle"
+          },
+          {
+            "row": "1"
+          },
+          {
+            "linked": "true"
+          },
+          {
+            "facing": "south"
+          }
+        ]
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_glow",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "AND": [
+          {
+            "column": "middle"
+          },
+          {
+            "row": "1"
+          },
+          {
+            "linked": "true"
+          },
+          {
+            "facing": "west"
+          }
+        ]
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_glow",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "column": "left",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    },
+    {
+      "when": {
+        "column": "left",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    },
+    {
+      "when": {
+        "column": "left",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    },
+    {
+      "when": {
+        "column": "middle",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    },
+    {
+      "when": {
+        "column": "middle",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    },
+    {
+      "when": {
+        "column": "right",
+        "row": "0"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    },
+    {
+      "when": {
+        "column": "right",
+        "row": "1"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    },
+    {
+      "when": {
+        "column": "right",
+        "row": "2"
+      },
+      "apply": {
+        "model": "mineheim_portals:block/wooden_portal_part"
+      }
+    }
+  ]
+}

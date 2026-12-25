@@ -5,6 +5,10 @@ All notable changes to this pack are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Wooden portals: craft two from logs and an ender pearl, give them the same name, and step from one to the other. Metal still has to go by ship.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added
