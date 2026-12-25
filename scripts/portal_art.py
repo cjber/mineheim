@@ -149,8 +149,8 @@ def main():
         "gui": {"rotation": [20, 205, 0], "scale": [0.31, 0.31, 0.31]},
         "ground": {"translation": [0, 3, 0], "scale": small},
         "fixed": {"rotation": [0, 180, 0], "scale": [0.33, 0.33, 0.33]},
-        "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": small},
-        "firstperson_righthand": {"rotation": [0, 35, 0], "translation": [0, 2, 0], "scale": small},
+        "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 1.7, -3.1], "scale": small},
+        "firstperson_righthand": {"rotation": [0, 35, 0], "translation": [0, -0.8, 0], "scale": small},
     }
     dump(
         models / "item/wooden_portal.json",
