@@ -28,7 +28,7 @@ public final class WoodenPortalRenderer
   private static final float TEXT_HEIGHT = 0.27F;
   private static final float TEXT_MAX_WIDTH = 1.80F;
   private static final int LINKED_COLOR = 0xEAFFF4;
-  private static final int UNLINKED_COLOR = 0x3A2414;
+  private static final int UNLINKED_COLOR = 0xE6D3AE;
   private static final int FULL_BRIGHT = 15728880;
 
   private final Font font;
