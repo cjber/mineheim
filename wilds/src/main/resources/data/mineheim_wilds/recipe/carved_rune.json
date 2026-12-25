@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stone",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "mineheim_wilds:carved_rune"
+  }
+}

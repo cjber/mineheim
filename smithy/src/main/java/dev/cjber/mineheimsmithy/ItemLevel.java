@@ -51,7 +51,7 @@ public final class ItemLevel {
   }
 
   /** Whether the item is upgraded for damage, armour, or what it shoots or throws. */
-  static boolean canGrow(ItemStack stack) {
+  public static boolean canGrow(ItemStack stack) {
     return shoots(stack)
         || isShield(stack)
         || !slots(stack, Attributes.ATTACK_DAMAGE).isEmpty()

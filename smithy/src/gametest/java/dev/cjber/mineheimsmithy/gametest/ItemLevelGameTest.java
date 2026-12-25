@@ -32,6 +32,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -274,6 +276,23 @@ public final class ItemLevelGameTest {
     ItemStack merged = result(anvil(helper, worn, worn.copy()));
     assertSword(helper, merged, 1);
     helper.assertFalse(merged.has(MineheimSmithy.LEVEL), "no level is written on a plain sword");
+    helper.succeed();
+  }
+
+  @GameTest
+  public void combinedBooksGetNoDurability(GameTestHelper helper) {
+    ItemStack book =
+        EnchantmentHelper.createBook(
+            new EnchantmentInstance(
+                helper
+                    .getLevel()
+                    .registryAccess()
+                    .lookupOrThrow(Registries.ENCHANTMENT)
+                    .getOrThrow(Enchantments.SHARPNESS),
+                1));
+    ItemStack combined = result(anvil(helper, book, book));
+    helper.assertTrue(combined.is(Items.ENCHANTED_BOOK), "the books combine");
+    helper.assertFalse(combined.has(DataComponents.DAMAGE), "a book has no damage");
     helper.succeed();
   }
 

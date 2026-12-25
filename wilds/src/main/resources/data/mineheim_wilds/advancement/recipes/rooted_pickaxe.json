@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "mineheim_wilds:rooted_pickaxe"
+      }
+    },
+    "has_heartroot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mineheim_wilds:heartroot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_heartroot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mineheim_wilds:rooted_pickaxe"
+    ]
+  }
+}

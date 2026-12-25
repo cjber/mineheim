@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "mineheim_wilds:bog_iron_pickaxe"
+      }
+    },
+    "has_bog_eye": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "mineheim_wilds:bog_eye"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_bog_eye"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mineheim_wilds:bog_iron_pickaxe"
+    ]
+  }
+}

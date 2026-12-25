@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 740318136,
+    "separation": 7,
+    "spacing": 20,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 6
+    }
+  },
+  "structures": [
+    {
+      "structure": "mineheim_wilds:black_forest_altar",
+      "weight": 1
+    }
+  ]
+}

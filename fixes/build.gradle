@@ -25,9 +25,6 @@ repositories {
 	}
 }
 
-// No Ore Through Portals is built first so the gametests check the metal rule on carts with it loaded.
-def noPortalOreJar = fileTree(dir: '../mod/build/libs', include: 'no-ore-through-portals-*.jar', exclude: '*-sources.jar')
-
 // A dependency of the pack, at the version its metafile pins.
 def pinned = { String name ->
 	def metafile = file("../pack/mods/${name}.pw.toml").text
@@ -58,7 +55,6 @@ dependencies {
 	['cardinal-components-api', 'polymer', 'frostiful', 'yacl', 'smoky-firewood', 'forge-config-api-port'].each {
 		gametestRuntimeOnly pinned(it)
 	}
-	gametestRuntimeOnly noPortalOreJar
 }
 
 processResources {
@@ -95,6 +91,15 @@ spotless {
 		target 'src/**/*.java'
 		googleJavaFormat('2.0.0')
 	}
+}
+
+// The gametests hitch carts under the pack's own rules for them.
+tasks.register('packConfig', Copy) {
+	from '../pack/config/usefulcarts-common.toml'
+	into 'build/run/gameTest/config'
+}
+tasks.named('runGameTest') {
+	dependsOn 'packConfig'
 }
 
 // Every game started from Gradle is silent, whatever environment Gradle itself has.

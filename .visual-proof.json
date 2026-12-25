@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "80213fada738878591b53514b6be76b0d0f2d1af2283585a2944e83489e6b6c7",
+  "input_digest": "3c588126a4bd145ea7c04347f4760b4e12307bb6215054f87d21a9e45eba686c",
   "digest_scheme": 4,
-  "source_commit": "e10a16ae7aa3cb2bd6eebddc1a91d7a9143c9555",
+  "source_commit": "7430e921b8b24e467d78c2318f7e8e8b6a670acb",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/51560617446",
-    "finished_at": "2026-12-24T10:48:28Z"
+    "where": "local",
+    "finished_at": "2026-12-25T21:31:03Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-24T10:50:21Z",
+    "reviewed_at": "2026-12-25T21:31:20Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The gallery shows the homestead, hearth, food effects, stamina, portals, sailing, shipbuilding, skills, cold, graves, map, mead, islands and ores. Who smoke harms is not visible and is covered by gametests."
+      "note": "A two-star creature with its name and stars beside a plain one; every other gallery picture was retaken from this build. Tier health, damage and drops are not visible and are covered by gametests."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "0e10bd4142048ee2a4fedcc938be32e3060094b2aa092efb070680a50a0b1af7",
+      "sha256": "3863d6e1c3cb7b055fd2641e1401412370a17213647fce5a920213f9b5894967",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -32,12 +32,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Longhouse with hearth smoke, garden, jetty and moored cog above the fjord at dusk."
+      "note": "Longhouse, farm, jetty and cog at sunset; clean frame, no HUD."
     },
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "03fa90a72d59a88f1a900cfcea281e04a0c63e041668fd574ffc914b6b31e075",
+      "sha256": "815746cf55a0a777585af1b6f0c32a74f0de077dca718492c13e1f1dd972dfde",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -48,12 +48,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "World map with coordinates, biome, the longhouse, jetty and player marker."
+      "note": "World map of the homestead coast, no unloaded holes."
     },
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "3376b9c22ce3ad3343ccb259e441635dd203135134441de2e6e25406e6de8307",
+      "sha256": "bd347564d6ec38b9c7356b540c1cbc125641eb27839ba1a5a3f69450ea35a84a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -64,12 +64,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Four fermenters with red, yellow, blue and amber mead beside the hearth."
+      "note": "Four fermenting barrels with their coloured meads beside the hearth."
     },
     {
       "path": "docs/screenshots/mineheim-12-island-coast.png",
       "kind": "capture",
-      "sha256": "8a866bd7ee5b86e326f4d3918f5dcac25ae900712bacbe38932eb5042208ec5e",
+      "sha256": "61984b5b4d67f5d49c31545beddf086075aee48b5916743459bcdecc2cf37ef2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -80,12 +80,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Cog under sail between two islands; the shader leaves faint tree outlines in the far fog."
+      "note": "Two islands across open sea with the cog between them."
     },
     {
       "path": "docs/screenshots/mineheim-13-copper-ore.png",
       "kind": "capture",
-      "sha256": "05c403c9369dbbedea9763f9caa42eb6bbf798e06263bf237e2f3cfd680f74f3",
+      "sha256": "572c0156f31d3fcf01ea130166748968e3865d72dfc890c4e9ee4419243bfcf8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -96,12 +96,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Copper ore seam lit by a torch, pickaxe in hand."
+      "note": "Copper ore in a cave wall by torchlight."
     },
     {
       "path": "docs/screenshots/mineheim-14-cog.png",
       "kind": "capture",
-      "sha256": "dfc4e642cd0ea5f3613c97f92a426283712413584bca146681132033060f44e1",
+      "sha256": "93e95027273999a310add16df8906f115e4c28382b799220bb5a3d29d7ec77d9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -112,12 +112,92 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "See-through hull of the unfinished cog with its builder block under the crosshair."
+      "note": "Unfinished cog drawn as a see-through outline over the jetty."
+    },
+    {
+      "path": "docs/screenshots/mineheim-15-portals.png",
+      "kind": "capture",
+      "sha256": "97ed4f0f436f2540461aca24d62e45f76aafd76f22dd5b226c9913de897df588",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Wooden portal with runes and light, named Homestead, by the longhouse."
+    },
+    {
+      "path": "docs/screenshots/mineheim-16-smithy.png",
+      "kind": "capture",
+      "sha256": "54c5b1bdcbc0542dbd85d4bb114fcc285334224ebd2ca433057e6b35d8117073",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Open forge at dusk beside the longhouse, lanterns lit, smith at work inside; no HUD."
+    },
+    {
+      "path": "docs/screenshots/mineheim-17-forge.png",
+      "kind": "capture",
+      "sha256": "64ddc6fd72ad19fbd2b5aae925fd33cf40f6d3011037e7649d711609ba9c4d79",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Forge screen with level, durability, damage, price and both buttons readable."
+    },
+    {
+      "path": "docs/screenshots/mineheim-18-cart.png",
+      "kind": "capture",
+      "sha256": "02c1b3127f2f804d1c3511661bcee6343ef66cce682094a9b6966db586773e1f",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Hand cart of ore hitched to a player in front of the lit smithy at dusk; shafts, wheels and load clear."
+    },
+    {
+      "path": "docs/screenshots/mineheim-19-stars.png",
+      "kind": "capture",
+      "sha256": "3a9c4931bd76b817804b48acbd9c8547de4b2229fc3107231d173eca0a288a48",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Two-star Revenant facing the player in dark woods, name and both gold stars readable, a smaller plain one behind it."
     },
     {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "795ad9c131b721d930f5ce1114d4f20139061d89b9641bf0437c2ce8c702865f",
+      "sha256": "af51346a38fa7c064908f7adc5b5555489ab0ce66fc6e17da77583c28426fd3d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -128,12 +208,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Hearth with rising smoke, benches and two armoured crew in the longhouse."
+      "note": "Hearth lit with smoke rising to the vent, two figures on the benches."
     },
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "430eee22794ffad1f6952d30690db487904fc0555893ad804c37c03a2eb37729",
+      "sha256": "1ab27690ef718c21263c6558642c94a0c5bbacfe4155ee76d1a365b094268dc8",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -144,12 +224,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Inventory with Rested and three food effects, names and timers readable."
+      "note": "Inventory with three foods and Rested listed; every label readable."
     },
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "a06aa32f90602f45395a7e6c879f9d5efd85ed240509b848a27bc6918e2a823d",
+      "sha256": "571d3c955d1cc83dbc985c04e8876d1767a20406543b85e14df68f7d027c7340",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -160,12 +240,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Zombie with an axe beside the player at the longhouse, stamina bar under half."
+      "note": "Player and zombie apart at the door, stamina bar half spent."
     },
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "708b0333a38ea1e00b831b59fde92c2bfb5c4ed3dbfa55fcabff1ee09e1b75e7",
+      "sha256": "8bbca7d32281044a51a2e4327e1c54089a7c14b24998c8b6c1cea6cdbdff0c6f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -176,12 +256,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Iron in hand at the portal, with the refusal message readable above the HUD."
+      "note": "Lit wooden portal named Stones in the ring; the metal message is readable."
     },
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "f719d90279b2029307bd2658536486ec67724f50c24fa826fda4f0908b9dd2ee",
+      "sha256": "7bc6c8c642fed694e91845789068d309a2cccfb2adb4ce53a9f76dbe509f44a4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -192,12 +272,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Cog at the end of the jetty with its sail furled, longhouse behind."
+      "note": "Cog at the jetty below the longhouse; no clipping."
     },
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "da7a8a2b8c78efc382ee7a1f6e401ee34df0f099abb06a2955bd651e65f87e23",
+      "sha256": "cba2934dc984d1aef42c833ebb1273a0c4c8f80b15bb9cdc7deef8f9a82627ac",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -208,12 +288,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Skills list and transfer controls aligned; the third row continues under the scroll edge."
+      "note": "Skills screen with levels and transfer buttons readable."
     },
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "33f967749bc57c4b820e3fc192a4e101f77c8a7af01c314ed10fa1a11670f3d4",
+      "sha256": "c9107a144a7316e0ecbaf786c23256bf60e0b81f3f17a24341d663bcbe9ea5d1",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -224,12 +304,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Frost border, snowfall and cold effect icons on the path to the longhouse."
+      "note": "Snowstorm and frost border at the longhouse door, the lit hall behind."
     },
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "ed490c41c1b7f4136aba409425cb0359a6486a9f89f255f6fa16d063f5d24e82",
+      "sha256": "a44538ae3d34c109292be5ab8537e5c2a4ff96f6a2df094bdf2833f67a63be0b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -240,12 +320,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Grave label with owner, items and protection timer, lit by a soul lantern."
+      "note": "Grave label readable and facing the camera."
     },
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "4c0b1b4a67ca02fb91c681ca5865ac077251fb0909ae595bc29aad20c3801d02",
+      "sha256": "ce8e7fb3d2b962c727838efc31ae25fd1331ee8636f6981fefd4c2402e22183e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -256,7 +336,7 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "Title and tagline readable over the dusk sky, longhouse and cog on the right."
+      "note": "Header with a readable title over open sky, the longhouse and cog on the right."
     },
     {
       "path": "media/icon-400.png",
@@ -265,7 +345,7 @@
       "checks": {
         "LOOK-10": "pass"
       },
-      "note": "Pixel art shield and axe on a plain dark background, unchanged."
+      "note": "Pixel shield and axe icon, crisp at its own grid; unchanged by this build."
     }
   ]
 }

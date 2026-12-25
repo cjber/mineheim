@@ -108,7 +108,8 @@ final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
       return;
     }
     int level = ItemLevel.of(stack);
-    ItemStack better = level == ItemLevel.MAX ? stack : ItemLevel.set(stack.copy(), level + 1);
+    List<Price> prices = prices();
+    ItemStack better = prices.isEmpty() ? stack : ItemLevel.set(stack.copy(), level + 1);
     int y = 19;
     line(graphics, "level", y, stack, better, item -> String.valueOf(ItemLevel.of(item)));
     y += 11;
@@ -117,7 +118,6 @@ final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
       y += 11;
       line(graphics, stat.name(), y, stack, better, stat.value());
     }
-    List<Price> prices = prices();
     for (Price price : prices) {
       graphics.item(price.icon(), price.x(), COST_Y);
       int held = UpgradeCost.held(minecraft.player.getInventory(), price.items());
@@ -131,7 +131,8 @@ final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
           false);
     }
     if (prices.isEmpty()) {
-      graphics.text(font, text("full"), TEXT_X, COST_Y + 5, TEXT, false);
+      String reason = level == ItemLevel.MAX ? "full" : "repair_only";
+      graphics.text(font, text(reason), TEXT_X, COST_Y + 5, TEXT, false);
     }
   }
 
@@ -169,7 +170,7 @@ final class ForgeScreen extends AbstractContainerScreen<ForgeMenu> {
     if (ItemLevel.shoots(stack)) {
       stats.add(new Stat("shot", ForgeScreen::shot));
     }
-    if (stats.isEmpty()) {
+    if (stats.isEmpty() && ItemLevel.canGrow(stack)) {
       stats.add(new Stat("armour", item -> number(ItemLevel.value(item, Attributes.ARMOR, 0))));
     }
     return stats;
