@@ -131,8 +131,7 @@ public final class Raids extends SavedData {
     long clock = level.getOverworldClockTime();
     Raid raid = new Raid(tier, home, clock, angle);
     active.add(raid);
-    lastRaid = Math.floorDiv(clock, DAY);
-    setDirty();
+    came(Math.floorDiv(clock, DAY));
     for (ServerPlayer player : level.getPlayers(Player::isSleeping)) {
       player.stopSleepInBed(true, true);
     }
@@ -153,11 +152,13 @@ public final class Raids extends SavedData {
   boolean raidersCome(long night, RandomSource random) {
     lastNight = night;
     setDirty();
-    if (lastRaid == night || lastRaid == night - 1 || random.nextFloat() >= CHANCE) {
-      return false;
-    }
+    return lastRaid != night && lastRaid != night - 1 && random.nextFloat() < CHANCE;
+  }
+
+  /** Remembers the night of a raid, so that the next one is quiet. */
+  void came(long night) {
     lastRaid = night;
-    return true;
+    setDirty();
   }
 
   /** The bed a player is at home at, if any. */

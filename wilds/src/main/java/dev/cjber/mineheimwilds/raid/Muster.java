@@ -118,6 +118,8 @@ final class Muster {
       return false;
     }
     scout.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(RaidMobs.SEEKING_RANGE);
+    // It never ticks, so it has to be told to search as far as a raider does.
+    scout.getNavigation().updatePathfinderMaxVisitedNodes();
     scout.getNavigation().setCanOpenDoors(true);
     scout.snapTo(Vec3.atBottomCenterOf(spot));
     scout.setOnGround(true);

@@ -164,7 +164,17 @@ public final class RaidMobs {
 
     @Override
     public boolean canUse() {
-      return super.canUse() && mob.level().getBlockState(doorPos).is(BlockTags.WOODEN_DOORS);
+      return super.canUse() && wooden();
+    }
+
+    /** The defenders may put something stronger in its place while it is being broken. */
+    @Override
+    public boolean canContinueToUse() {
+      return super.canContinueToUse() && wooden();
+    }
+
+    private boolean wooden() {
+      return mob.level().getBlockState(doorPos).is(BlockTags.WOODEN_DOORS);
     }
   }
 }

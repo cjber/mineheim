@@ -96,7 +96,10 @@ public final class RaidsGameTest {
     for (int night = 0; night < nights; night++) {
       boolean now = raids.raidersCome(night, random);
       helper.assertFalse(now && before, "raiders two nights running");
-      came += now ? 1 : 0;
+      if (now) {
+        raids.came(night);
+        came++;
+      }
       before = now;
     }
     double share = (double) came / nights;
@@ -349,10 +352,35 @@ public final class RaidsGameTest {
     BlockPos door = hut(stage, Blocks.COPPER_DOOR);
     begin(helper, stage)
         .thenExecute(() -> besiege(stage, EntityType.ZOMBIE, door))
-        .thenExecuteFor(500, () -> press(stage))
+        .thenWaitUntil(() -> atTheDoor(helper, stage, door))
+        .thenExecuteFor(400, () -> press(stage))
         .thenExecute(() -> {
           helper.assertTrue(
               stage.level.getBlockState(door).is(Blocks.COPPER_DOOR), "the door still stands");
+          stage.leave();
+        })
+        .thenSucceed();
+  }
+
+  /** Vanilla's goal takes away whatever stands there once its time is up. */
+  @GameTest(environment = ALONE + "swapped_door", maxTicks = 1200)
+  public void aDoorSwappedForAStrongerOneStands(GameTestHelper helper) {
+    Stage stage = new Stage(helper, 16);
+    BlockPos door = hut(stage, Blocks.OAK_DOOR);
+    begin(helper, stage)
+        .thenExecute(() -> besiege(stage, EntityType.VINDICATOR, door))
+        .thenWaitUntil(() -> atTheDoor(helper, stage, door))
+        // The door takes 240 ticks to break.
+        .thenExecuteFor(200, () -> press(stage))
+        .thenExecute(() -> {
+          helper.assertTrue(
+              stage.level.getBlockState(door).is(Blocks.OAK_DOOR), "the door is still breaking");
+          place(stage, door, Blocks.IRON_DOOR);
+        })
+        .thenExecuteFor(400, () -> press(stage))
+        .thenExecute(() -> {
+          helper.assertTrue(
+              stage.level.getBlockState(door).is(Blocks.IRON_DOOR), "the iron door still stands");
           stage.leave();
         })
         .thenSucceed();
@@ -547,11 +575,22 @@ public final class RaidsGameTest {
       }
     }
     BlockPos door = middle.south(2);
-    BlockState state = kind.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
-    stage.level.setBlock(door, state, 2);
-    stage.level.setBlock(door.above(), state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
+    place(stage, door, kind);
     stage.player.snapTo(middle.getX() + 0.5, middle.getY(), middle.getZ() - 0.5);
     return door;
+  }
+
+  private static void place(Stage stage, BlockPos pos, Block door) {
+    BlockState state = door.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH);
+    stage.level.setBlock(pos, state, 18);
+    stage.level.setBlock(pos.above(), state.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 18);
+  }
+
+  private static void atTheDoor(GameTestHelper helper, Stage stage, BlockPos door) {
+    press(stage);
+    helper.assertTrue(
+        stage.raiders().stream().anyMatch(mob -> door.closerToCenterThan(mob.position(), 2)),
+        "a raider at the door");
   }
 
   private static List<BlockState> blocks(Stage stage, BlockPos door) {

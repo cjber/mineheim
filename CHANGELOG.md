@@ -16,6 +16,7 @@ All notable changes to this pack are documented here. The format follows
 - Antler, Rooted, Bog Iron and Frost pickaxes, made from what the bosses drop.
 - Boss trophies: hang one and use it to take that boss's power, then press B to call on it for five minutes.
 - A smithing table can be made from copper ingots.
+- Night raids: after you beat a boss, mobs of its land sometimes attack your home in three waves. Win and every defender gets spoils. The game rule `mineheim_wilds:raids` turns them off.
 
 ### Changed
 

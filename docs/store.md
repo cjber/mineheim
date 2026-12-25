@@ -106,6 +106,16 @@ Skovhorn, the Old Stag, the first of the five.
 
 Every boss also leaves a trophy. Hang it on a wall and use it to take that boss's power, then press B to call on it for five minutes. It needs 20 minutes of rest afterwards, and you hold one power at a time. The stag's makes you tire far slower; the wolf's keeps you from freezing.
 
+## Raids at night
+
+Once you have beaten a boss, some nights its land comes to your home. A horn sounds and you have 15 seconds before the first of three waves walks out of the dark. Raiders break wooden doors but no other blocks, so a good wall and a gate worth holding will help. Nobody sleeps until it is over, and the sun ends it.
+
+![The dead of a Meadows raid coming up the yard to the longhouse door under a raven banner, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-22-raid.png)
+
+The last wave of the Restless Dead, at the longhouse door.
+
+Hold your home and every defender gets a share of the spoils: metal, food and arrows, richer with each tier. The last banner bearer drops the raven banner. A raid only comes while you are near your own bed, never two nights running, and grows with the number of players there. To play without raids, set the game rule `mineheim_wilds:raids` to false.
+
 ## Ores by biome
 
 Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore. Each metal also needs the right pickaxe. Stone still mines coal, the Antler Pickaxe opens copper, the Rooted Pickaxe iron, the Bog Iron Pickaxe gold and emerald, and the Frost Pickaxe diamond, redstone and lapis. Each is made with what the boss of the tier before drops.

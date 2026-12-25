@@ -39,6 +39,9 @@ final class Raid {
 
   static final int PAUSE = 160;
 
+  /** Between two looks for a way to the players. */
+  private static final int RETRY = 40;
+
   /** How long a raid lasts with nobody at home, or with no way there. */
   static final int GIVE_UP = 1200;
 
@@ -164,8 +167,12 @@ final class Raid {
     if (pause > 1) {
       pause--;
     } else if (pause == 1) {
-      if (age % 10 == 0 && !callWave(level, kind, living) && age >= GIVE_UP) {
-        return true;
+      if (!callWave(level, kind, living)) {
+        if (age >= GIVE_UP) {
+          tell(players, Component.translatable("raid.mineheim_wilds.no_way"));
+          return true;
+        }
+        pause = RETRY;
       }
     } else if (raiders.isEmpty()) {
       if (wave >= kind.waves().size()) {

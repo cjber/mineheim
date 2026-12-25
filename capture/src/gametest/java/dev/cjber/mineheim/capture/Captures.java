@@ -33,8 +33,12 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -43,6 +47,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
@@ -171,6 +176,9 @@ public class Captures implements FabricClientGameTest {
     }
     if (scene("altar")) {
       altar();
+    }
+    if (scene("raid")) {
+      raid();
     }
     if (scene("gates")) {
       gates();
@@ -1107,6 +1115,67 @@ public class Captures implements FabricClientGameTest {
     drawn();
     shot("19-stars", true);
     run("kill @e[type=graveyard:revenant]");
+  }
+
+  /** The last wave of a Meadows raid coming up the yard, two of the crew before the longhouse door. */
+  private void raid() {
+    server.runOnServer(s -> new Homestead(s).smithy());
+    int y = Homestead.FLOOR + 1;
+    double x = Homestead.WEST;
+    double z = Homestead.RIDGE + 0.5;
+    int time = 12550;
+    run(
+        "kill @e[type=item]",
+        "kill @e[tag=raider]",
+        "time set " + time,
+        "gamemode survival @a",
+        look(x - 3, y, z, x - 8, y + 1.2, z));
+    settle(20);
+    run("execute at @p run mineheim raid start meadows");
+    for (int wave = 1; wave <= 3; wave++) {
+      for (int waited = 0; server.computeOnServer(s -> halted(s.overworld())).isEmpty(); waited++) {
+        if (waited == 200) {
+          throw new AssertionError("wave " + wave + " of the raid did not come");
+        }
+        context.waitTicks(5);
+      }
+      if (wave < 3) {
+        server.runOnServer(s -> halted(s.overworld()).forEach(mob -> mob.kill(s.overworld())));
+        context.waitTicks(30);
+      }
+    }
+    // The banner bearer in front, the others spread out behind.
+    double[][] spots = {{-7, 0.4}, {-8.3, 2.2}, {-8.7, -1.4}, {-9.9, 0.9}, {-10.7, 2.9}, {-11.3, -0.8}};
+    server.runOnServer(
+        s -> {
+          List<Mob> raiders = halted(s.overworld());
+          for (int i = 0; i < raiders.size(); i++) {
+            double[] spot = spots[i % spots.length];
+            Mob mob = raiders.get(i);
+            mob.snapTo(x + spot[0], y, z + spot[1], -90, 0);
+            mob.setYHeadRot(-90);
+            mob.setYBodyRot(-90);
+          }
+          Homestead homestead = new Homestead(s);
+          homestead.raider(x - 2.9, y, z + 1.4, 90, "iron", "iron_axe");
+          homestead.raider(x - 2.4, y, z - 0.9, 90, "chainmail", "iron_axe");
+        });
+    run("kill @e[type=item]", "kill @e[type=arrow]");
+    view("22-raid", time, x - 5.5, y + 2.4, z + 9.5, x - 5.5, y + 1.6, z);
+    run("mineheim raid stop", "kill @e[tag=raider]");
+    server.runOnServer(s -> new Homestead(s).raiders());
+  }
+
+  /** The raiders, made to stand still, the banner bearer first. Nothing else hostile spawns. */
+  private static List<Mob> halted(ServerLevel level) {
+    AABB yard = AABB.ofSize(new Vec3(Homestead.WEST, Homestead.FLOOR, Homestead.RIDGE), 120, 80, 120);
+    List<Mob> raiders =
+        new ArrayList<>(
+            level.getEntitiesOfClass(Mob.class, yard, mob -> mob instanceof Enemy && mob.isAlive()));
+    raiders.forEach(mob -> mob.setNoAi(true));
+    raiders.sort(
+        Comparator.comparing(mob -> !mob.getItemBySlot(EquipmentSlot.HEAD).is(ItemTags.BANNERS)));
+    return raiders;
   }
 
   /**
