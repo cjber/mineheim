@@ -100,7 +100,7 @@ Copper ore in a taiga cave, lit by a torch, the first metal tier.
 
 ## Repair and upgrade gear
 
-Build a smith's forge from copper, logs and stone. It repairs tools, weapons, armour and shields for free. Each item can also go up to level 4. Every level costs more of what the item is made of, and gives more damage or armour and more durability. A level 4 item has 75% more durability, and hits 24% harder or gives 1.5 more armour. The anvil still enchants and renames.
+Build a smith's forge from copper, logs and stone. It repairs anything that wears out, for free. Weapons, tools, armour and shields also go up to level 4. Every level costs more of what the item is made of, and gives more damage or armour and more durability. A level 4 item has 75% more durability, and 24% more attack damage or 1.5 more armour. The anvil still enchants and renames.
 
 ![An open-fronted smithy beside the longhouse at dusk, its forge lit under the flue, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-16-smithy.png)
 

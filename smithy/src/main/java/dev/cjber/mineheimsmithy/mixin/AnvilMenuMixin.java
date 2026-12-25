@@ -34,7 +34,7 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
               ordinal = 0))
   private ItemStack mineheim$keepLevel(ItemStack result) {
     ItemStack addition = inputSlots.getItem(1);
-    if (addition.is(result.getItem())) {
+    if (result.isDamageableItem() && addition.is(result.getItem())) {
       int usesLeft = result.getMaxDamage() - result.getDamageValue();
       ItemLevel.keepHigher(result, result, addition);
       result.setDamageValue(result.getMaxDamage() - usesLeft);
