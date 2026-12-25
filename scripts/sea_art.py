@@ -204,6 +204,13 @@ def save(image, name):
     image.save(path)
 
 
+def effect_icon(image):
+    """Effect icons are 18 pixels wide, so the meal sits in a clear border."""
+    icon = Image.new("RGBA", (18, 18), CLEAR)
+    icon.paste(image, (1, 1))
+    return icon
+
+
 def drawn(rows, colours):
     image = Image.new("RGBA", (16, 16), CLEAR)
     for y, row in enumerate(rows):
@@ -365,11 +372,10 @@ def main():
     shield_textures()
     shield_models()
     tones = {str(i): colour for i, colour in enumerate(BACK)}
-    for name, image in {
-        "serpent_meat": drawn(CUT, RAW),
-        "cooked_serpent_meat": drawn(CUT, COOKED),
-        "serpent_scale": drawn(SCALE, tones),
-    }.items():
+    meals = {"serpent_meat": drawn(CUT, RAW), "cooked_serpent_meat": drawn(CUT, COOKED)}
+    for name, image in meals.items():
+        save(effect_icon(image), f"mob_effect/{name}")
+    for name, image in {**meals, "serpent_scale": drawn(SCALE, tones)}.items():
         save(image, f"item/{name}")
         write(
             f"models/item/{name}.json",

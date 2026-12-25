@@ -1,11 +1,13 @@
 package dev.cjber.mineheimwilds.sea;
 
 import dev.cjber.mineheimwilds.MineheimWilds;
+import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -42,8 +44,29 @@ public final class Sea {
     SeaItems.register();
     ServerTickEvents.END_LEVEL_TICK.register(SerpentSpawner::tick);
     ServerTickEvents.END_LEVEL_TICK.register(StormLightning::tick);
+    ServerTickEvents.END_LEVEL_TICK.register(Sea::endLostHunts);
     ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> track(entity, level));
-    ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> untrack(entity, level));
+    ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+      // One that is unloaded but not removed stays listed, for endLostHunts to find.
+      if (entity.isRemoved()) {
+        untrack(entity, level);
+      }
+    });
+  }
+
+  /**
+   * Removes the serpents that no longer move because everyone has gone. The game would keep them in
+   * memory, since it only unloads what it can save, and the hunt would go on years later.
+   */
+  private static void endLostHunts(ServerLevel level) {
+    List<Serpent> serpents = ((SerpentLevel) level).mineheim_wilds$serpents();
+    for (Serpent serpent : List.copyOf(serpents)) {
+      // One that has yet to move may be waiting for its waters to load.
+      if (serpent.tickCount > 0 && !level.isPositionEntityTicking(serpent.blockPosition())) {
+        serpent.discard();
+        serpents.remove(serpent);
+      }
+    }
   }
 
   /** Lets the level find the serpent's body, which is not made of entities of its own. */
@@ -134,6 +157,15 @@ public final class Sea {
       }
     }
     return null;
+  }
+
+  /** True for a vessel out at sea and for all aboard, whom lightning neither burns nor sinks. */
+  public static boolean sparesFromLightning(Entity entity) {
+    Entity boat = entity.getRootVehicle();
+    if (entity instanceof Player player && !(boat instanceof AbstractBoat)) {
+      boat = vessel(player);
+    }
+    return boat instanceof AbstractBoat && openness(boat.level(), boat.blockPosition()) > 0;
   }
 
   /** How far a vessel's hull reaches from its middle in a flat direction. */

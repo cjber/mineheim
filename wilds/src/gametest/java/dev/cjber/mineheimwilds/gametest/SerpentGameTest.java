@@ -11,11 +11,13 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
@@ -25,6 +27,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The sea serpent hunts crews in deep water, can be fought from the deck, and gives up. */
@@ -158,11 +161,29 @@ public final class SerpentGameTest {
   @GameTest(environment = NIGHT, maxTicks = 1500)
   public void theScaleShieldTurnsTheStrike(GameTestHelper helper) {
     Basin sea = new Basin(helper, 3, 30);
-    ServerPlayer player = sea.castaway();
+    turnsOneStrike(helper, sea, sea.castaway());
+  }
+
+  /** Blocking Overhaul replaces the call that tells an attacker its blow was blocked. */
+  @GameTest(environment = NIGHT, maxTicks = 1500)
+  public void theShieldTurnsTheStrikeWhenAnotherModHandlesTheBlock(GameTestHelper helper) {
+    Basin sea = new Basin(helper, 12, 30);
+    ServerPlayer player =
+        sea.castaway((server, level, profile, settings) ->
+            new ServerPlayer(server, level, profile, settings) {
+              @Override
+              protected void blockUsingItem(ServerLevel level, LivingEntity attacker) {}
+            });
+    turnsOneStrike(helper, sea, player);
+  }
+
+  private static void turnsOneStrike(GameTestHelper helper, Basin sea, ServerPlayer player) {
     ItemStack shield = new ItemStack(SeaItems.SCALE_SHIELD);
     player.setItemInHand(InteractionHand.OFF_HAND, shield);
     Serpent serpent = serpent(sea, 18, 0);
     int[] reeling = {0};
+    int[] worn = {0};
+    int[] blows = {0};
     helper.onEachTick(() -> {
       if (serpent.isRemoved()) {
         return;
@@ -172,11 +193,15 @@ public final class SerpentGameTest {
       if (!player.isUsingItem()) {
         player.startUsingItem(InteractionHand.OFF_HAND);
       }
+      if (shield.getDamageValue() > worn[0]) {
+        worn[0] = shield.getDamageValue();
+        blows[0]++;
+      }
       if (serpent.state() == State.REEL) {
         reeling[0]++;
       } else if (reeling[0] > 0) {
         helper.assertTrue(player.getHealth() == player.getMaxHealth(), "the shield held");
-        helper.assertTrue(shield.getDamageValue() > 0, "the shield took the blow");
+        helper.assertTrue(blows[0] == 1, "one strike is one blow, not " + blows[0]);
         helper.assertTrue(reeling[0] > 25, "the head hangs in reach, not " + reeling[0] + " ticks");
         sea.leave(player);
         serpent.discard();
@@ -216,6 +241,13 @@ public final class SerpentGameTest {
             helper.assertTrue(serpent.getHealth() < before, "a blow to the part hurts it");
           }
           boat.discard();
+          float left = serpent.getHealth();
+          var bolt = EntityType.LIGHTNING_BOLT.create(sea.level, EntitySpawnReason.COMMAND);
+          for (SerpentPart part : serpent.parts()) {
+            serpent.invulnerableTime = 0;
+            part.thunderHit(sea.level, bolt);
+          }
+          helper.assertTrue(serpent.getHealth() == left, "lightning does not hurt it");
           serpent.setHealth(serpent.getMaxHealth());
           serpent.invulnerableTime = 0;
           Vec3 tail = serpent.parts()[14].getBoundingBox().getCenter();
@@ -299,6 +331,40 @@ public final class SerpentGameTest {
         });
   }
 
+  @GameTest(environment = NIGHT, maxTicks = 400)
+  public void theHuntIsOverWhenTheCrewSailsAwayAndReturns(GameTestHelper helper) {
+    Basin sea = new Basin(helper, 13, 30);
+    ServerPlayer player = sea.player();
+    Serpent serpent = serpent(sea, 18, 0);
+    helper
+        .startSequence()
+        .thenIdle(20)
+        .thenExecute(() -> {
+          helper.assertTrue(serpent.state() == State.CIRCLE, "it hunts the crew");
+          sea.leave(player);
+          sea.load(false);
+        })
+        .thenWaitUntil(() ->
+            helper.assertFalse(
+                sea.level.isPositionEntityTicking(serpent.blockPosition()), "the sea stands still"))
+        .thenIdle(2)
+        .thenExecute(() -> {
+          helper.assertTrue(serpent.isRemoved(), "the hunt is over");
+          sea.load(true);
+        })
+        .thenWaitUntil(() ->
+            helper.assertTrue(
+                sea.level.isPositionEntityTicking(sea.middle), "the crew is back at sea"))
+        .thenIdle(5)
+        .thenExecute(() ->
+            helper.assertTrue(
+                sea.level
+                    .getEntities(SeaItems.SERPENT, new AABB(sea.middle).inflate(80), entity -> true)
+                    .isEmpty(),
+                "no serpent waited for them"))
+        .thenSucceed();
+  }
+
   @GameTest(environment = DAY, maxTicks = 100)
   public void leavesAtDaybreak(GameTestHelper helper) {
     Basin sea = new Basin(helper, 6, 30);
@@ -333,13 +399,13 @@ public final class SerpentGameTest {
           helper.assertTrue(serpent.isRemoved(), "it sinks");
           List<ItemEntity> drops =
               sea.level.getEntities(
-                  EntityType.ITEM, boat.getBoundingBox().inflate(9), item -> true);
+                  EntityType.ITEM, boat.getBoundingBox().inflate(1), item -> true);
           helper.assertTrue(
               drops.stream().anyMatch(item -> item.getItem().is(SeaItems.SERPENT_MEAT)),
-              "meat floats near the boat");
+              "meat lands in reach");
           helper.assertTrue(
               drops.stream().anyMatch(item -> item.getItem().is(SeaItems.SERPENT_SCALE)),
-              "scales float near the boat");
+              "scales land in reach");
           drops.forEach(ItemEntity::discard);
           sea.leave(player);
           boat.discard();
@@ -359,6 +425,18 @@ public final class SerpentGameTest {
         30.0, player.getAttributeValue(Attributes.MAX_HEALTH), "health after cooked meat");
     helper.assertValueEqual(
         24000, player.getEffect(SeaItems.COOKED_MEAL).getDuration(), "ticks it lasts");
+    helper.succeed();
+  }
+
+  @GameTest
+  public void theMealsHaveIcons(GameTestHelper helper) {
+    for (var meal : List.of(SeaItems.RAW_MEAL, SeaItems.COOKED_MEAL)) {
+      String icon =
+          meal.unwrapKey().orElseThrow().identifier().withPrefix("textures/mob_effect/").getPath();
+      helper.assertTrue(
+          SeaItems.class.getResource("/assets/mineheim_wilds/" + icon + ".png") != null,
+          "missing " + icon);
+    }
     helper.succeed();
   }
 

@@ -10,6 +10,8 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -36,16 +38,17 @@ final class Basin {
   /** The top water block in the middle. */
   final BlockPos middle;
 
+  /** Makes the player who joins, so that a test can change how they behave. */
+  interface Sailor {
+    ServerPlayer make(
+        MinecraftServer server, ServerLevel level, GameProfile profile, ClientInformation settings);
+  }
+
   /** Each basin needs a number of its own. The rim is how far the water reaches from the middle. */
   Basin(GameTestHelper helper, int number, int rim) {
     level = helper.getLevel();
     middle = new BlockPos(4000 + number * 512, FLOOR + DEPTH - 1, 4000);
-    // Wide enough that a serpent on its way out still moves.
-    for (int x = -6; x <= 5; x++) {
-      for (int z = -6; z <= 5; z++) {
-        level.setChunkForced((middle.getX() >> 4) + x, (middle.getZ() >> 4) + z, true);
-      }
-    }
+    load(true);
     fillBiome(Biomes.DEEP_OCEAN, -96, 96);
     int quiet = Block.UPDATE_CLIENTS | Block.UPDATE_SKIP_ALL_SIDEEFFECTS;
     for (BlockPos pos :
@@ -54,6 +57,15 @@ final class Basin {
       boolean wall =
           Math.abs(pos.getX() - middle.getX()) > rim || Math.abs(pos.getZ() - middle.getZ()) > rim;
       level.setBlock(pos, (wall ? Blocks.GLASS : Blocks.WATER).defaultBlockState(), quiet);
+    }
+  }
+
+  /** Keeps the sea moving, wide enough for a serpent on its way out, or lets it be unloaded. */
+  void load(boolean loaded) {
+    for (int x = -6; x <= 5; x++) {
+      for (int z = -6; z <= 5; z++) {
+        level.setChunkForced((middle.getX() >> 4) + x, (middle.getZ() >> 4) + z, loaded);
+      }
     }
   }
 
@@ -87,17 +99,24 @@ final class Basin {
 
   /** Someone who can be hunted, standing on a single plank in the middle. */
   ServerPlayer castaway() {
+    return castaway(ServerPlayer::new);
+  }
+
+  ServerPlayer castaway(Sailor sailor) {
     level.setBlockAndUpdate(middle, Blocks.OAK_PLANKS.defaultBlockState());
-    return player();
+    return player(sailor);
+  }
+
+  ServerPlayer player() {
+    return player(ServerPlayer::new);
   }
 
   @SuppressWarnings("deprecation")
-  ServerPlayer player() {
+  private ServerPlayer player(Sailor sailor) {
     CommonListenerCookie cookie =
         CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "sailor"), false);
     ServerPlayer player =
-        new ServerPlayer(
-            level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+        sailor.make(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
     Connection connection = new Connection(PacketFlow.SERVERBOUND);
     new EmbeddedChannel(connection);
     level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);

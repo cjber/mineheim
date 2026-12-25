@@ -4,6 +4,7 @@ import dev.cjber.mineheimwilds.sea.Sea;
 import dev.cjber.mineheimwilds.sea.SeaItems;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -43,6 +44,18 @@ public final class SeaClient {
     ClientEntityEvents.ENTITY_LOAD.register((entity, level) -> Sea.track(entity, level));
     ClientEntityEvents.ENTITY_UNLOAD.register((entity, level) -> Sea.untrack(entity, level));
     ClientTickEvents.END_LEVEL_TICK.register(SeaClient::tick);
+    ClientPlayConnectionEvents.DISCONNECT.register(
+        (listener, client) -> client.execute(SeaClient::calm));
+  }
+
+  /** The next world starts without the storm of the last. */
+  private static void calm() {
+    storm = 0;
+    oldStorm = 0;
+    if (sound != null) {
+      Minecraft.getInstance().getSoundManager().stop(sound);
+      sound = null;
+    }
   }
 
   private static void tick(ClientLevel level) {

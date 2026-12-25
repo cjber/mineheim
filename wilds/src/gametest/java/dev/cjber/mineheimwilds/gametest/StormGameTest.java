@@ -4,6 +4,7 @@ import dev.cjber.mineheimwilds.sea.Sea;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -85,7 +86,7 @@ public final class StormGameTest {
   public void lightningSparesVesselsAndTheirCrew(GameTestHelper helper) {
     Basin sea = new Basin(helper, 10, 4);
     AbstractBoat boat = sea.boat();
-    Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+    ServerPlayer player = sea.player();
     player.startRiding(boat, true, false);
     var bolt = EntityType.LIGHTNING_BOLT.create(sea.level, EntitySpawnReason.COMMAND);
     boat.thunderHit(sea.level, bolt);
@@ -93,7 +94,19 @@ public final class StormGameTest {
     helper.assertTrue(boat.isAlive() && !boat.isOnFire(), "the boat is unharmed");
     helper.assertTrue(
         !player.isOnFire() && player.getHealth() == player.getMaxHealth(), "so is its crew");
+
     player.stopRiding();
+    player.thunderHit(sea.level, bolt);
+    helper.assertFalse(player.isOnFire(), "someone standing at the boat is crew too");
+    Vec3 away = sea.surface().add(-20, 0, 0);
+    player.snapTo(away.x, away.y, away.z);
+    player.thunderHit(sea.level, bolt);
+    helper.assertTrue(player.isOnFire(), "a lone swimmer is not spared");
+    sea.leave(player);
+
+    sea.fillBiome(Biomes.PLAINS, -96, 96);
+    boat.thunderHit(sea.level, bolt);
+    helper.assertTrue(boat.isOnFire(), "nor is a boat on a lake");
     boat.discard();
     helper.succeed();
   }

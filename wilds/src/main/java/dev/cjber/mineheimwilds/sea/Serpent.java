@@ -16,7 +16,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -533,18 +532,20 @@ public final class Serpent extends Mob implements Enemy {
     }
   }
 
+  /** The strike ends with the tick in which it meets someone, so nobody is struck twice. */
   private void bite(ServerLevel level) {
     AABB jaws = getBoundingBox().inflate(BITE);
     for (Player player : level.players()) {
       if (isPrey(player) && jaws.intersects(player.getBoundingBox())) {
-        bitten |= doHurtTarget(level, player);
+        // Asked here because blockedByItem is not called when another mod handles the block.
+        boolean guarded = player.isBlocking();
+        if (doHurtTarget(level, player)) {
+          bitten = true;
+        } else if (guarded) {
+          blocked = true;
+        }
       }
     }
-  }
-
-  @Override
-  protected void blockedByItem(LivingEntity defender) {
-    blocked = true;
   }
 
   /** After a strike the head hangs over the deck, longest when a shield turned it. */
@@ -624,7 +625,7 @@ public final class Serpent extends Mob implements Enemy {
     }
   }
 
-  /** Throws what it drops toward the vessel, so that the sea does not keep it. */
+  /** Throws what it drops onto the vessel, since what lands in the sea sinks out of reach. */
   @Override
   public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, Vec3 offset) {
     ItemEntity item = super.spawnAtLocation(level, stack, offset);
@@ -634,16 +635,24 @@ public final class Serpent extends Mob implements Enemy {
       if (water != null && item.getY() < water) {
         item.setPos(item.getX(), water + 0.2, item.getZ());
       }
-      Vec3 way = vessel.position().add(0, 1, 0).subtract(item.position());
-      Vec3 flat = way.multiply(0.05, 0, 0.05);
-      if (flat.length() > 0.9) {
-        flat = flat.normalize().scale(0.9);
+      Vec3 way = vessel.position().add(0, 0.6, 0).subtract(item.position());
+      double toss = Mth.clamp(way.y / 22 + 0.8, 0.5, 1.2);
+      // Flies the arc as an item does, to learn how long it is in the air and how far it carries.
+      int ticks = 0;
+      double height = 0;
+      double carry = 0;
+      double drag = 1;
+      for (double rise = toss; rise > 0 || height > way.y; rise *= 0.98) {
+        rise -= item.getGravity();
+        height += rise;
+        carry += drag;
+        drag *= 0.98;
+        ticks++;
       }
-      double spread = 0.04;
+      Vec3 flat = way.add(drift.scale(ticks)).scale(1 / carry);
+      double spread = 0.005;
       item.setDeltaMovement(
-          flat.x + random.nextGaussian() * spread + drift.x,
-          Mth.clamp(way.y / 22 + 0.5, 0.2, 1),
-          flat.z + random.nextGaussian() * spread + drift.z);
+          flat.x + random.nextGaussian() * spread, toss, flat.z + random.nextGaussian() * spread);
     }
     return item;
   }
@@ -675,7 +684,7 @@ public final class Serpent extends Mob implements Enemy {
     return true;
   }
 
-  /** A hunt ends when the sea around it is unloaded, rather than waiting there for years. */
+  /** A hunt is never kept. {@link Sea} ends one whose waters stand still, for all have left. */
   @Override
   public boolean shouldBeSaved() {
     return false;
