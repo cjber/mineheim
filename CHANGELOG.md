@@ -8,7 +8,7 @@ All notable changes to this pack are documented here. The format follows
 ### Added
 
 - Wooden portals: craft two from logs and an ender pearl, give them the same name, and step from one to the other. Metal still has to go by ship.
-- A smith's forge, made from copper, logs and stone. It repairs tools, weapons, armour and shields for free, and upgrades them to level 4 for more damage, armour and durability.
+- A smith's forge, made from copper, logs and stone. It repairs anything that wears out for free, and upgrades weapons, tools, armour and shields to level 4 for more damage, armour and durability.
 
 ## [1.3.0] - 2026-12-25
 
