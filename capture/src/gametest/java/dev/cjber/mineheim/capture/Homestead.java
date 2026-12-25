@@ -31,6 +31,11 @@ final class Homestead {
   static final int FLOOR = 72;
   static final int HEARTH = (WEST + EAST) / 2;
 
+  /** The smithy's west side and back wall, in the yard before the longhouse door. */
+  static final int SMITHY = WEST - 14;
+
+  static final int SMITHY_BACK = RIDGE - 9;
+
   /** The jetty runs south from the shore. */
   static final int JETTY = 2955;
 
@@ -204,23 +209,24 @@ final class Homestead {
       set(x, FLOOR + 14, RIDGE + 1, "dark_oak_stairs[facing=north]");
       set(x, FLOOR + 14, RIDGE - 1, "dark_oak_stairs[facing=south]");
     }
-    dragon(WEST - 3, -1);
-    dragon(EAST + 3, 1);
+    dragon(WEST - 3, FLOOR + 13, RIDGE, Direction.WEST);
+    dragon(EAST + 3, FLOOR + 13, RIDGE, Direction.EAST);
   }
 
-  /** A carved dragon head rising from the end of the ridge beam. */
-  private void dragon(int x, int way) {
-    String out = way < 0 ? "west" : "east";
-    String in = way < 0 ? "east" : "west";
-    int y = FLOOR + 13;
-    set(x, y - 1, RIDGE, "dark_oak_stairs[half=top,facing=" + in + "]");
-    set(x, y, RIDGE, "dark_oak_planks");
-    set(x + way, y, RIDGE, "dark_oak_stairs[half=top,facing=" + in + "]");
-    set(x + way, y + 1, RIDGE, "dark_oak_planks");
-    set(x + way, y + 2, RIDGE, "dark_oak_planks");
-    set(x + 2 * way, y + 2, RIDGE, "dark_oak_stairs[facing=" + in + "]");
-    set(x, y + 3, RIDGE, "dark_oak_stairs[facing=" + out + "]");
-    set(x + way, y + 3, RIDGE, "dark_oak_slab");
+  /** A carved dragon head rising from the end of a ridge beam. */
+  private void dragon(int x, int y, int z, Direction way) {
+    String out = way.getName();
+    String in = way.getOpposite().getName();
+    int dx = way.getStepX();
+    int dz = way.getStepZ();
+    set(x, y - 1, z, "dark_oak_stairs[half=top,facing=" + in + "]");
+    set(x, y, z, "dark_oak_planks");
+    set(x + dx, y, z + dz, "dark_oak_stairs[half=top,facing=" + in + "]");
+    set(x + dx, y + 1, z + dz, "dark_oak_planks");
+    set(x + dx, y + 2, z + dz, "dark_oak_planks");
+    set(x + 2 * dx, y + 2, z + 2 * dz, "dark_oak_stairs[facing=" + in + "]");
+    set(x, y + 3, z, "dark_oak_stairs[facing=" + out + "]");
+    set(x + dx, y + 3, z + dz, "dark_oak_slab");
   }
 
   private void gables() {
@@ -483,19 +489,29 @@ final class Homestead {
     set(west + 7, y + 1, north + 3, "spruce_fence_gate[facing=east]");
   }
 
-  /** Levels the ground before the door to the longhouse's floor, paved from the door to a portal. */
-  void portalYard(int portalX, int portalZ) {
-    for (int x = portalX - 8; x < WEST - 1; x++) {
-      for (int z = portalZ - 4; z <= RIDGE + 3; z++) {
+  /** Levels the ground before the door to the longhouse's floor, from a corner to the wall. */
+  private void level(int west, int north) {
+    for (int x = west; x < WEST - 1; x++) {
+      for (int z = north; z <= RIDGE + 3; z++) {
         clear(x, FLOOR + 1, z, FLOOR + 12);
         for (int y = Math.min(top(x, z), FLOOR - 1); y < FLOOR; y++) {
           set(x, y, z, stone());
         }
-        boolean paved =
-            Math.abs(z - portalZ) <= 2 && Math.abs(x - portalX) <= 2
-                || Math.abs(z - RIDGE) <= 1 && x >= portalX - 4
-                || Math.abs(x - portalX + 3) <= 1 && z >= portalZ - 1 && z <= RIDGE + 1;
-        set(x, FLOOR, z, paved ? pathBlock() : "grass_block");
+        set(x, FLOOR, z, "grass_block");
+      }
+    }
+  }
+
+  /** A yard before the door, paved from the door to a portal. */
+  void portalYard(int portalX, int portalZ) {
+    level(portalX - 8, portalZ - 4);
+    for (int x = portalX - 8; x < WEST - 1; x++) {
+      for (int z = portalZ - 4; z <= RIDGE + 3; z++) {
+        if (Math.abs(z - portalZ) <= 2 && Math.abs(x - portalX) <= 2
+            || Math.abs(z - RIDGE) <= 1 && x >= portalX - 4
+            || Math.abs(x - portalX + 3) <= 1 && z >= portalZ - 1 && z <= RIDGE + 1) {
+          set(x, FLOOR, z, pathBlock());
+        }
       }
     }
     for (int side = -1; side <= 1; side += 2) {
@@ -505,6 +521,96 @@ final class Homestead {
       set(portalX + 1, FLOOR + 1, z, "fern");
       set(portalX - 1, FLOOR + 1, z + side, "short_grass");
     }
+  }
+
+  /** An open-fronted smithy in the yard before the door, its gable to the south and its forge at the back. */
+  void smithy() {
+    int west = SMITHY;
+    int east = SMITHY + 8;
+    int middle = SMITHY + 4;
+    int back = SMITHY_BACK;
+    int front = back + 5;
+    level(west - 4, back - 2);
+    for (int x = west; x < WEST - 1; x++) {
+      for (int z = back; z <= RIDGE + 1; z++) {
+        if (x <= east && z <= front) {
+          set(x, FLOOR, z, stone());
+        } else if (Math.abs(x - middle) <= 1 || x > middle && z >= RIDGE - 1) {
+          set(x, FLOOR, z, pathBlock());
+        }
+      }
+    }
+    fill(west, FLOOR + 1, back, east, FLOOR + 1, back, "cobblestone");
+    fill(west, FLOOR + 2, back, east, FLOOR + 4, back, "stripped_spruce_log[axis=x]");
+    for (int x : new int[] {west, east}) {
+      fill(x, FLOOR + 1, back + 1, x, FLOOR + 1, front - 1, "spruce_fence");
+      fill(x, FLOOR + 4, back, x, FLOOR + 4, front + 1, "dark_oak_log[axis=z]");
+      for (int z : new int[] {back, front}) {
+        fill(x, FLOOR + 1, z, x, FLOOR + 3, z, "dark_oak_log");
+      }
+      banner(x, FLOOR + 3, front + 1, "south");
+      set(x, FLOOR + 1, front + 2, "cobblestone_wall");
+      set(x, FLOOR + 2, front + 2, "graveyard:fire_brazier");
+    }
+    for (int z : new int[] {back + 3, front}) {
+      fill(west, FLOOR + 4, z, east, FLOOR + 4, z, "dark_oak_log[axis=x]");
+    }
+    int[] roof = {10, 8, 7, 6, 5, 4};
+    for (int z = back - 1; z <= front + 2; z++) {
+      String wood = z < back || z > front + 1 ? "spruce" : "dark_oak";
+      for (int out = 1; out < roof.length; out++) {
+        for (int side = -1; side <= 1; side += 2) {
+          int x = middle + out * side;
+          String up = side > 0 ? "west" : "east";
+          if (z == back || z == front) {
+            String wall = out == 2 ? "dark_oak_log" : "spruce_planks";
+            for (int y = FLOOR + 5; y < FLOOR + roof[out]; y++) {
+              set(x, y, z, wall);
+            }
+          }
+          if (out == 1) {
+            set(x, FLOOR + 8, z, wood + "_planks");
+            set(x, FLOOR + 9, z, wood + "_stairs[facing=" + up + "]");
+          } else {
+            set(x, FLOOR + roof[out], z, wood + "_stairs[facing=" + up + "]");
+          }
+        }
+      }
+      if (z == back || z == front) {
+        fill(middle, FLOOR + 5, z, middle, FLOOR + 9, z, "dark_oak_log");
+      }
+      set(middle, FLOOR + 10, z, wood + "_planks");
+      set(middle, FLOOR + 11, z, wood + "_slab");
+    }
+    dragon(middle, FLOOR + 11, front + 3, Direction.SOUTH);
+    // The flue runs up the back wall and through the roof.
+    for (int y = FLOOR + 1; y <= FLOOR + 12; y++) {
+      set(middle, y, back, stone());
+    }
+    set(middle, FLOOR + 13, back, "campfire");
+    for (Direction side : Direction.Plane.HORIZONTAL) {
+      set(
+          middle + side.getStepX(),
+          FLOOR + 13,
+          back + side.getStepZ(),
+          "spruce_trapdoor[open=true,facing=" + side.getName() + "]");
+    }
+
+    set(middle, FLOOR + 1, back + 1, "mineheim_smithy:forge[facing=south]");
+    set(middle + 2, FLOOR + 1, back + 2, "anvil[facing=east]");
+    set(west + 1, FLOOR + 1, back + 1, "grindstone[face=floor,facing=south]");
+    set(west + 1, FLOOR + 1, back + 3, "water_cauldron[level=3]");
+    set(east - 1, FLOOR + 1, back + 1, "barrel[facing=up]");
+    set(east - 1, FLOOR + 1, back + 2, "barrel[facing=west]");
+    set(east - 1, FLOOR + 2, back + 1, "lantern");
+    for (int side = -1; side <= 1; side += 2) {
+      set(middle + 2 * side, FLOOR + 3, back + 3, "lantern[hanging=true]");
+      frame(middle + 2 * side, FLOOR + 4, front + 1, 3);
+      hang(middle + side, FLOOR + 3, back + 1, 3, side < 0 ? "{id:iron_sword}" : "{id:iron_axe}", 7);
+    }
+    hang(middle + 2, FLOOR + 3, back + 1, 3, "{id:iron_pickaxe}", 0);
+    // The smith, turned to the forge with his shield arm away from the front.
+    raider(middle - 1.4, FLOOR + 1, back + 2.4, -100, "iron", "iron_axe");
   }
 
   /** Firewood along the south wall and drying racks by the shore. */

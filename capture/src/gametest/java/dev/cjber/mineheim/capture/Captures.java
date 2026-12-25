@@ -29,6 +29,10 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -139,6 +143,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("portal")) {
       portal();
     }
+    if (scene("smithy")) {
+      smithy();
+    }
 
     shaders(true);
     if (scene("homestead")) {
@@ -177,10 +184,10 @@ public class Captures implements FabricClientGameTest {
     }
   }
 
-  /** Whether a scene runs: all of them, or only the one named by CAPTURE_ONLY while iterating. */
+  /** Whether a scene runs: all of them, or only those named by CAPTURE_ONLY, split by commas. */
   private static boolean scene(String name) {
     String only = System.getenv("CAPTURE_ONLY");
-    return only == null || only.isEmpty() || only.equals(name);
+    return only == null || only.isEmpty() || List.of(only.split(",")).contains(name);
   }
 
   /** A wide view of the homestead without the HUD. */
@@ -766,6 +773,108 @@ public class Captures implements FabricClientGameTest {
     settle(60);
     run("kill @e[type=item]");
     view("15-portals", 12300, x - 7, y + 2, z + 4, x + 1.5, y + 1.9, z + 1.6);
+  }
+
+  /** A worn sword on the forge with the iron for its next level, then the smithy at dusk. */
+  private void smithy() {
+    server.runOnServer(s -> new Homestead(s).smithy());
+    run("kill @e[type=item]");
+    BlockPos forge =
+        new BlockPos(Homestead.SMITHY + 4, Homestead.FLOOR + 1, Homestead.SMITHY_BACK + 1);
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "time set 12300",
+        look(forge.getX() + 0.5, forge.getY(), forge.getZ() + 2.5,
+            forge.getX() + 0.5, forge.getY() + 0.8, forge.getZ() + 0.5),
+        "item replace entity @a hotbar.0 with iron_ingot 9",
+        "item replace entity @a hotbar.1 with copper_ingot 14",
+        "item replace entity @a hotbar.2 with bow[damage=120]",
+        "item replace entity @a hotbar.3 with torch 32");
+    settle(40);
+    context.getInput().pressKey(options -> options.keyUse);
+    context.waitTicks(10);
+    server.runOnServer(
+        s ->
+            s.getPlayerList().getPlayers().getFirst().containerMenu.getSlot(0).set(sword()));
+    context.waitTicks(10);
+    shot("17-forge", true, 1919, 420);
+    context.setScreen(() -> null);
+
+    shaders(true);
+    double x = forge.getX();
+    double y = forge.getY();
+    double z = forge.getZ();
+    view("16-smithy", 12300, x - 3, y + 1.6, z + 15, x + 2, y + 3.8, z + 4);
+    cart();
+  }
+
+  /** A hand cart of ore, hitched with H and pulled from the longhouse door to the smithy. */
+  private void cart() {
+    int y = Homestead.FLOOR + 1;
+    double z = Homestead.RIDGE + 0.5;
+    dress();
+    run(
+        "gamemode survival @a",
+        "item replace entity @a weapon.mainhand with air",
+        "item replace entity @a weapon.offhand with air",
+        "time set 12200",
+        "summon usefulcarts:hand_cart %s %d %s {Rotation:[90f,0f],WoodType:spruce,Items:[%s]}"
+            .formatted(Homestead.WEST - 2.5, y, z, cartload()),
+        look(Homestead.WEST - 4.5, y, z, Homestead.SMITHY, y + EYE_HEIGHT, z));
+    settle(20);
+    context.getInput().pressKey(GLFW.GLFW_KEY_H);
+    context.waitTicks(5);
+    double before = cartX();
+    context.getInput().holdKeyFor(options -> options.keyUp, 45);
+    context.waitTicks(10);
+    if (before - cartX() < 3) {
+      throw new AssertionError("the hand cart did not follow the player");
+    }
+    // Turned aside, so the cart shows past the player's shoulder.
+    context.runOnClient(
+        mc -> {
+          mc.player.setYRot(35);
+          mc.player.setXRot(-15);
+          mc.options.fov().set(54);
+        });
+    camera(CameraType.THIRD_PERSON_FRONT);
+    run("attribute @p camera_distance base set 5");
+    drawn();
+    shot("18-cart", false);
+    run("attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+    context.getInput().pressKey(GLFW.GLFW_KEY_H);
+    run("kill @e[type=usefulcarts:hand_cart]", "kill @e[type=item]");
+  }
+
+  /** Blocks of raw iron and coal in every slot of a hand cart. */
+  private static String cartload() {
+    List<String> slots = new ArrayList<>();
+    for (int slot = 0; slot < 27; slot++) {
+      String block = slot % 3 == 2 ? "coal_block" : "raw_iron_block";
+      slots.add("{Slot:%db,id:%s,count:64}".formatted(slot, block));
+    }
+    return String.join(",", slots);
+  }
+
+  private double cartX() {
+    return server.computeOnServer(
+        s -> {
+          for (Entity entity : s.overworld().getAllEntities()) {
+            if (EntityType.getKey(entity.getType()).getPath().equals("hand_cart")) {
+              return entity.getX();
+            }
+          }
+          throw new AssertionError("no hand cart");
+        });
+  }
+
+  /** An iron sword worn down to a third. */
+  private static ItemStack sword() {
+    ItemStack sword = new ItemStack(Items.IRON_SWORD);
+    sword.setDamageValue(sword.getMaxDamage() * 2 / 3);
+    return sword;
   }
 
   /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */

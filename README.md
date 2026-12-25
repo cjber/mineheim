@@ -61,6 +61,10 @@ Carrying iron into a portal stops you at the edge.
 
 A hand cart carries 27 stacks, so one trip empties the mine. Craft it from planks, a chest and two wheels, put it down, stand beside it and press H to hitch it; press H again to let go. Supply carts and wagons need a horse in front. A cart never follows you through a portal: it is unhitched and stays where it was, metal and all.
 
+![A hand cart of raw iron and coal pulled up to the smithy at dusk, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-18-cart.png)
+
+A cartload of iron and coal, home from the mine.
+
 ## Sailing
 
 Build ships and sail the coast to reach new land. An unfinished cog is see-through up close, so you can reach its builder wherever you put it.
@@ -92,6 +96,18 @@ Each biome belongs to one tier, and its ores generate only there: coal in Meadow
 ![Copper ore in a taiga cave, lit by a torch](docs/screenshots/mineheim-13-copper-ore.png)
 
 Copper ore in a taiga cave, lit by a torch, the first metal tier.
+
+## Repair and upgrade gear
+
+Build a smith's forge from copper, logs and stone. It repairs tools, weapons, armour and shields for free. Each item can also go up to level 4. Every level costs more of what the item is made of, and gives more damage or armour and more durability. A level 4 item has 75% more durability, and hits 24% harder or gives 1.5 more armour. The anvil still enchants and renames.
+
+![An open-fronted smithy beside the longhouse at dusk, its forge lit under the flue, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-16-smithy.png)
+
+A smithy by the longhouse, the forge under its flue.
+
+![A worn iron sword on the forge, the iron for its next level, and what the upgrade gives](docs/screenshots/mineheim-17-forge.png)
+
+A worn iron sword on the forge: what the next level gives, and the iron it costs.
 
 ## Skills
 
