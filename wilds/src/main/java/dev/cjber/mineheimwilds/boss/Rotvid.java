@@ -10,7 +10,6 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -30,7 +29,6 @@ public final class Rotvid extends BossMob {
   private static final float SWIPE_DAMAGE = 8;
   private static final float SLAM_DAMAGE = 11;
   private static final float ROOT_DAMAGE = 8;
-  private static final int ROOT_GAP = 8;
   private static final int MOST_SAPLINGS = 4;
 
   public Rotvid(EntityType<Rotvid> type, Level level) {
@@ -40,16 +38,6 @@ public final class Rotvid extends BossMob {
         Boss.ROTVID,
         BossEvent.BossBarColor.YELLOW,
         List.of(ROAR, SWIPE, SLAM, ROOTS, CALL));
-  }
-
-  @Override
-  protected void registerGoals() {
-    goalSelector.addGoal(0, new FloatGoal(this));
-  }
-
-  @Override
-  protected Move roar() {
-    return ROAR;
   }
 
   @Override
@@ -69,7 +57,7 @@ public final class Rotvid extends BossMob {
       line(level, 7, 1.3, SLAM_DAMAGE, 0.8);
     } else if (move == ROOTS) {
       int since = tick - ROOTS.windUp();
-      if (since >= 0 && since % ROOT_GAP == 0 && since / ROOT_GAP < (fast() ? 6 : 4)) {
+      if (since >= 0 && since % HIT_GAP == 0 && since / HIT_GAP < (fast() ? 4 : 3)) {
         raiseRoot(level);
       }
     } else if (move == CALL && tick == CALL.windUp()) {

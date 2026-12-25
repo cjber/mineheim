@@ -160,8 +160,7 @@ public final class Bosses {
             .add(Attributes.STEP_HEIGHT, step)
             .add(Attributes.FOLLOW_RANGE, BossMob.LEASH)
             .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1)
-            .add(Attributes.KNOCKBACK_RESISTANCE, 1)
-            .add(Attributes.ATTACK_KNOCKBACK, 1));
+            .add(Attributes.KNOCKBACK_RESISTANCE, 1));
   }
 
   private static void minionAttributes(EntityType<BossMinion> type, double health, double speed) {

@@ -10,7 +10,6 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -33,7 +32,6 @@ public final class Solbrand extends BossMob {
   private static final float FLAME_DAMAGE = 10;
   private static final int BACK_SWEEP = 14;
   private static final int EMBER_GAP = 3;
-  private static final int WAVE_GAP = 12;
 
   public Solbrand(EntityType<Solbrand> type, Level level) {
     super(
@@ -42,16 +40,6 @@ public final class Solbrand extends BossMob {
         Boss.SOLBRAND,
         BossEvent.BossBarColor.RED,
         List.of(ROAR, SWEEP, CLEAVE, EMBERS, PLUNGE));
-  }
-
-  @Override
-  protected void registerGoals() {
-    goalSelector.addGoal(0, new FloatGoal(this));
-  }
-
-  @Override
-  protected Move roar() {
-    return ROAR;
   }
 
   @Override
@@ -78,7 +66,7 @@ public final class Solbrand extends BossMob {
         noise(SoundEvents.MACE_SMASH_GROUND_HEAVY, 2, 0.5F);
         dust(level, ahead(1.5), 0.8, 30);
         flames(level, 3, 6);
-      } else if (tick == PLUNGE.windUp() + WAVE_GAP) {
+      } else if (tick == PLUNGE.windUp() + HIT_GAP) {
         flames(level, 6, 12);
       }
     }

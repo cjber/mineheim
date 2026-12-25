@@ -3,12 +3,15 @@ package dev.cjber.mineheimwilds.boss;
 import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.Progress;
 import dev.cjber.mineheimwilds.journey.Journey;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -23,19 +26,85 @@ public class BossFightGameTest {
     }
   }
 
+  /** The health a boss loses to a blow, whatever hit it before. */
+  private static float lost(BossMob boss, Arena arena, DamageSource source, float damage) {
+    boss.setHealth(boss.getMaxHealth());
+    boss.invulnerableTime = 0;
+    boss.hurtServer(arena.level, source, damage);
+    return boss.getMaxHealth() - boss.getHealth();
+  }
+
   @GameTest
-  public void eachExtraPlayerAddsFortyPercentHealth(GameTestHelper helper) {
+  public void eachExtraPlayerMakesItFortyPercentTougher(GameTestHelper helper) {
+    try (Arena arena = new Arena(helper)) {
+      BossMob boss = arena.boss(Boss.SOLBRAND);
+      ServerPlayer player = arena.player(arena.at(0, 0, 4));
+      DamageSource blow = arena.level.damageSources().playerAttack(player);
+      tick(arena, 10);
+      helper.assertValueEqual(Math.round(lost(boss, arena, blow, 154)), 154, "lost to one");
+      arena.player(arena.at(3, 0, 4));
+      tick(arena, 10);
+      helper.assertValueEqual(Math.round(lost(boss, arena, blow, 154)), 110, "lost to two");
+      arena.player(arena.at(-3, 0, 4));
+      arena.player(arena.at(-6, 0, 4));
+      tick(arena, 10);
+      helper.assertValueEqual(Math.round(lost(boss, arena, blow, 154)), 70, "lost to four");
+      helper.assertValueEqual(
+          Math.round(lost(boss, arena, arena.level.damageSources().genericKill(), 154)),
+          154,
+          "lost to /kill");
+      helper.assertValueEqual(
+          Math.round(lost(boss, arena, arena.level.damageSources().fellOutOfWorld(), 154)),
+          154,
+          "lost to the void");
+    }
+    helper.succeed();
+  }
+
+  @GameTest
+  public void itsBarGoesWhenItIsOutOfSight(GameTestHelper helper) {
     try (Arena arena = new Arena(helper)) {
       BossMob boss = arena.boss(Boss.SKOVHORN);
-      arena.player(arena.at(0, 0, 4));
+      Vec3 near = arena.at(0, 0, 4);
+      ServerPlayer player = arena.player(near);
+      arena.see(player);
       tick(arena, 10);
-      helper.assertValueEqual(boss.getMaxHealth(), 350F, "health for one player");
-      boss.setHealth(175);
-      arena.player(arena.at(3, 0, 4));
-      arena.player(arena.at(-3, 0, 4));
+      helper.assertTrue(boss.bar.getPlayers().contains(player), "no bar near the boss");
+      // The boss does not tick from here on, as when nobody is left near it.
+      player.setPos(near.add(1000, 0, 0));
+      arena.see(player);
+      helper.assertTrue(boss.bar.getPlayers().isEmpty(), "the bar went along with the player");
+      player.setPos(near);
+      arena.see(player);
       tick(arena, 10);
-      helper.assertValueEqual(boss.getMaxHealth(), 630F, "health for three players");
-      helper.assertValueEqual(boss.getHealth(), 315F, "health left when they joined");
+      helper.assertTrue(boss.bar.getPlayers().contains(player), "no bar on the way back");
+      boss.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+      helper.assertTrue(boss.bar.getPlayers().isEmpty(), "the bar outlasts an unloaded boss");
+    }
+    helper.succeed();
+  }
+
+  @GameTest
+  public void itsHelpersFightWhomItFights(GameTestHelper helper) {
+    try (Arena arena = new Arena(helper)) {
+      BossMob boss = arena.boss(Boss.ROTVID);
+      ServerPlayer first = arena.player(arena.at(0, 0, 0));
+      boss.setTarget(first);
+      BossMinion.call(arena.level, boss, Bosses.SAPLING, 2);
+      ServerPlayer second = arena.player(arena.at(0, 0, 9));
+      first.setPos(arena.at(100, 0, 0));
+      tick(arena, 20);
+      helper.assertTrue(boss.getTarget() == second, "the boss should turn to who is left");
+      List<BossMinion> helpers = arena.all(BossMinion.class);
+      helper.assertValueEqual(helpers.size(), 2, "helpers");
+      for (BossMinion minion : helpers) {
+        helper.assertTrue(minion.getTarget() == second, "a helper is after someone else");
+      }
+      second.setPos(arena.at(-100, 0, 0));
+      tick(arena, 20);
+      for (BossMinion minion : helpers) {
+        helper.assertTrue(minion.getTarget() == null, "a helper is after someone out of reach");
+      }
     }
     helper.succeed();
   }
@@ -114,7 +183,6 @@ public class BossFightGameTest {
       loaded.load(
           TagValueInput.create(ProblemReporter.DISCARDING, registries, saved.buildResult()));
       helper.assertValueEqual(loaded.getHealth(), 200F, "health");
-      helper.assertValueEqual(loaded.getMaxHealth(), 588F, "health for two players");
       helper.assertValueEqual(loaded.crowd(), 2, "players in the fight");
       helper.assertValueEqual(loaded.home(), arena.block(0, -1, -9), "home");
     }
@@ -139,15 +207,26 @@ public class BossFightGameTest {
           }
           BossMob boss = arena.boss(which);
           ServerPlayer player = arena.player(arena.at(0, feet, 2));
-          boolean answered = false;
-          for (int tick = 0; tick < 900 && !answered; tick++) {
+          String fight = which.id() + (pillar ? " with a pillar" : " with a wall");
+          DamageSource arrow = arena.level.damageSources().playerAttack(player);
+          boss.setHealth(boss.getMaxHealth() * 0.7F);
+          boolean struck = false;
+          for (int tick = 0; tick < 900 && !struck && !boss.returning(); tick++) {
             arena.tick();
-            answered = player.getHealth() < player.getMaxHealth() || boss.returning();
+            struck = player.getHealth() < player.getMaxHealth();
           }
-          helper.assertTrue(
-              answered,
-              which.id()
-                  + (pillar ? " let a player on a pillar be" : " let a walled in player be"));
+          helper.assertTrue(struck || boss.returning(), fight + ": it lets the player be");
+          if (!struck) {
+            // It gave up, so all that was done to it has to be undone.
+            helper.assertFalse(
+                boss.hurtServer(arena.level, arrow, 50), fight + ": it is hurt on its way home");
+            for (int tick = 0; tick < 700 && boss.returning(); tick++) {
+              arena.tick();
+            }
+            helper.assertFalse(boss.returning(), fight + ": it never gets home");
+            helper.assertValueEqual(
+                boss.getHealth(), boss.getMaxHealth(), fight + ": health at home");
+          }
         }
       }
     }
@@ -165,11 +244,16 @@ public class BossFightGameTest {
           }
         }
         BossMob boss = arena.boss(which);
-        arena.player(arena.at(0, 0, 9));
+        Vec3 spot = arena.at(0, 0, 9);
+        ServerPlayer player = arena.player(spot);
         float health = boss.getHealth();
         boolean through = false;
-        for (int tick = 0; tick < 900 && !through; tick++) {
+        // Rotvid stops for a spell every few steps.
+        for (int tick = 0; tick < 2400 && !through; tick++) {
           arena.tick();
+          player.setHealth(player.getMaxHealth());
+          // Its blows would push the player off the arena.
+          player.snapTo(spot);
           through = boss.getZ() > arena.at(0, 0, -1).z;
         }
         helper.assertTrue(through, which.id() + " is stuck in the leaves");

@@ -44,14 +44,13 @@ public final class Mosekong extends BossMob {
         List.of(ROAR, SLAM, BACKHAND, LEAP, SPEW, LAND));
   }
 
+  /** It walks on the bed of the water instead of floating. */
   @Override
-  protected Move roar() {
-    return ROAR;
-  }
+  protected void registerGoals() {}
 
   @Override
   protected boolean usable(Move move, LivingEntity target) {
-    return move != LEAP || (onGround() && target.getY() - getY() < LEAP_HEIGHT);
+    return move != LEAP || canLeap(target, LEAP_HEIGHT);
   }
 
   @Override
