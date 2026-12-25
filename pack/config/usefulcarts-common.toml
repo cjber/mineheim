@@ -1,0 +1,19 @@
+# Only the hand cart is pulled on foot. The mod's own lists let a player pull every cart, and a llama,
+# which fits in a boat, would take a hitched cart through a portal.
+[carts.supply_cart]
+pull_animals = ["minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:camel", "minecraft:skeleton_horse", "minecraft:zombie_horse"]
+
+[carts.animal_cart]
+pull_animals = ["minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:camel", "minecraft:skeleton_horse", "minecraft:zombie_horse"]
+
+[carts.plow]
+pull_animals = ["minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:camel", "minecraft:skeleton_horse", "minecraft:zombie_horse"]
+
+[carts.seedDrill]
+pull_animals = ["minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:camel", "minecraft:skeleton_horse", "minecraft:zombie_horse"]
+
+[carts.reaper]
+pull_animals = ["minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:camel", "minecraft:skeleton_horse", "minecraft:zombie_horse"]
+
+[carts.wagon]
+pull_animals = ["minecraft:horse", "minecraft:donkey", "minecraft:mule", "minecraft:camel", "minecraft:skeleton_horse", "minecraft:zombie_horse"]

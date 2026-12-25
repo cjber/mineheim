@@ -56,7 +56,11 @@ Carrying iron into a portal stops you at the edge.
 
 ## Ore by the cartload
 
-A hand cart carries 27 stacks, so one trip empties the mine. Craft it from planks, a chest and two wheels, put it down, stand beside it and press H to hitch it; press H again to let go. Supply carts and wagons need a horse in front. A cart never follows you through a portal: it is unhitched and stays where it was, metal and all.
+A hand cart carries 27 stacks, so one trip empties the mine. Craft it from planks, a chest and two wheels, put it down, stand beside it and press H to hitch it; press H again to let go. Supply carts and wagons can hold more, and need a horse: ride it to the front of the cart and press H. A cart never follows you through a portal: it is unhitched and stays where it was, metal and all.
+
+![A hand cart of raw iron and coal pulled up to the smithy at dusk, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-18-cart.png)
+
+A cartload of iron and coal, home from the mine.
 
 ## Sailing
 
@@ -82,6 +86,10 @@ Two islands across open sea, seen from above with the cog under sail between the
 
 The further you go, the harder the wilds hit. In the Black Forest hostile mobs have a quarter more health than in the Meadows; by the Plains they have twice as much and deal 60% more damage. Some carry one or two stars, shown beside their name when you look at them. A starred mob is bigger, takes two or three times the punishment, hits harder and drops more. Mobs from spawners never have stars.
 
+![A two-star Revenant in a dark spruce forest at nightfall, a smaller one without stars behind it, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-19-stars.png)
+
+Two stars in the Black Forest: three times the health and twice the damage of its companion.
+
 ## Ores by biome
 
 Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore.
@@ -89,6 +97,18 @@ Each biome belongs to one tier, and its ores generate only there: coal in Meadow
 ![Copper ore in a taiga cave, lit by a torch](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-13-copper-ore.png)
 
 Copper ore in a taiga cave, lit by a torch, the first metal tier.
+
+## Repair and upgrade gear
+
+Build a smith's forge from copper, logs and stone. It repairs anything that wears out, for free. Weapons, tools, armour and shields also go up to level 4. Every level costs more of what the item is made of, and gives more damage or armour and more durability. A level 4 item has 75% more durability, and 24% more attack damage or 1.5 more armour. The anvil still enchants and renames.
+
+![An open-fronted smithy beside the longhouse at dusk, its forge lit under the flue, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-16-smithy.png)
+
+A smithy by the longhouse, the forge under its flue.
+
+![A worn iron sword on the forge, the iron for its next level, and what the upgrade gives](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-17-forge.png)
+
+A worn iron sword on the forge: what the next level gives, and the iron it costs.
 
 ## Skills
 
