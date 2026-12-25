@@ -112,8 +112,8 @@ public record Danger(Tier tier, int stars) {
           .ifPresent(tier -> {
             // The rider of a spider from a spawner has a spawn reason of its own.
             Entity vehicle = mob.getVehicle();
-            boolean farmed = fromSpawner(mob) || (vehicle != null && fromSpawner(vehicle));
-            preset(mob, farmed ? new Danger(tier, 0) : roll(tier, level.getRandom()));
+            boolean plain = neverStarred(mob) || (vehicle != null && neverStarred(vehicle));
+            preset(mob, plain ? new Danger(tier, 0) : roll(tier, level.getRandom()));
           });
     }
     Danger danger = of(mob);
@@ -122,9 +122,16 @@ public record Danger(Tier tier, int stars) {
     }
   }
 
-  private static boolean fromSpawner(Entity entity) {
+  /**
+   * A mob farm must not make stars. A mob that comes through a portal, or is called to help
+   * another, may have come from a spawner that is no longer known, so it has none either.
+   */
+  private static boolean neverStarred(Entity entity) {
     EntitySpawnReason reason = entity.spawnReason();
-    return reason != null && EntitySpawnReason.isSpawner(reason);
+    return reason != null
+        && (EntitySpawnReason.isSpawner(reason)
+            || reason == EntitySpawnReason.DIMENSION_TRAVEL
+            || reason == EntitySpawnReason.REINFORCEMENT);
   }
 
   private void strengthen(Mob mob, ServerLevel level) {
