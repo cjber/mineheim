@@ -3,8 +3,14 @@
 	"package": "dev.cjber.mineheimwilds.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"AmphibiousNodeEvaluatorMixin",
+		"FarmlandBlockMixin",
 		"LivingEntityMixin",
-		"PlayerMixin"
+		"MobAccessor",
+		"PathNavigationMixin",
+		"PlayerMixin",
+		"ProjectileMixin",
+		"TurtleEggBlockMixin"
 	],
 	"client": [
 		"EntityRendererMixin"

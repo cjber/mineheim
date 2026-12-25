@@ -1,0 +1,64 @@
+{
+	"name": {
+		"translate": "raid.mineheim_wilds.black_forest"
+	},
+	"warning": {
+		"translate": "raid.mineheim_wilds.black_forest.warning"
+	},
+	"bar": "purple",
+	"banner": "minecraft:green_banner",
+	"bearer": "minecraft:skeleton",
+	"waves": [
+		{
+			"size": 4,
+			"mobs": [
+				{
+					"type": "minecraft:spider",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:skeleton",
+					"weight": 2
+				}
+			]
+		},
+		{
+			"size": 5,
+			"mobs": [
+				{
+					"type": "minecraft:spider",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:cave_spider",
+					"weight": 1
+				},
+				{
+					"type": "minecraft:skeleton",
+					"weight": 2
+				}
+			]
+		},
+		{
+			"size": 7,
+			"mobs": [
+				{
+					"type": "minecraft:spider",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:cave_spider",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:skeleton",
+					"weight": 2
+				},
+				{
+					"type": "graveyard:acolyte",
+					"weight": 2
+				}
+			]
+		}
+	]
+}

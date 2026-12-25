@@ -1,0 +1,64 @@
+{
+	"name": {
+		"translate": "raid.mineheim_wilds.swamp"
+	},
+	"warning": {
+		"translate": "raid.mineheim_wilds.swamp.warning"
+	},
+	"bar": "blue",
+	"banner": "minecraft:cyan_banner",
+	"bearer": "minecraft:drowned",
+	"waves": [
+		{
+			"size": 4,
+			"mobs": [
+				{
+					"type": "minecraft:drowned",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:slime",
+					"weight": 1
+				}
+			]
+		},
+		{
+			"size": 6,
+			"mobs": [
+				{
+					"type": "minecraft:drowned",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:bogged",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:slime",
+					"weight": 1
+				}
+			]
+		},
+		{
+			"size": 8,
+			"mobs": [
+				{
+					"type": "minecraft:drowned",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:bogged",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:witch",
+					"weight": 1
+				},
+				{
+					"type": "graveyard:revenant",
+					"weight": 2
+				}
+			]
+		}
+	]
+}
