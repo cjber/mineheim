@@ -13,12 +13,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
@@ -99,18 +101,49 @@ public final class CartGameTest {
   }
 
   @GameTest
-  public void cartsCarryingMetalAreRefusedByPortals(GameTestHelper helper) {
+  public void onlyTheHandCartIsPulledOnFoot(GameTestHelper helper) {
     floor(helper);
+    ServerPlayer player = player(helper);
     for (EntityType<? extends AbstractDrawnEntity> type :
         List.of(
-            NiftyCarts.HAND_CART_ENTITY, NiftyCarts.SUPPLY_CART_ENTITY, NiftyCarts.WAGON_ENTITY)) {
+            NiftyCarts.SUPPLY_CART_ENTITY,
+            NiftyCarts.ANIMAL_CART_ENTITY,
+            NiftyCarts.PLOW_ENTITY,
+            NiftyCarts.SEED_DRILL_ENTITY,
+            NiftyCarts.REAPER_ENTITY,
+            NiftyCarts.WAGON_ENTITY)) {
       AbstractDrawnEntity cart = helper.spawn(type, CART);
-      helper.assertTrue(cart.canUsePortal(false), "an empty cart may use a portal");
-      ((Container) cart).setItem(0, new ItemStack(Items.RAW_IRON));
-      helper.assertFalse(cart.canUsePortal(false), "a cart of raw iron may not");
+      cart.setPulling(player);
+      helper.assertTrue(cart.getPulling() == null, type + " is not pulled on foot");
       cart.discard();
     }
     helper.succeed();
+  }
+
+  @GameTest
+  public void cartStaysWhenItsHorseChangesDimension(GameTestHelper helper) {
+    floor(helper);
+    AbstractDrawnEntity cart = helper.spawn(NiftyCarts.SUPPLY_CART_ENTITY, CART);
+    Entity horse = horse(helper);
+    cart.setPulling(horse);
+    helper.runAfterDelay(
+        5,
+        () -> {
+          ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+          Entity arrived =
+              horse.teleport(
+                  new TeleportTransition(
+                      nether, horse.position(), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+          helper.assertTrue(arrived.level() == nether, "the horse is in the nether");
+          arrived.discard();
+        });
+    helper.runAfterDelay(
+        15,
+        () -> {
+          helper.assertTrue(cart.isAlive() && cart.level() == helper.getLevel(), "the cart stays");
+          helper.assertTrue(cart.getPulling() == null, "the cart is unhitched");
+          helper.succeed();
+        });
   }
 
   @GameTest

@@ -1,7 +1,7 @@
 {
   "block.mineheim_smithy.forge": "Smith's Forge",
   "container.mineheim_smithy.forge": "Smith's Forge",
-  "container.mineheim_smithy.forge.empty": "Put in a tool, weapon, shield or piece of armor to repair it for free or upgrade it.",
+  "container.mineheim_smithy.forge.empty": "Put in anything that wears out to repair it for free. Weapons, tools, shields and armor can be upgraded.",
   "container.mineheim_smithy.forge.level": "Level %s",
   "container.mineheim_smithy.forge.durability": "Durability %s",
   "container.mineheim_smithy.forge.damage": "Damage %s",
@@ -9,6 +9,7 @@
   "container.mineheim_smithy.forge.armour": "Armor %s",
   "container.mineheim_smithy.forge.have": "%s/%s",
   "container.mineheim_smithy.forge.full": "Highest level",
+  "container.mineheim_smithy.forge.repair_only": "Cannot be upgraded",
   "container.mineheim_smithy.forge.repair": "Repair: free",
   "container.mineheim_smithy.forge.upgrade": "Upgrade",
   "tooltip.mineheim_smithy.level": "Level %s",

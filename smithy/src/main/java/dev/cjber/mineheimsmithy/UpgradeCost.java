@@ -14,7 +14,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Repairable;
 
-/** What the next level costs: some of the item's own material, and for the last one a boss drop. */
+/**
+ * What the next level costs: some of the item's own material, and for the last one a boss drop, or
+ * more material when no mod in the game tags one.
+ */
 public record UpgradeCost(HolderSet<Item> material, int count, HolderSet<Item> master) {
   public static final TagKey<Item> MASTER_MATERIAL = tag("master_material");
 
@@ -30,15 +33,11 @@ public record UpgradeCost(HolderSet<Item> material, int count, HolderSet<Item> m
     return TagKey.create(Registries.ITEM, MineheimSmithy.id(name));
   }
 
-  /** Whether the forge takes the item: it wears out, gains from a level and has a material. */
-  public static boolean accepts(ItemStack stack) {
-    return stack.isDamageableItem() && ItemLevel.canGrow(stack) && material(stack).size() > 0;
-  }
-
-  /** The cost of the next level, or nothing at the highest. */
+  /** The cost of the next level, or nothing at the highest or for an item that is only repaired. */
   public static Optional<UpgradeCost> next(ItemStack stack) {
     int level = ItemLevel.of(stack);
-    if (level == ItemLevel.MAX) {
+    HolderSet<Item> material = material(stack);
+    if (level == ItemLevel.MAX || !ItemLevel.canGrow(stack) || material.size() == 0) {
       return Optional.empty();
     }
     HolderSet<Item> master =
@@ -46,7 +45,7 @@ public record UpgradeCost(HolderSet<Item> material, int count, HolderSet<Item> m
     boolean lastWithoutMaster = level + 1 == ItemLevel.MAX && master.size() == 0;
     return Optional.of(
         new UpgradeCost(
-            material(stack), lastWithoutMaster ? LAST_WITHOUT_MASTER : PER_STEP * level, master));
+            material, lastWithoutMaster ? LAST_WITHOUT_MASTER : PER_STEP * level, master));
   }
 
   private static HolderSet<Item> material(ItemStack stack) {

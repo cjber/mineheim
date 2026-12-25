@@ -1,6 +1,7 @@
 package dev.cjber.mineheimwilds.journey;
 
 import dev.cjber.mineheimwilds.Boss;
+import dev.cjber.mineheimwilds.boss.Bosses;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -88,6 +89,6 @@ public final class OfferingGameTest {
   }
 
   private static List<? extends Entity> called(GameTestHelper helper, Boss boss) {
-    return helper.getEntities(SummonStandIn.type(boss), STONE, 5);
+    return helper.getEntities(Bosses.type(boss), STONE, 5);
   }
 }

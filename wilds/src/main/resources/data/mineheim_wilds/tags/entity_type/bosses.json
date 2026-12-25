@@ -3,8 +3,17 @@
 		"#c:bosses",
 		"minecraft:elder_guardian",
 		"minecraft:warden",
+		"mineheim_wilds:skovhorn",
+		"mineheim_wilds:rotvid",
+		"mineheim_wilds:mosekong",
+		"mineheim_wilds:isgrim",
+		"mineheim_wilds:solbrand",
 		{
 			"id": "graveyard:lich",
+			"required": false
+		},
+		{
+			"id": "graveyard:falling_corpse",
 			"required": false
 		},
 		{

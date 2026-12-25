@@ -21,6 +21,10 @@ file = "config/staminaattributes/client.toml"
 hash = "b7dfa52b42e916e7327191e2d13a5f510136c9173bc1db73650907e978254cc4"
 
 [[files]]
+file = "config/usefulcarts-common.toml"
+hash = "3725bca62998d360c132356619926c02192549ed80ea2678c159fdbfd060410f"
+
+[[files]]
 file = "mods/blocking-overhaul.pw.toml"
 hash = "bb3e37c878be3b4d51d4dab81b36985784af59ae7f1ecfbf014db37431e0b1c8"
 metafile = true

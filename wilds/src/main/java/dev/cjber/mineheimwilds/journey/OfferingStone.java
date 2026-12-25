@@ -3,6 +3,7 @@ package dev.cjber.mineheimwilds.journey;
 import com.mojang.serialization.MapCodec;
 import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.Tier;
+import dev.cjber.mineheimwilds.boss.Bosses;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -112,7 +113,7 @@ public final class OfferingStone extends Block {
       player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.peaceful"));
     } else if (awake(level, pos, boss)) {
       player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.awake"));
-    } else if (SummonStandIn.summon(level, pos, boss) != null) {
+    } else if (Bosses.summon(level, pos, boss) != null) {
       held.consume(offering.count(), player);
       level.playSound(
           null, pos, SoundEvents.TRIAL_SPAWNER_OMINOUS_ACTIVATE, SoundSource.BLOCKS, 1, 0.7F);
@@ -134,7 +135,7 @@ public final class OfferingStone extends Block {
   private static boolean awake(ServerLevel level, BlockPos pos, Boss boss) {
     return !level
         .getEntities(
-            SummonStandIn.type(boss), new AABB(pos).inflate(BOSS_RANGE), entity -> entity.isAlive())
+            Bosses.type(boss), new AABB(pos).inflate(BOSS_RANGE), entity -> entity.isAlive())
         .isEmpty();
   }
 
