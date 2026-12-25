@@ -989,21 +989,13 @@ public class Captures implements FabricClientGameTest {
     select(0);
     camera(CameraType.THIRD_PERSON_BACK);
     shaders(true);
-    context.runOnClient(
-        mc -> {
-          mc.options.fov().set(70);
-          // Up the bank's steps without stopping.
-          mc.options.autoJump().set(true);
-        });
+    context.runOnClient(mc -> mc.options.fov().set(70));
     drawn();
     run("thermoo temperature set @a -6000");
     // Frostiful's advancement toast covers the effect icons for a few seconds.
     settle(140);
     run("thermoo temperature set @a -6000");
-    // Walking only while the shot settles, so the player is still well short of the door.
-    context.getInput().holdKey(options -> options.keyUp);
     shot("8-cold", true);
-    context.getInput().releaseKey(options -> options.keyUp);
   }
 
   /** Two layers of snow on the open ground of an area. */
