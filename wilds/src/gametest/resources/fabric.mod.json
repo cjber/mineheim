@@ -8,7 +8,9 @@
 		"fabric-gametest": [
 			"dev.cjber.mineheimwilds.gametest.TiersGameTest",
 			"dev.cjber.mineheimwilds.gametest.DangerGameTest",
-			"dev.cjber.mineheimwilds.gametest.ProgressGameTest"
+			"dev.cjber.mineheimwilds.gametest.ProgressGameTest",
+			"dev.cjber.mineheimwilds.boss.BossMovesGameTest",
+			"dev.cjber.mineheimwilds.boss.BossFightGameTest"
 		]
 	}
 }
