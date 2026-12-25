@@ -17,6 +17,8 @@ All notable changes to this pack are documented here. The format follows
 - Boss trophies: hang one and use it to take that boss's power, then press B to call on it for five minutes.
 - A smithing table can be made from copper ingots.
 - Night raids: after you beat a boss, mobs of its land sometimes attack your home in three waves. Win and every defender gets spoils. The game rule `mineheim_wilds:raids` turns them off.
+- Sea serpents hunt boats on deep water at night and in thunderstorms. They drop meat, which cooks into a strong meal, and scales, which make a longer-lasting shield.
+- Storms at sea bring fog, spray and a wind that pushes boats along.
 
 ### Changed
 
