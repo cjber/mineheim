@@ -139,6 +139,16 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
           MINECRAFT: ${{ steps.version.outputs.minecraft }}
         run: |
+          # Only a live project may be written to; an unreadable status counts as not live.
+          status=$(curl -fsS -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" \
+            "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID" | jq -r .status) || status=
+          case "$status" in
+            approved|unlisted|private|archived) ;;
+            *)
+              echo "::notice::Modrinth upload skipped: project status is '${status:-unreadable}'."
+              exit 0
+              ;;
+          esac
           data=$(jq -n --rawfile notes notes.md --arg project "$MODRINTH_PROJECT_ID" --arg version "$VERSION" \
             --arg mc "$MINECRAFT" '{
               project_id: $project, name: ("Mineheim " + $version), version_number: $version, changelog: $notes,

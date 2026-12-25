@@ -49,6 +49,7 @@ dependencies {
 	implementation pinned('thermoo')
 	compileOnly pinned('iris')
 	compileOnly pinned('shippy-ships')
+	compileOnly pinned('smoky-firewood')
 	// The pack mods the gametests check the fixes against.
 	['cardinal-components-api', 'polymer', 'frostiful', 'yacl', 'smoky-firewood'].each {
 		gametestRuntimeOnly pinned(it)

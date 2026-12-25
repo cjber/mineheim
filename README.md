@@ -5,7 +5,7 @@ biome tiers, timed food buffs instead of hunger, stamina, comfort and Rested, sa
 brew, and no metal through portals.
 
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
-[![Modrinth](https://img.shields.io/modrinth/dt/mineheim?logo=modrinth&label=Modrinth)](https://modrinth.com/modpack/mineheim)
+[![Release](https://img.shields.io/github/v/release/cjber/mineheim?label=release)](https://github.com/cjber/mineheim/releases/latest)
 
 ![A longhouse above a fjord at dusk, a cog moored at its jetty, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-1-homestead.png)
 
@@ -27,7 +27,7 @@ A zombie closes in at the longhouse, with the stamina bar half spent.
 
 ## Comfort, Rested and smoke
 
-Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney. Outdoors, stand a block back from a lit furnace, or give it a chimney: a smoke pipe topped with a chimney outlet. Standing back does not help in a sealed room.
+Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney. Outdoors, stand a block back from a lit furnace, or give it a chimney: a smoke pipe topped with a chimney outlet. Standing back does not help in a sealed room, but its walls, floors and closed doors keep the smoke from everyone outside it.
 
 ![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-2-hearth.png)
 
@@ -119,11 +119,11 @@ Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Every pla
 
 ## Install
 
-Mineheim is on [Modrinth](https://modrinth.com/modpack/mineheim). You need Minecraft Java Edition and a launcher that installs Modrinth or CurseForge modpacks, such as
-Prism Launcher, the Modrinth App or the CurseForge app.
+You need Minecraft Java Edition and a launcher that imports `.mrpack` files, such as Prism Launcher or
+the Modrinth App.
 
-1. Download `Mineheim-<version>.mrpack` (Modrinth format) or `Mineheim-<version>-curseforge.zip`
-   (CurseForge format) from the releases.
+1. Download `Mineheim-<version>.mrpack` from the
+   [latest GitHub release](https://github.com/cjber/mineheim/releases/latest).
 2. Import it in your launcher. The launcher downloads every mod and sets up Minecraft 26.1.2 with
    Fabric.
 3. Give the game at least 4 GB of memory.
