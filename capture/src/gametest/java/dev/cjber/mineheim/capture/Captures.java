@@ -1157,16 +1157,18 @@ public class Captures implements FabricClientGameTest {
           for (int i = 0; i < raiders.size(); i++) {
             double[] spot = spots[i % spots.length];
             Mob mob = raiders.get(i);
-            mob.snapTo(x + spot[0], y, z + spot[1], -90, 0);
-            mob.setYHeadRot(-90);
-            mob.setYBodyRot(-90);
+            // The bearer is turned a little, to show the banner.
+            float yaw = i == 0 ? -40 : -90;
+            mob.snapTo(x + spot[0], y, z + spot[1], yaw, 0);
+            mob.setYHeadRot(yaw);
+            mob.setYBodyRot(yaw);
           }
           Homestead homestead = new Homestead(s);
           homestead.raider(x - 2.9, y, z + 1.4, 90, "iron", "iron_axe");
           homestead.raider(x - 2.4, y, z - 0.9, 90, "chainmail", "iron_axe");
         });
     run("kill @e[type=item]", "kill @e[type=arrow]");
-    view("22-raid", time, x - 5.5, y + 2.4, z + 9.5, x - 5.5, y + 1.6, z);
+    view("22-raid", time, x - 5.5, y + 2.6, z + 8.5, x - 5.5, y + 1.7, z);
     run("mineheim raid stop", "kill @e[tag=raider]");
     server.runOnServer(s -> new Homestead(s).raiders());
   }
