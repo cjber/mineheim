@@ -206,13 +206,13 @@ Sodium is held at 0.9.2, because newer versions do not start with the bundled Ir
 The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the seven mods made for Mineheim, which ship inside the pack until they are
+official download, except the eight mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the seven Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+builds the eight Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
 `build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
