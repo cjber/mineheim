@@ -31,6 +31,11 @@ final class Homestead {
   static final int FLOOR = 72;
   static final int HEARTH = (WEST + EAST) / 2;
 
+  /** The smithy's west side and back wall, in the yard before the longhouse door. */
+  static final int SMITHY = WEST - 14;
+
+  static final int SMITHY_BACK = RIDGE - 9;
+
   /** The jetty runs south from the shore. */
   static final int JETTY = 2955;
 
@@ -483,19 +488,29 @@ final class Homestead {
     set(west + 7, y + 1, north + 3, "spruce_fence_gate[facing=east]");
   }
 
-  /** Levels the ground before the door to the longhouse's floor, paved from the door to a portal. */
-  void portalYard(int portalX, int portalZ) {
-    for (int x = portalX - 8; x < WEST - 1; x++) {
-      for (int z = portalZ - 4; z <= RIDGE + 3; z++) {
+  /** Levels the ground before the door to the longhouse's floor, from a corner to the wall. */
+  private void level(int west, int north) {
+    for (int x = west; x < WEST - 1; x++) {
+      for (int z = north; z <= RIDGE + 3; z++) {
         clear(x, FLOOR + 1, z, FLOOR + 12);
         for (int y = Math.min(top(x, z), FLOOR - 1); y < FLOOR; y++) {
           set(x, y, z, stone());
         }
-        boolean paved =
-            Math.abs(z - portalZ) <= 2 && Math.abs(x - portalX) <= 2
-                || Math.abs(z - RIDGE) <= 1 && x >= portalX - 4
-                || Math.abs(x - portalX + 3) <= 1 && z >= portalZ - 1 && z <= RIDGE + 1;
-        set(x, FLOOR, z, paved ? pathBlock() : "grass_block");
+        set(x, FLOOR, z, "grass_block");
+      }
+    }
+  }
+
+  /** A yard before the door, paved from the door to a portal. */
+  void portalYard(int portalX, int portalZ) {
+    level(portalX - 8, portalZ - 4);
+    for (int x = portalX - 8; x < WEST - 1; x++) {
+      for (int z = portalZ - 4; z <= RIDGE + 3; z++) {
+        if (Math.abs(z - portalZ) <= 2 && Math.abs(x - portalX) <= 2
+            || Math.abs(z - RIDGE) <= 1 && x >= portalX - 4
+            || Math.abs(x - portalX + 3) <= 1 && z >= portalZ - 1 && z <= RIDGE + 1) {
+          set(x, FLOOR, z, pathBlock());
+        }
       }
     }
     for (int side = -1; side <= 1; side += 2) {
@@ -505,6 +520,74 @@ final class Homestead {
       set(portalX + 1, FLOOR + 1, z, "fern");
       set(portalX - 1, FLOOR + 1, z + side, "short_grass");
     }
+  }
+
+  /** An open-fronted smithy in the yard before the door, its forge against the back wall. */
+  void smithy() {
+    int west = SMITHY;
+    int east = west + 6;
+    int back = SMITHY_BACK;
+    int front = back + 4;
+    level(west - 4, back - 2);
+    for (int x = west; x <= east; x++) {
+      for (int z = back; z <= front + 1; z++) {
+        set(x, FLOOR, z, stone());
+      }
+    }
+    for (int x = west + 2; x < WEST - 1; x++) {
+      for (int z = front + 2; z <= RIDGE + 1; z++) {
+        if (x <= west + 4 || z >= RIDGE - 1) {
+          set(x, FLOOR, z, pathBlock());
+        }
+      }
+    }
+    fill(west, FLOOR + 1, back, east, FLOOR + 1, back, "cobblestone");
+    fill(west, FLOOR + 2, back, east, FLOOR + 3, back, "stripped_spruce_log[axis=x]");
+    for (int x : new int[] {west, east}) {
+      for (int z : new int[] {back, front}) {
+        fill(x, FLOOR + 1, z, x, FLOOR + 3, z, "dark_oak_log");
+      }
+      fill(x, FLOOR + 1, back + 1, x, FLOOR + 1, front - 1, "spruce_fence");
+      fill(x, FLOOR + 5, back + 1, x, FLOOR + 5, front - 1, "spruce_planks");
+      set(x, FLOOR + 6, back + 2, "dark_oak_log");
+      fill(x, FLOOR + 4, back, x, FLOOR + 4, front, "dark_oak_log[axis=z]");
+    }
+    for (int z : new int[] {back, front}) {
+      fill(west - 1, FLOOR + 4, z, east + 1, FLOOR + 4, z, "dark_oak_log[axis=x]");
+    }
+    for (int x = west - 1; x <= east + 1; x++) {
+      String wood = x < west || x > east ? "spruce" : "dark_oak";
+      for (int out = 1; out <= 3; out++) {
+        set(x, FLOOR + 7 - out, back + 2 - out, wood + "_stairs[facing=south]");
+        set(x, FLOOR + 7 - out, back + 2 + out, wood + "_stairs[facing=north]");
+      }
+      set(x, FLOOR + 7, back + 2, wood + "_slab");
+    }
+    // The flue runs up the back wall and through the roof.
+    int middle = west + 3;
+    for (int y = FLOOR + 1; y <= FLOOR + 8; y++) {
+      set(middle, y, back, stone());
+    }
+    set(middle, FLOOR + 9, back, "campfire");
+    set(middle, FLOOR + 9, back - 1, "spruce_trapdoor[open=true,facing=north]");
+    set(middle, FLOOR + 9, back + 1, "spruce_trapdoor[open=true,facing=south]");
+    set(middle - 1, FLOOR + 9, back, "spruce_trapdoor[open=true,facing=west]");
+    set(middle + 1, FLOOR + 9, back, "spruce_trapdoor[open=true,facing=east]");
+
+    set(middle, FLOOR + 1, back + 1, "mineheim_smithy:forge[facing=south]");
+    set(west + 1, FLOOR + 1, back + 1, "grindstone[face=floor,facing=south]");
+    set(west + 1, FLOOR + 1, back + 3, "water_cauldron[level=3]");
+    set(east - 1, FLOOR + 1, back + 1, "barrel[facing=up]");
+    set(east - 1, FLOOR + 1, back + 2, "barrel[facing=west]");
+    set(east - 1, FLOOR + 2, back + 1, "lantern");
+    set(middle, FLOOR + 4, back + 2, "dark_oak_log[axis=z]");
+    set(middle, FLOOR + 3, back + 3, "lantern[hanging=true]");
+    set(middle, FLOOR + 4, back + 3, "dark_oak_log[axis=z]");
+    hang(west + 1, FLOOR + 3, back + 1, 3, "{id:iron_sword}", 7);
+    hang(west + 2, FLOOR + 3, back + 1, 3, "{id:iron_pickaxe}", 0);
+    frame(east - 1, FLOOR + 3, back + 1, 3);
+    // The smith, turned to the forge.
+    raider(middle + 1.7, FLOOR + 1, back + 2.7, 132, "iron", "iron_axe");
   }
 
   /** Firewood along the south wall and drying racks by the shore. */

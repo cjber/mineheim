@@ -29,6 +29,8 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -139,6 +141,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("portal")) {
       portal();
     }
+    if (scene("smithy")) {
+      smithy();
+    }
 
     shaders(true);
     if (scene("homestead")) {
@@ -177,10 +182,10 @@ public class Captures implements FabricClientGameTest {
     }
   }
 
-  /** Whether a scene runs: all of them, or only the one named by CAPTURE_ONLY while iterating. */
+  /** Whether a scene runs: all of them, or only those named by CAPTURE_ONLY, split by commas. */
   private static boolean scene(String name) {
     String only = System.getenv("CAPTURE_ONLY");
-    return only == null || only.isEmpty() || only.equals(name);
+    return only == null || only.isEmpty() || List.of(only.split(",")).contains(name);
   }
 
   /** A wide view of the homestead without the HUD. */
@@ -766,6 +771,44 @@ public class Captures implements FabricClientGameTest {
     settle(60);
     run("kill @e[type=item]");
     view("15-portals", 12300, x - 7, y + 2, z + 4, x + 1.5, y + 1.9, z + 1.6);
+  }
+
+  /** A worn sword on the forge with the iron for its next level, then the smithy at dusk. */
+  private void smithy() {
+    server.runOnServer(s -> new Homestead(s).smithy());
+    BlockPos forge =
+        new BlockPos(Homestead.SMITHY + 3, Homestead.FLOOR + 1, Homestead.SMITHY_BACK + 1);
+    run(
+        "gamemode survival @a",
+        "clear @a",
+        "time set 12300",
+        look(forge.getX() + 0.5, forge.getY(), forge.getZ() + 2.5,
+            forge.getX() + 0.5, forge.getY() + 0.8, forge.getZ() + 0.5),
+        "item replace entity @a hotbar.0 with iron_ingot 9",
+        "item replace entity @a hotbar.1 with copper_ingot 14",
+        "item replace entity @a hotbar.2 with bow[damage=120]",
+        "item replace entity @a hotbar.3 with torch 32");
+    settle(40);
+    context.getInput().pressKey(options -> options.keyUse);
+    context.waitTicks(10);
+    server.runOnServer(
+        s ->
+            s.getPlayerList().getPlayers().getFirst().containerMenu.getSlot(0).set(sword()));
+    context.waitTicks(10);
+    shot("17-forge", true, 1919, 420);
+    context.setScreen(() -> null);
+
+    shaders(true);
+    double x = forge.getX() + 0.5;
+    double z = forge.getZ() + 0.5;
+    view("16-smithy", 12500, x - 5.5, forge.getY() + 1.6, z + 8, x + 1.2, forge.getY() + 1.4, z);
+  }
+
+  /** An iron sword worn down to a third. */
+  private static ItemStack sword() {
+    ItemStack sword = new ItemStack(Items.IRON_SWORD);
+    sword.setDamageValue(sword.getMaxDamage() * 2 / 3);
+    return sword;
   }
 
   /** Stepping into a portal in a ring of standing stones with iron, and being turned back. */
