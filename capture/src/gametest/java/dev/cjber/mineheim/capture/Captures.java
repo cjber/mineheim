@@ -25,6 +25,10 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -1106,30 +1110,45 @@ public class Captures implements FabricClientGameTest {
   }
 
   /**
-   * The Meadows altar as the world grows it, in the woods north of the homestead, then Skovhorn
-   * called up beside its stone.
+   * The Meadows altar the world grows nearest the homestead, with the trees around it felled, then
+   * Skovhorn called up beside its stone.
    */
   private void altar() {
-    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2985, 1695, 8, false));
-    run(
-        "place structure mineheim_wilds:meadows_altar %d %d %d"
-            .formatted(site.getX(), site.getY(), site.getZ()));
-    BlockPos stone = server.computeOnServer(s -> offeringStone(s.overworld(), site));
-    double x = stone.getX() + 0.5;
-    int y = stone.getY();
-    double z = stone.getZ() + 0.5;
-    fell(stone.below(), 14);
-    run("kill @e[type=item]");
-    view("21-altar", 12300, x - 9, y + 3.5, z + 13, x, y + 1.5, z);
+    BlockPos altar = server.computeOnServer(s -> nearestAltar(s.overworld()));
+    run("gamemode spectator @a", tp(altar.getX(), altar.getY() + 20, altar.getZ()));
+    settle(40);
+    BlockPos stone = server.computeOnServer(s -> offeringStone(s.overworld(), altar));
+    Direction skull = server.computeOnServer(s -> skull(s.overworld(), stone));
+    // In quarters, under the command's block limit.
+    for (int quarter = 0; quarter < 4; quarter++) {
+      fell(stone.offset(quarter % 2 * 24 - 12, -2, quarter / 2 * 24 - 12), 12);
+    }
+    Vec3 middle = Vec3.atBottomCenterOf(stone);
+    Vec3 front = skull.getOpposite().getUnitVec3();
+    Vec3 side = skull.getClockWise().getUnitVec3();
+    Vec3 eye = middle.add(front.scale(13)).add(side.scale(4));
+    view("21-altar", 12300, eye.x, eye.y + 4, eye.z, middle.x, middle.y + 3.2, middle.z);
 
-    double standX = x + 0.5;
-    double standZ = z + 7;
+    // Beside the way the player looks, whose back would hide it.
+    Vec3 stag = middle.add(front.scale(4.5)).add(side.scale(-2.5));
+    Vec3 stand = middle.add(front.scale(9)).add(side.scale(1.5));
+    Vec3 way = stand.subtract(stag);
     run(
         "gamemode survival @a",
         "clear @a",
-        "summon mineheim_wilds:skovhorn %s %d %s {NoAI:1b,PersistenceRequired:1b,Rotation:[-20f,0f]}"
-            .formatted(x - 1.5, y, z + 1.5),
-        look(standX, top((int) standX, (int) standZ) + 1, standZ, x - 1.5, y + 2, z + 1.5));
+        "summon mineheim_wilds:skovhorn %s %s %s {NoAI:1b,PersistenceRequired:1b,Rotation:[%sf,0f]}"
+            .formatted(
+                stag.x,
+                top((int) Math.floor(stag.x), (int) Math.floor(stag.z)) + 1,
+                stag.z,
+                Math.toDegrees(Math.atan2(way.z, way.x)) - 90),
+        look(
+            stand.x,
+            top((int) Math.floor(stand.x), (int) Math.floor(stand.z)) + 1,
+            stand.z,
+            middle.x,
+            middle.y,
+            middle.z));
     dress();
     run("item replace entity @a hotbar.0 with iron_axe", "item replace entity @a hotbar.1 with bow");
     select(0);
@@ -1141,14 +1160,49 @@ public class Captures implements FabricClientGameTest {
     run("kill @e[type=mineheim_wilds:skovhorn]");
   }
 
+  /** Where the Meadows altar nearest the homestead grows. */
+  private static BlockPos nearestAltar(ServerLevel level) {
+    var altar =
+        level
+            .registryAccess()
+            .lookupOrThrow(Registries.STRUCTURE)
+            .getOrThrow(
+                ResourceKey.create(
+                    Registries.STRUCTURE, Identifier.parse("mineheim_wilds:meadows_altar")));
+    var found =
+        level
+            .getChunkSource()
+            .getGenerator()
+            .findNearestMapStructure(
+                level, HolderSet.direct(altar), new BlockPos(2950, 70, 1800), 20, false);
+    if (found == null) {
+      throw new AssertionError("no Meadows altar near the homestead for seed " + SEED);
+    }
+    System.out.println("altar at " + found.getFirst());
+    return found.getFirst();
+  }
+
   /** The offering stone of the altar grown within a chunk or two of a spot. */
   private static BlockPos offeringStone(ServerLevel level, BlockPos near) {
-    for (BlockPos pos : BlockPos.withinManhattan(near, 40, 24, 40)) {
+    int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, near.getX(), near.getZ());
+    for (BlockPos pos : BlockPos.withinManhattan(near.atY(y), 24, 24, 24)) {
       if (level.getBlockState(pos).getBlock().getDescriptionId().endsWith(".offering_stone")) {
         return pos.immutable();
       }
     }
     throw new AssertionError("no altar was grown near " + near);
+  }
+
+  /** Which way from its offering stone a Meadows altar has its skull. */
+  private static Direction skull(ServerLevel level, BlockPos stone) {
+    for (Direction way : Direction.Plane.HORIZONTAL) {
+      for (int up = 1; up < 6; up++) {
+        if (level.getBlockState(stone.relative(way, 6).above(up)).is(Blocks.BONE_BLOCK)) {
+          return way;
+        }
+      }
+    }
+    throw new AssertionError("no skull at the altar at " + stone);
   }
 
   /** Standing still and facing south, with the stars a wild one has to roll for. */
