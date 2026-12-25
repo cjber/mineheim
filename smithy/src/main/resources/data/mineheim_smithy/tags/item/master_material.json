@@ -1,0 +1,24 @@
+{
+  "values": [
+    {
+      "id": "mineheim_wilds:hard_antler",
+      "required": false
+    },
+    {
+      "id": "mineheim_wilds:heartroot",
+      "required": false
+    },
+    {
+      "id": "mineheim_wilds:bog_eye",
+      "required": false
+    },
+    {
+      "id": "mineheim_wilds:frost_fang",
+      "required": false
+    },
+    {
+      "id": "mineheim_wilds:ember_heart",
+      "required": false
+    }
+  ]
+}

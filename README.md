@@ -161,6 +161,7 @@ Every player needs the same pack version as the server.
 | --- | --- | --- | --- |
 | [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
 | [Mineheim Portals](portals/) | cjber | MIT | Wooden portals that link in pairs by name |
+| [Mineheim Smithy](smithy/) | cjber | MIT | A forge that repairs gear for free and upgrades it to level 4 |
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
 | [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |

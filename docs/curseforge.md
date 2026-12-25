@@ -122,6 +122,7 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 
 - [Mineheim Mead](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Mineheim Portals](https://github.com/cjber/mineheim) by cjber (MIT)
+- [Mineheim Smithy](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
 - [No Ore Through Portals](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Mineheim Islands](https://github.com/cjber/mineheim) by cjber (MIT)

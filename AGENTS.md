@@ -2,8 +2,8 @@
 
 Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
 [packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals,
-`mead/` is Mineheim Mead, `islands/` is Mineheim Islands, `fixes/` is Mineheim Fixes and `portals/` is
-Mineheim Portals (Fabric mods made for it), and `capture/` is a client gametest that takes the gallery
+`mead/` is Mineheim Mead, `islands/` is Mineheim Islands, `fixes/` is Mineheim Fixes, `portals/` is
+Mineheim Portals and `smithy/` is Mineheim Smithy (Fabric mods made for it), and `capture/` is a client gametest that takes the gallery
 screenshots and films the trailer.
 
 ## Commands
@@ -15,11 +15,13 @@ Java 25, Python 3 with Pillow, and packwiz on `PATH` (`go install github.com/pac
 (cd mod && ./gradlew spotlessCheck runGametest)         # the mod's gate: format, compile, gametests
 (cd mead && ./gradlew spotlessCheck runGametest)        # Mineheim Mead's gate: format, compile, gametests
 (cd portals && ./gradlew spotlessCheck runGametest)     # Mineheim Portals' gate: build the mod/ jar first for the metal test
+(cd smithy && ./gradlew spotlessCheck runGametest)      # Mineheim Smithy's gate: format, compile, gametests
 scripts/regional-source.sh                              # build pinned Regional Resources for Islands tests
 (cd islands && ./gradlew spotlessCheck runGametest)     # Mineheim Islands' gate: format, compile, gametests
 (cd fixes && ./gradlew spotlessCheck runGametest)       # Mineheim Fixes' gate: format, compile, gametests
 python3 scripts/mead_art.py                             # redraw Mineheim Mead's textures
 python3 scripts/portal_art.py                           # redraw Mineheim Portals' models and textures
+python3 scripts/smithy_art.py                           # redraw Mineheim Smithy's model and textures
 (cd pack && packwiz refresh)                            # after editing anything in pack/
 scripts/build.sh                                        # build the companion mods, export build/dist/*.mrpack and *-curseforge.zip
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
@@ -61,7 +63,7 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 
 ## Release
 
-Set `version` in `pack/pack.toml` and the `gradle.properties` of `mod/`, `mead/`, `islands/`, `fixes/` and `portals/`, move the Unreleased notes under a dated
+Set `version` in `pack/pack.toml` and the `gradle.properties` of `mod/`, `mead/`, `islands/`, `fixes/`, `portals/` and `smithy/`, move the Unreleased notes under a dated
 heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the packs, attaches
 both to the GitHub release and uploads them to Modrinth (`MODRINTH_TOKEN`, variable
 `MODRINTH_PROJECT_ID`; only while the project is approved, unlisted, private or archived) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).
