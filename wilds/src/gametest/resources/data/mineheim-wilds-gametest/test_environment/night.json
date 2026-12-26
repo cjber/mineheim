@@ -2,6 +2,12 @@
   "type": "minecraft:all_of",
   "definitions": [
     {
+      "type": "minecraft:game_rules",
+      "rules": {
+        "minecraft:advance_time": false
+      }
+    },
+    {
       "type": "minecraft:clock_time",
       "clock": "minecraft:overworld",
       "time": 16000
