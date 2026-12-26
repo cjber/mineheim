@@ -39,7 +39,6 @@ public final class StormGameTest {
   @GameTest(environment = THUNDER, maxTicks = 100)
   public void windShovesOnlyACrewedBoat(GameTestHelper helper) {
     Basin sea = new Basin(helper, 9, 20);
-    sea.storm(1, 1);
     AbstractBoat crewed = sea.boat();
     AbstractBoat empty = sea.boat();
     empty.snapTo(empty.position().add(0, 0, 10));
@@ -48,6 +47,8 @@ public final class StormGameTest {
     sea.begin(helper)
         .thenIdle(10)
         .thenExecute(() -> {
+          // The tests beside this one have changed the weather since.
+          sea.storm(1, 1);
           player.startRiding(crewed, true, false);
           start[0] = crewed.position();
           start[1] = empty.position();
@@ -66,6 +67,8 @@ public final class StormGameTest {
           player.stopRiding();
           crewed.discard();
           empty.discard();
+          // Thunder still heard when the next tests begin would be taken for their usual weather.
+          sea.storm(0, 0);
         })
         .thenSucceed();
   }

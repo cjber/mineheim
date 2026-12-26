@@ -77,8 +77,8 @@ final class Basin {
   boolean isLoaded() {
     for (int x = -6; x <= 5; x++) {
       for (int z = -6; z <= 5; z++) {
-        if (!level.isPositionTickingWithEntitiesLoaded(
-            ChunkPos.pack((middle.getX() >> 4) + x, (middle.getZ() >> 4) + z))) {
+        if (!level.areEntitiesActuallyLoadedAndTicking(
+            new ChunkPos((middle.getX() >> 4) + x, (middle.getZ() >> 4) + z))) {
           LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(50));
           return false;
         }
