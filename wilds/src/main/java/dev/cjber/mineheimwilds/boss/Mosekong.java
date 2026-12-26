@@ -31,7 +31,7 @@ public final class Mosekong extends BossMob {
 
   private static final float SLAM_DAMAGE = 13;
   private static final float BACKHAND_DAMAGE = 9;
-  private static final float LAND_DAMAGE = 12;
+  private static final float LAND_DAMAGE = 11;
   private static final float SPEW_DAMAGE = 4;
   private static final double LEAP_HEIGHT = 8;
 

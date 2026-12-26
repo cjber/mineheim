@@ -27,7 +27,7 @@ public final class Solbrand extends BossMob {
       new Move("plunge", 24, 56, 0, 7, 2, 30, 200, false, SoundEvents.FIRECHARGE_USE, 0.4F);
 
   private static final float SWEEP_DAMAGE = 16;
-  private static final float CLEAVE_DAMAGE = 20;
+  private static final float CLEAVE_DAMAGE = 23;
   private static final float EMBER_DAMAGE = 12;
   private static final float FLAME_DAMAGE = 10;
   private static final int BACK_SWEEP = 14;

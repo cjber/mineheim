@@ -28,15 +28,15 @@ public final class Isgrim extends BossMob {
   static final Move BITE =
       new Move("bite", 15, 28, 0, 3.4, 5, 20, 0, false, VOICE.growlSound().value(), 0.6F);
   static final Move LEAP =
-      new Move("leap", 16, 80, 4.5, 16, 5, 0, 50, true, VOICE.growlSound().value(), 0.45F);
+      new Move("leap", 16, 80, 4.5, 16, 5, 0, 120, true, VOICE.growlSound().value(), 0.45F);
   static final Move BREATH =
       new Move("breath", 20, 68, 0, 7, 3, 26, 180, false, SoundEvents.BREEZE_INHALE, 0.5F);
   static final Move HOWL =
       new Move("howl", 26, 48, 0, 40, 2, 20, 500, true, VOICE.whineSound().value(), 0.45F);
   static final Move LAND = Move.gesture("land", 0, 14, 18, SoundEvents.MACE_SMASH_GROUND, 0.9F);
 
-  private static final float BITE_DAMAGE = 10;
-  private static final float LEAP_DAMAGE = 12;
+  private static final float BITE_DAMAGE = 15;
+  private static final float LEAP_DAMAGE = 18;
   private static final float BREATH_DAMAGE = 4;
   private static final double BREATH_REACH = 8;
   private static final double BREATH_DEGREES = 20;
@@ -56,10 +56,16 @@ public final class Isgrim extends BossMob {
 
   @Override
   protected boolean usable(Move move, LivingEntity target) {
-    if (move == HOWL) {
-      return BossMinion.countOf(this) == 0;
-    }
     return move != LEAP || canLeap(target, LEAP_HEIGHT);
+  }
+
+  /** The wait for the next howl starts when the last wolf has fallen. */
+  @Override
+  protected void customServerAiStep(ServerLevel level) {
+    if (tickCount % 10 == 0 && BossMinion.countOf(this) > 0) {
+      cool(HOWL);
+    }
+    super.customServerAiStep(level);
   }
 
   /** It circles its prey instead of standing still. */
