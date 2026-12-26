@@ -105,7 +105,8 @@ final class Stage {
     boolean loaded = true;
     for (int x = -48; x <= 48; x += 16) {
       for (int z = -48; z <= 48; z += 16) {
-        loaded &= level.isPositionTickingWithEntitiesLoaded(ChunkPos.pack(bed.offset(x, 0, z)));
+        loaded &=
+            level.areEntitiesActuallyLoadedAndTicking(ChunkPos.containing(bed.offset(x, 0, z)));
       }
     }
     if (!loaded) {
