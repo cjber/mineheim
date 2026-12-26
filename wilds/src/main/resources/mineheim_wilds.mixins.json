@@ -3,6 +3,7 @@
 	"package": "dev.cjber.mineheimwilds.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"LeavesBlockMixin",
 		"LivingEntityMixin",
 		"PlayerMixin"
 	],
