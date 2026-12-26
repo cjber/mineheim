@@ -95,7 +95,7 @@ public final class SerpentGameTest {
     int[] warned = {0};
     double[] highest = {-99};
     helper.onEachTick(() -> {
-      if (serpent.isRemoved()) {
+      if (!sea.isLoaded() || serpent.isRemoved()) {
         return;
       }
       player.doTick();
@@ -135,7 +135,7 @@ public final class SerpentGameTest {
     Serpent serpent = serpent(sea, 18, 0);
     int[] rearing = {0};
     helper.onEachTick(() -> {
-      if (serpent.isRemoved()) {
+      if (!sea.isLoaded() || serpent.isRemoved()) {
         return;
       }
       player.doTick();
@@ -185,7 +185,7 @@ public final class SerpentGameTest {
     int[] worn = {0};
     int[] blows = {0};
     helper.onEachTick(() -> {
-      if (serpent.isRemoved()) {
+      if (!sea.isLoaded() || serpent.isRemoved()) {
         return;
       }
       player.doTick();
@@ -216,8 +216,7 @@ public final class SerpentGameTest {
     Basin sea = new Basin(helper, 4, 30);
     ServerPlayer player = sea.player();
     Serpent serpent = still(sea, 0);
-    helper
-        .startSequence()
+    sea.begin(helper)
         .thenIdle(3)
         .thenExecute(() -> {
           helper.assertTrue(serpent.is(Danger.BOSSES), "it is a boss");
@@ -278,8 +277,7 @@ public final class SerpentGameTest {
   public void aSerpentFirstSeenStandingHasItsBodyInTheWater(GameTestHelper helper) {
     Basin sea = new Basin(helper, 11, 30);
     Serpent serpent = still(sea, 6);
-    helper
-        .startSequence()
+    sea.begin(helper)
         .thenIdle(3)
         .thenExecute(() -> {
           SerpentPart[] parts = serpent.parts();
@@ -299,8 +297,7 @@ public final class SerpentGameTest {
     Basin sea = new Basin(helper, 5, 30);
     ServerPlayer player = sea.player();
     Serpent hunter = serpent(sea, 18, 0);
-    helper
-        .startSequence()
+    sea.begin(helper)
         .thenIdle(40)
         .thenExecute(() -> {
           helper.assertTrue(hunter.state() == State.CIRCLE, "it hunts in deep water");
@@ -336,8 +333,7 @@ public final class SerpentGameTest {
     Basin sea = new Basin(helper, 13, 30);
     ServerPlayer player = sea.player();
     Serpent serpent = serpent(sea, 18, 0);
-    helper
-        .startSequence()
+    sea.begin(helper)
         .thenIdle(20)
         .thenExecute(() -> {
           helper.assertTrue(serpent.state() == State.CIRCLE, "it hunts the crew");
@@ -352,9 +348,7 @@ public final class SerpentGameTest {
           helper.assertTrue(serpent.isRemoved(), "the hunt is over");
           sea.load(true);
         })
-        .thenWaitUntil(() ->
-            helper.assertTrue(
-                sea.level.isPositionEntityTicking(sea.middle), "the crew is back at sea"))
+        .thenWaitUntil(() -> helper.assertTrue(sea.isLoaded(), "the crew is back at sea"))
         .thenIdle(5)
         .thenExecute(() ->
             helper.assertTrue(
@@ -371,8 +365,7 @@ public final class SerpentGameTest {
     sea.storm(0, 0);
     ServerPlayer player = sea.player();
     Serpent serpent = serpent(sea, 18, 0);
-    helper
-        .startSequence()
+    sea.begin(helper)
         .thenIdle(12)
         .thenExecute(() -> {
           helper.assertTrue(serpent.state() == State.LEAVE, "it does not hunt by day");
@@ -389,8 +382,7 @@ public final class SerpentGameTest {
     AbstractBoat boat = sea.boat();
     player.startRiding(boat, true, false);
     Serpent serpent = serpent(sea, 14, 0);
-    helper
-        .startSequence()
+    sea.begin(helper)
         .thenIdle(30)
         .thenExecute(() ->
             serpent.hurtServer(sea.level, sea.level.damageSources().playerAttack(player), 999))

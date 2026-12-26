@@ -3,9 +3,12 @@ package dev.cjber.mineheimwilds.gametest;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
@@ -18,6 +21,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -67,6 +71,26 @@ final class Basin {
         level.setChunkForced((middle.getX() >> 4) + x, (middle.getZ() >> 4) + z, loaded);
       }
     }
+  }
+
+  /** Tests tick far faster than chunks load, so this gives them time as well. */
+  boolean isLoaded() {
+    for (int x = -6; x <= 5; x++) {
+      for (int z = -6; z <= 5; z++) {
+        if (!level.isPositionTickingWithEntitiesLoaded(
+            ChunkPos.pack((middle.getX() >> 4) + x, (middle.getZ() >> 4) + z))) {
+          LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(50));
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  GameTestSequence begin(GameTestHelper helper) {
+    return helper
+        .startSequence()
+        .thenWaitUntil(() -> helper.assertTrue(isLoaded(), "the sea is loaded"));
   }
 
   /** Sets the biome of whole chunks from one x to another, both counted from the middle. */

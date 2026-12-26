@@ -45,8 +45,7 @@ public final class StormGameTest {
     empty.snapTo(empty.position().add(0, 0, 10));
     Player player = helper.makeMockPlayer(GameType.SURVIVAL);
     Vec3[] start = new Vec3[2];
-    helper
-        .startSequence()
+    sea.begin(helper)
         .thenIdle(10)
         .thenExecute(() -> {
           player.startRiding(crewed, true, false);
