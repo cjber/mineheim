@@ -23,6 +23,8 @@ scripts/regional-source.sh                              # build pinned Regional 
 python3 scripts/mead_art.py                             # redraw Mineheim Mead's textures
 python3 scripts/portal_art.py                           # redraw Mineheim Portals' models and textures
 python3 scripts/smithy_art.py                           # redraw Mineheim Smithy's model and textures
+python3 scripts/boss_art.py                             # redraw Mineheim Wilds' boss textures and spoils
+python3 scripts/journey_art.py                          # redraw Mineheim Wilds' altar, trophy, rune and pickaxe art
 (cd pack && packwiz refresh)                            # after editing anything in pack/
 scripts/build.sh                                        # build the companion mods, export build/dist/*.mrpack and *-curseforge.zip
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it

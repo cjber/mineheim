@@ -3,6 +3,7 @@ package dev.cjber.mineheimwilds.boss;
 import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.MineheimWilds;
 import dev.cjber.mineheimwilds.Progress;
+import dev.cjber.mineheimwilds.journey.Journey;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -15,7 +16,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
@@ -702,9 +702,7 @@ public abstract class BossMob extends Monster {
 
   private void leaveSpoils(ServerLevel level) {
     leave(level, new ItemStack(boss.spoil(), SPOILS_EACH * crowd()));
-    BuiltInRegistries.ITEM
-        .getOptional(MineheimWilds.id(boss.id() + "_trophy"))
-        .ifPresent(trophy -> leave(level, new ItemStack(trophy)));
+    leave(level, new ItemStack(Journey.trophy(boss)));
   }
 
   private void leave(ServerLevel level, ItemStack stack) {

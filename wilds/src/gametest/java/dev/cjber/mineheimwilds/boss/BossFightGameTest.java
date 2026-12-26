@@ -2,6 +2,7 @@ package dev.cjber.mineheimwilds.boss;
 
 import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.Progress;
+import dev.cjber.mineheimwilds.journey.Journey;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -162,6 +163,11 @@ public class BossFightGameTest {
               .mapToInt(item -> item.getItem().getCount())
               .sum();
       helper.assertValueEqual(spoils, 6, "spoils for two players");
+      long trophies =
+          arena.all(ItemEntity.class).stream()
+              .filter(item -> item.getItem().is(Journey.trophy(Boss.ISGRIM).asItem()))
+              .count();
+      helper.assertValueEqual(trophies, 1L, "trophies");
       helper.assertTrue(
           Progress.get(arena.level.getServer()).defeated(Boss.ISGRIM.tier()),
           "the tier should count as defeated");

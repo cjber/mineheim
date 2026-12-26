@@ -3,7 +3,7 @@
 	"id": "mineheim_wilds",
 	"version": "${version}",
 	"name": "Mineheim Wilds",
-	"description": "Makes the Mineheim world more dangerous the further you go: hostile mobs grow stronger with each tier of biomes, and some carry one or two stars.",
+	"description": "Makes the Mineheim world more dangerous the further you go: mobs grow stronger with each tier of biomes, altars call five bosses, and each boss opens the way to the next tier.",
 	"authors": [
 		"cjber"
 	],
@@ -13,11 +13,11 @@
 	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
-		"client": [
-			"dev.cjber.mineheimwilds.client.MineheimWildsClient"
-		],
 		"main": [
 			"dev.cjber.mineheimwilds.MineheimWilds"
+		],
+		"client": [
+			"dev.cjber.mineheimwilds.client.MineheimWildsClient"
 		]
 	},
 	"mixins": [

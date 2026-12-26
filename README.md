@@ -93,9 +93,25 @@ The further you go, the harder the wilds hit. In the Black Forest hostile mobs h
 
 Two stars in the Black Forest: three times the health and twice the damage of its companion.
 
+## Altars and bosses
+
+Every tier has a boss, and an altar to call it from: a ring of standing stones out in that tier's land. Craft a carved rune from stone and flint and use it, and it flies towards the next altar you need. The offering stone tells you what it wants. Lay that on it and the boss comes: Skovhorn the Old Stag in the Meadows, Rotvid the Rootfather in the Black Forest, Mosekong the Bog King in the Swamp, Isgrim the Great Wolf in the Mountains and Solbrand the Ember Giant in the Plains.
+
+![An altar of standing stones in the Meadows at dusk, the offering stone at its middle, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-21-altar.png)
+
+An altar in the Meadows, its offering stone waiting.
+
+Each boss shows an attack before it lands, so you have time to block, dodge or step back. It gets tougher when more players join the fight, never breaks blocks, and can be called again. What it drops makes the pickaxe for the next metal.
+
+![Skovhorn the Old Stag beside the altar that called it, at dusk, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-20-skovhorn.png)
+
+Skovhorn, the Old Stag, the first of the five.
+
+Every boss also leaves a trophy. Hang it on a wall and use it to take that boss's power, then press B to call on it for five minutes. It needs 20 minutes of rest afterwards, and you hold one power at a time. The stag's makes you tire far slower; the wolf's keeps you from freezing.
+
 ## Ores by biome
 
-Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore.
+Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore. Each metal also needs the right pickaxe. Stone still mines coal, the Antler Pickaxe opens copper, the Rooted Pickaxe iron, the Bog Iron Pickaxe gold and emerald, and the Frost Pickaxe diamond, redstone and lapis. Each is made with what the boss of the tier before drops.
 
 ![Copper ore in a taiga cave, lit by a torch](docs/screenshots/mineheim-13-copper-ore.png)
 
@@ -190,7 +206,7 @@ Every player needs the same pack version as the server.
 | [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
 | [Mineheim Portals](portals/) | cjber | MIT | Wooden portals that link in pairs by name |
 | [Mineheim Smithy](smithy/) | cjber | MIT | A forge that repairs gear for free and upgrades it to level 4 |
-| [Mineheim Wilds](wilds/) | cjber | MIT | Hostile mobs grow stronger tier by tier, and some carry stars |
+| [Mineheim Wilds](wilds/) | cjber | MIT | Mobs that grow stronger tier by tier, five bosses with their altars, tier pickaxes and boss powers |
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
 | [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |

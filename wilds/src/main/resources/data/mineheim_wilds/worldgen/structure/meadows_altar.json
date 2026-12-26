@@ -1,0 +1,8 @@
+{
+  "type": "mineheim_wilds:altar",
+  "biomes": "#mineheim_wilds:tier/meadows",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "tier": "meadows"
+}

@@ -10,7 +10,11 @@
 			"dev.cjber.mineheimwilds.gametest.DangerGameTest",
 			"dev.cjber.mineheimwilds.gametest.ProgressGameTest",
 			"dev.cjber.mineheimwilds.boss.BossMovesGameTest",
-			"dev.cjber.mineheimwilds.boss.BossFightGameTest"
+			"dev.cjber.mineheimwilds.boss.BossFightGameTest",
+			"dev.cjber.mineheimwilds.journey.OreGameTest",
+			"dev.cjber.mineheimwilds.journey.OfferingGameTest",
+			"dev.cjber.mineheimwilds.journey.PowerGameTest",
+			"dev.cjber.mineheimwilds.journey.AltarGameTest"
 		]
 	}
 }

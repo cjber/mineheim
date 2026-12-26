@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "minecraft:copper_pickaxe",
+  "addition": "mineheim_wilds:heartroot",
+  "result": {
+    "id": "mineheim_wilds:rooted_pickaxe"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:smithing_transform",
+  "base": "mineheim_wilds:bog_iron_pickaxe",
+  "addition": "mineheim_wilds:frost_fang",
+  "result": {
+    "id": "mineheim_wilds:frost_pickaxe"
+  }
+}

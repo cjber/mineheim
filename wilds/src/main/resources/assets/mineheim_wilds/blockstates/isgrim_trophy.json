@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"mineheim_wilds:block/isgrim_trophy"},"facing=east":{"model":"mineheim_wilds:block/isgrim_trophy","y":90},"facing=south":{"model":"mineheim_wilds:block/isgrim_trophy","y":180},"facing=west":{"model":"mineheim_wilds:block/isgrim_trophy","y":270}}}
