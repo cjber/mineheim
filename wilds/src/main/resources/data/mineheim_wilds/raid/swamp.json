@@ -17,7 +17,7 @@
 					"weight": 3
 				},
 				{
-					"type": "minecraft:slime",
+					"type": "minecraft:bogged",
 					"weight": 1
 				}
 			]
@@ -32,10 +32,6 @@
 				{
 					"type": "minecraft:bogged",
 					"weight": 2
-				},
-				{
-					"type": "minecraft:slime",
-					"weight": 1
 				}
 			]
 		},

@@ -123,7 +123,7 @@ public final class Raids extends SavedData {
       return false;
     }
     float side = level.getRandom().nextFloat() * (float) (Math.PI * 2);
-    BlockPos muster = Muster.find(level, players, side).orElse(null);
+    BlockPos muster = Muster.find(level, players, side, Muster.REACH).orElse(null);
     if (muster == null) {
       return false;
     }

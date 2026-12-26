@@ -34,7 +34,7 @@
 					"weight": 2
 				},
 				{
-					"type": "minecraft:magma_cube",
+					"type": "minecraft:pillager",
 					"weight": 1
 				}
 			]
@@ -51,7 +51,7 @@
 					"weight": 2
 				},
 				{
-					"type": "minecraft:magma_cube",
+					"type": "minecraft:pillager",
 					"weight": 1
 				},
 				{

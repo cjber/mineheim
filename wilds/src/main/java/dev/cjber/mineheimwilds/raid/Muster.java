@@ -26,12 +26,19 @@ final class Muster {
 
   private static final int TRIES = 80;
   private static final int PATHS = 12;
-  private static final int REACH = 16;
+
+  /** A wave may gather where the way ends this close to a player. */
+  static final int REACH = 16;
 
   private Muster() {}
 
-  /** A place 24 to 40 blocks from one of the players and no nearer to any other. */
-  static Optional<BlockPos> find(ServerLevel level, List<ServerPlayer> players, float angle) {
+  /**
+   * A place 24 to 40 blocks from one of the players and no nearer to any other.
+   *
+   * @param reach how far from a player the way may end
+   */
+  static Optional<BlockPos> find(
+      ServerLevel level, List<ServerPlayer> players, float angle, int reach) {
     RandomSource random = level.getRandom();
     List<BlockPos> hidden = new ArrayList<>();
     List<BlockPos> behind = new ArrayList<>();
@@ -63,7 +70,10 @@ final class Muster {
     }
     hidden.addAll(behind);
     hidden.addAll(seen);
-    return hidden.stream().limit(PATHS).filter(spot -> leads(level, spot, players)).findFirst();
+    return hidden.stream()
+        .limit(PATHS)
+        .filter(spot -> leads(level, spot, players, reach))
+        .findFirst();
   }
 
   /** A place for one of the wave beside the others. */
@@ -112,7 +122,8 @@ final class Muster {
     return player.getViewVector(1).dot(spot.subtract(player.getEyePosition()).normalize()) > 0.3;
   }
 
-  private static boolean leads(ServerLevel level, BlockPos spot, List<ServerPlayer> players) {
+  private static boolean leads(
+      ServerLevel level, BlockPos spot, List<ServerPlayer> players, int reach) {
     Zombie scout = EntityType.ZOMBIE.create(level, EntitySpawnReason.EVENT);
     if (scout == null) {
       return false;
@@ -126,7 +137,7 @@ final class Muster {
     return players.stream()
         .anyMatch(player -> {
           Path path = scout.getNavigation().createPath(player, 1);
-          return path != null && (path.canReach() || path.getDistToTarget() <= REACH);
+          return path != null && (path.canReach() || path.getDistToTarget() <= reach);
         });
   }
 }

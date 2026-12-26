@@ -4,8 +4,10 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.cjber.mineheimwilds.MineheimWilds;
 import dev.cjber.mineheimwilds.Tier;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -28,6 +30,7 @@ import net.minecraft.world.BossEvent.BossBarColor;
 import net.minecraft.world.BossEvent.BossBarOverlay;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
@@ -50,6 +53,12 @@ final class Raid {
 
   /** Raiders still alive after this long are easy to find. */
   static final int STRAGGLING = 1200;
+
+  /**
+   * A raider that gets nowhere for this long, and does not see its foe, is stuck. A wooden door
+   * takes less than half of it, so nobody breaking one or waiting behind them is.
+   */
+  static final int STUCK = 600;
 
   private static final int DAY = 24000;
   private static final int MOST_PLAYERS_COUNTED = 5;
@@ -97,7 +106,11 @@ final class Raid {
 
   private int deserted;
   private Set<UUID> missing = Set.of();
+  private final Map<UUID, Halt> halts = new HashMap<>();
   private final ServerBossEvent bar;
+
+  /** Where a raider was, at which age of the wave, when it last got on or saw its foe. */
+  private record Halt(Vec3 at, int since) {}
 
   Raid(Tier tier, BlockPos home, long started, float angle) {
     this(UUID.randomUUID(), tier, home, started, angle, 0, 0, WARNING, 0, 0, List.of());
@@ -210,7 +223,7 @@ final class Raid {
   }
 
   private boolean callWave(ServerLevel level, RaidKind kind, List<ServerPlayer> living) {
-    BlockPos muster = Muster.find(level, living, angle).orElse(null);
+    BlockPos muster = Muster.find(level, living, angle, Muster.REACH).orElse(null);
     if (muster == null) {
       return false;
     }
@@ -231,6 +244,7 @@ final class Raid {
         RaidMobs.giveBanner(mob, kind.banner(), wave == kind.waves().size());
       }
     }
+    halts.clear();
     waveSize = raiders.size();
     pause = 0;
     age = 0;
@@ -260,10 +274,13 @@ final class Raid {
   private void gather(ServerLevel level, List<ServerPlayer> living) {
     int farthest = age < STRAGGLING ? Muster.FARTHEST + 8 : Muster.NEAREST;
     for (UUID raider : raiders) {
-      if (level.getEntity(raider) instanceof Mob mob
-          && living.stream().noneMatch(player -> player.closerThan(mob, farthest))) {
-        Muster.find(level, living, level.getRandom().nextFloat() * (float) (Math.PI * 2))
-            .ifPresent(spot -> mob.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5));
+      if (level.getEntity(raider) instanceof Mob mob) {
+        if (living.stream().noneMatch(player -> player.closerThan(mob, farthest))) {
+          bringBack(level, living, mob, Muster.REACH);
+        } else if (stuck(mob)) {
+          // Only to where the whole way is open. At a home without one it waits outside.
+          bringBack(level, living, mob, 0);
+        }
       }
     }
     // After a restart the raiders arrive a little later than the raid.
@@ -273,6 +290,30 @@ final class Raid {
             .collect(Collectors.toSet());
     raiders.removeIf(raider -> now.contains(raider) && missing.contains(raider));
     missing = now;
+  }
+
+  private boolean stuck(Mob mob) {
+    Halt halt = halts.get(mob.getUUID());
+    LivingEntity target = mob.getTarget();
+    boolean halted =
+        halt != null
+            && mob.position().closerThan(halt.at, 4)
+            && (target == null || !mob.hasLineOfSight(target));
+    if (halted && age - halt.since < STUCK) {
+      return false;
+    }
+    halts.put(mob.getUUID(), new Halt(mob.position(), age));
+    return halted;
+  }
+
+  private static void bringBack(ServerLevel level, List<ServerPlayer> living, Mob mob, int reach) {
+    float angle = level.getRandom().nextFloat() * (float) (Math.PI * 2);
+    Muster.find(level, living, angle, reach)
+        .ifPresent(spot -> {
+          mob.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+          // The way may lead to another player than the one it was after.
+          mob.setTarget(null);
+        });
   }
 
   private void win(ServerLevel level, List<ServerPlayer> living) {
