@@ -201,12 +201,12 @@ public final class PowerGameTest {
     helper.succeed();
   }
 
-  @GameTest(environment = "mineheim_wilds_test:night")
+  @GameTest(environment = "mineheim_wilds_test:night", maxTicks = 40)
   public void theGreatWolfNeverFreezesAndRunsAtNight(GameTestHelper helper) {
     wolf(helper, 1.2);
   }
 
-  @GameTest(environment = "mineheim_wilds_test:day")
+  @GameTest(environment = "mineheim_wilds_test:day", maxTicks = 40)
   public void theGreatWolfRunsNoFasterByDay(GameTestHelper helper) {
     wolf(helper, 1);
   }
@@ -218,8 +218,9 @@ public final class PowerGameTest {
     helper.assertTrue(player.canFreeze(), "anyone freezes without the power");
     player.setTicksFrozen(100);
     Powers.call(player);
+    // The sky may still be that of the test before, until the power next looks at it.
     helper.runAfterDelay(
-        5,
+        Powers.REFRESH_TICKS + 1,
         () -> {
           helper.assertFalse(player.canFreeze(), "the power keeps the cold out");
           helper.assertValueEqual(player.getTicksFrozen(), 0, "ticks frozen");
