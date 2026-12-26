@@ -16,10 +16,19 @@
 		"ProjectileMixin",
 		"ServerLevelAccessor",
 		"StructureCheckAccessor",
-		"TurtleEggBlockMixin"
+		"TurtleEggBlockMixin",
+		"PlayerMixin",
+		"sea.AbstractBoatMixin",
+		"sea.EntityAccessor",
+		"sea.EntityMixin",
+		"sea.LevelMixin",
+		"sea.PlayerAttackMixin",
+		"sea.ServerLevelMixin"
 	],
 	"client": [
-		"EntityRendererMixin"
+		"EntityRendererMixin",
+		"sea.AtmosphericFogMixin",
+		"sea.IrisViewMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

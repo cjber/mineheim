@@ -196,6 +196,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("island")) {
       island();
     }
+    if (scene("serpent")) {
+      serpent();
+    }
     if (scene("ore")) {
       ore();
     }
@@ -336,6 +339,72 @@ public class Captures implements FabricClientGameTest {
             }
           }
         });
+  }
+
+  /** A sea serpent risen beside a cog on the deep water west of the homestead, stopped mid-hunt. */
+  private void serpent() {
+    double x = 2822.5;
+    double z = 1815.5;
+    run(
+        "gamemode spectator @a",
+        "time set 16500",
+        "weather clear",
+        tp(x, 66, z),
+        "effect give @a resistance infinite 255 true");
+    settle(40);
+    run(
+        "kill @e[type=!player]",
+        "summon shippy-ships:spruce_cog %s 63 %s {Tags:[ship],Rotation:[0f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}"
+            .formatted(x, z),
+        "gamemode survival @a");
+    context.waitTicks(20);
+    run(
+        "ride @p mount @e[tag=ship,limit=1]",
+        "summon mineheim_wilds:serpent %s 52 %s {Tags:[serpent]}".formatted(x + 14, z));
+    risen();
+    server.runOnServer(s -> s.tickRateManager().setFrozen(true));
+    Vec3 ship = server.computeOnServer(s -> tagged(s.overworld(), "ship").position());
+    Vec3 head = server.computeOnServer(s -> tagged(s.overworld(), "serpent").position());
+    Vec3 out = head.subtract(ship).multiply(1, 0, 1).normalize();
+    Vec3 across = new Vec3(-out.z, 0, out.x);
+    run("ride @p dismount");
+    float yaw = (float) Math.toDegrees(Math.atan2(-out.x, out.z));
+    server.runOnServer(
+        s -> {
+          Homestead homestead = new Homestead(s);
+          homestead.raider(ship.x, ship.y + 2.1, ship.z + 1.6, yaw, "iron", "iron_axe");
+          homestead.raider(ship.x, ship.y + 2.1, ship.z - 1.6, yaw, "chainmail", "bow");
+        });
+    Vec3 eye = ship.add(out.scale(-10)).add(across.scale(9));
+    Vec3 at = ship.lerp(head, 0.5);
+    // The low sun is behind the camera, whichever side the serpent rose on.
+    view("23-serpent", out.x > 0 ? 12550 : 23450, eye.x, ship.y + 4, eye.z, at.x, ship.y + 3.2, at.z);
+    server.runOnServer(s -> s.tickRateManager().setFrozen(false));
+    run("kill @e[type=!player]", "effect clear @a");
+  }
+
+  /** Waits until the serpent stands still over the water, its head held high. */
+  private void risen() {
+    double last = 0;
+    int still = 0;
+    for (int waited = 0; still < 10; waited++) {
+      if (waited == 1200) {
+        throw new AssertionError("the serpent did not rise beside the cog");
+      }
+      context.waitTicks(1);
+      double y = server.computeOnServer(s -> tagged(s.overworld(), "serpent").getY());
+      still = y > Homestead.DECK && Math.abs(y - last) < 0.05 ? still + 1 : 0;
+      last = y;
+    }
+  }
+
+  private static Entity tagged(ServerLevel level, String tag) {
+    for (Entity entity : level.getAllEntities()) {
+      if (entity.entityTags().contains(tag)) {
+        return entity;
+      }
+    }
+    throw new AssertionError("nothing tagged " + tag);
   }
 
   /**

@@ -8,6 +8,7 @@
 		"mineheim_wilds:mosekong",
 		"mineheim_wilds:isgrim",
 		"mineheim_wilds:solbrand",
+		"mineheim_wilds:serpent",
 		{
 			"id": "graveyard:lich",
 			"required": false

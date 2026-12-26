@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_serpent_meat": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mineheim_wilds:serpent_meat"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "mineheim_wilds:cooked_serpent_meat",
+      "mineheim_wilds:cooked_serpent_meat_from_smoking",
+      "mineheim_wilds:cooked_serpent_meat_from_campfire_cooking"
+    ]
+  }
+}

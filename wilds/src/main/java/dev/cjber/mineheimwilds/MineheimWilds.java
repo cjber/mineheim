@@ -3,6 +3,7 @@ package dev.cjber.mineheimwilds;
 import dev.cjber.mineheimwilds.boss.Bosses;
 import dev.cjber.mineheimwilds.journey.Journey;
 import dev.cjber.mineheimwilds.raid.Raids;
+import dev.cjber.mineheimwilds.sea.Sea;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 
@@ -20,5 +21,6 @@ public final class MineheimWilds implements ModInitializer {
     Bosses.register();
     Journey.register();
     Raids.register();
+    Sea.register();
   }
 }

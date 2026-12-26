@@ -82,6 +82,18 @@ Every new world is an archipelago of islands a few hundred to a couple of thousa
 
 Two islands across open sea, seen from above with the cog under sail between them.
 
+## Danger at sea
+
+Deep water is not safe after dark. At night, and more often in a thunderstorm, a sea serpent may come for your boat. It circles, rises beside the hull and rears back before it strikes, so you have time to raise a shield: a blocked strike leaves it dazed. It never damages the ship, and it gives up near the shallows or at daybreak.
+
+![A sea serpent rearing out of the water over a cog and its crew, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-23-serpent.png)
+
+A serpent alongside, and a crew standing to meet it.
+
+Kill it and its meat and scales are thrown towards your deck. The cooked meat is a strong meal, and five scales, a plank and an iron ingot make a shield that lasts far longer than a plain one.
+
+Storms are rougher out at sea too: fog closes in, spray blows across the deck and the wind pushes your boat along.
+
 ## Danger by tier
 
 The further you go, the harder the wilds hit. In the Black Forest hostile mobs have a quarter more health than in the Meadows; by the Plains they have twice as much and deal 60% more damage. Some carry one or two stars, shown beside their name when you look at them. A starred mob is bigger, takes two or three times the punishment, hits harder and drops more. Mobs from spawners never have stars.

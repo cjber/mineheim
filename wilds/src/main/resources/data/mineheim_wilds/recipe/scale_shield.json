@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SIS",
+    "SWS",
+    " S "
+  ],
+  "key": {
+    "S": "mineheim_wilds:serpent_scale",
+    "I": "minecraft:iron_ingot",
+    "W": "#minecraft:planks"
+  },
+  "result": {
+    "id": "mineheim_wilds:scale_shield",
+    "count": 1
+  }
+}
