@@ -201,12 +201,12 @@ public final class PowerGameTest {
     helper.succeed();
   }
 
-  @GameTest(environment = "mineheim_wilds_test:night", maxTicks = 40)
+  @GameTest(environment = "mineheim_wilds_test:night")
   public void theGreatWolfNeverFreezesAndRunsAtNight(GameTestHelper helper) {
     wolf(helper, 1.2);
   }
 
-  @GameTest(environment = "mineheim_wilds_test:day", maxTicks = 40)
+  @GameTest(environment = "mineheim_wilds_test:day")
   public void theGreatWolfRunsNoFasterByDay(GameTestHelper helper) {
     wolf(helper, 1);
   }
@@ -217,10 +217,11 @@ public final class PowerGameTest {
     use(helper, player, Boss.ISGRIM);
     helper.assertTrue(player.canFreeze(), "anyone freezes without the power");
     player.setTicksFrozen(100);
+    // The clock was set for this test, but the sky is that of the one before until the next tick.
+    helper.getLevel().updateSkyBrightness();
     Powers.call(player);
-    // The sky may still be that of the test before, until the power next looks at it.
     helper.runAfterDelay(
-        Powers.REFRESH_TICKS + 1,
+        5,
         () -> {
           helper.assertFalse(player.canFreeze(), "the power keeps the cold out");
           helper.assertValueEqual(player.getTicksFrozen(), 0, "ticks frozen");

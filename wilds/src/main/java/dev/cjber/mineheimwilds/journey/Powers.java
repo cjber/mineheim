@@ -50,7 +50,7 @@ public final class Powers {
   static final float MOSEKONG_DAMAGE = 0.5F;
 
   /** How often the attributes are brought in line, for a relog and for nightfall. */
-  static final int REFRESH_TICKS = 20;
+  private static final int REFRESH_TICKS = 20;
 
   private record Change(
       Boss boss, Identifier attribute, double amount, Operation operation, boolean nightOnly) {
