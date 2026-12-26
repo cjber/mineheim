@@ -28,7 +28,7 @@ public final class Rotvid extends BossMob {
 
   private static final float SWIPE_DAMAGE = 8;
   private static final float SLAM_DAMAGE = 11;
-  private static final float ROOT_DAMAGE = 8;
+  private static final float ROOT_DAMAGE = 6;
   private static final int MOST_SAPLINGS = 4;
 
   public Rotvid(EntityType<Rotvid> type, Level level) {

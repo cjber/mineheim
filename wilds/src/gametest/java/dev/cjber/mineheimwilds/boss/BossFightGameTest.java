@@ -109,6 +109,40 @@ public class BossFightGameTest {
   }
 
   @GameTest
+  public void theNextPackIsLongInComing(GameTestHelper helper) {
+    try (Arena arena = new Arena(helper)) {
+      BossMob boss = arena.boss(Boss.ISGRIM);
+      Vec3 spot = arena.at(0, 0, 0);
+      ServerPlayer player = arena.player(spot);
+      boss.setTarget(player);
+      boss.begin(Isgrim.HOWL);
+      hold(arena, player, spot, Isgrim.HOWL.cooldown() + 100);
+      List<BossMinion> wolves = arena.all(BossMinion.class);
+      helper.assertValueEqual(wolves.size(), 2, "wolves");
+      wolves.forEach(Entity::discard);
+      for (int tick = 1; tick < Isgrim.HOWL.cooldown() - 10; tick++) {
+        hold(arena, player, spot, 1);
+        helper.assertTrue(
+            boss.move() != Isgrim.HOWL, "it howls " + tick + " ticks after its last wolf fell");
+      }
+      for (int tick = 0; tick < 2400 && boss.move() != Isgrim.HOWL; tick++) {
+        hold(arena, player, spot, 1);
+      }
+      helper.assertTrue(boss.move() == Isgrim.HOWL, "it never howls again");
+    }
+    helper.succeed();
+  }
+
+  /** The player stands their ground, whatever hits them. */
+  private static void hold(Arena arena, ServerPlayer player, Vec3 spot, int ticks) {
+    for (int i = 0; i < ticks; i++) {
+      arena.tick();
+      player.setHealth(player.getMaxHealth());
+      player.snapTo(spot);
+    }
+  }
+
+  @GameTest
   public void eachFighterGetsThreeSpoils(GameTestHelper helper) {
     // The test world is saved between runs, so start with no boss defeated, and put it back after.
     var saved = helper.getLevel().getServer().overworld().getDataStorage();

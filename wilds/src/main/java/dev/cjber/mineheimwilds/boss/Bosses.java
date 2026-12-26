@@ -98,10 +98,10 @@ public final class Bosses {
 
   public static void register() {
     attributes(SKOVHORN, 350, 0.28, 1);
-    attributes(ROTVID, 420, 0.2, 2);
-    attributes(MOSEKONG, 560, 0.24, 2);
-    attributes(ISGRIM, 680, 0.34, 1);
-    attributes(SOLBRAND, 900, 0.23, 2);
+    attributes(ROTVID, 320, 0.2, 2);
+    attributes(MOSEKONG, 360, 0.24, 2);
+    attributes(ISGRIM, 360, 0.34, 1);
+    attributes(SOLBRAND, 450, 0.23, 2);
     minionAttributes(SAPLING, 8, 0.27);
     minionAttributes(WINTER_WOLF, 12, 0.32);
 
