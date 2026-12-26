@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "LSL",
+    "SSS"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "#minecraft:logs",
+    "S": "#minecraft:stone_crafting_materials"
+  },
+  "result": {
+    "id": "mineheim_smithy:forge",
+    "count": 1
+  }
+}

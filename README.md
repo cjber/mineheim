@@ -85,6 +85,18 @@ Each biome belongs to one tier, and its ores generate only there: coal in Meadow
 
 Copper ore in a taiga cave, lit by a torch, the first metal tier.
 
+## Repair and upgrade gear
+
+Build a smith's forge from copper, logs and stone. It repairs anything that wears out, for free. Weapons, tools, armour and shields also go up to level 4. Every level costs more of what the item is made of, and gives more damage or armour and more durability. A level 4 item has 75% more durability, and 24% more attack damage or 1.5 more armour. The anvil still enchants and renames.
+
+![An open-fronted smithy beside the longhouse at dusk, its forge lit under the flue, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-16-smithy.png)
+
+A smithy by the longhouse, the forge under its flue.
+
+![A worn iron sword on the forge, the iron for its next level, and what the upgrade gives](docs/screenshots/mineheim-17-forge.png)
+
+A worn iron sword on the forge: what the next level gives, and the iron it costs.
+
 ## Skills
 
 Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress. A transfer between skills keeps half the points, and the screen shows what it will take and give before you press Transfer. If Bottle XP is not available, it says what is missing.
@@ -161,6 +173,7 @@ Every player needs the same pack version as the server.
 | --- | --- | --- | --- |
 | [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
 | [Mineheim Portals](portals/) | cjber | MIT | Wooden portals that link in pairs by name |
+| [Mineheim Smithy](smithy/) | cjber | MIT | A forge that repairs gear for free and upgrades it to level 4 |
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
 | [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |
@@ -205,13 +218,13 @@ Sodium is held at 0.9.2, because newer versions do not start with the bundled Ir
 The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the seven mods made for Mineheim, which ship inside the pack until they are
+official download, except the eight mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the seven Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+builds the eight Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
 `build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.

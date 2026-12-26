@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "mineheim_smithy",
+	"version": "${version}",
+	"name": "Mineheim Smithy",
+	"description": "A smith's forge that repairs anything that wears out for free and upgrades weapons, tools, armour and shields to level 4 for more damage, armour and durability.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"sources": "https://github.com/cjber/mineheim"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.mineheimsmithy.MineheimSmithy"
+		],
+		"client": [
+			"dev.cjber.mineheimsmithy.client.MineheimSmithyClient"
+		]
+	},
+	"mixins": [
+		"mineheim_smithy.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

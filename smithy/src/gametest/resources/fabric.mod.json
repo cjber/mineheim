@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "mineheim-smithy-gametest",
+  "version": "1.0.0",
+  "name": "Mineheim Smithy game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "dev.cjber.mineheimsmithy.gametest.ForgeGameTest",
+      "dev.cjber.mineheimsmithy.gametest.ItemLevelGameTest"
+    ]
+  }
+}

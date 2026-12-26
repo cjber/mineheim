@@ -82,6 +82,18 @@ Each biome belongs to one tier, and its ores generate only there: coal in Meadow
 
 Copper ore in a taiga cave, lit by a torch, the first metal tier.
 
+## Repair and upgrade gear
+
+Build a smith's forge from copper, logs and stone. It repairs anything that wears out, for free. Weapons, tools, armour and shields also go up to level 4. Every level costs more of what the item is made of, and gives more damage or armour and more durability. A level 4 item has 75% more durability, and 24% more attack damage or 1.5 more armour. The anvil still enchants and renames.
+
+![An open-fronted smithy beside the longhouse at dusk, its forge lit under the flue, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-16-smithy.png)
+
+A smithy by the longhouse, the forge under its flue.
+
+![A worn iron sword on the forge, the iron for its next level, and what the upgrade gives](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-17-forge.png)
+
+A worn iron sword on the forge: what the next level gives, and the iron it costs.
+
 ## Skills
 
 Walking, mining, fighting, swimming, fishing and more level up as you use them, each giving small bonuses. Dying costs 5% of every skill's progress. A transfer between skills keeps half the points, and the screen shows what it will take and give before you press Transfer. If Bottle XP is not available, it says what is missing.
@@ -122,6 +134,7 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 
 - [Mineheim Mead](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Mineheim Portals](https://github.com/cjber/mineheim) by cjber (MIT)
+- [Mineheim Smithy](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) by cjber (MIT)
 - [No Ore Through Portals](https://github.com/cjber/mineheim) by cjber (MIT)
 - [Mineheim Islands](https://github.com/cjber/mineheim) by cjber (MIT)
