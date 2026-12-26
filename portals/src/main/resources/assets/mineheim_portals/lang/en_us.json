@@ -1,0 +1,12 @@
+{
+  "block.mineheim_portals.wooden_portal": "Wooden Portal",
+  "item.mineheim_portals.wooden_portal": "Wooden Portal",
+  "message.mineheim_portals.linked": "Linked with the other \"%s\"",
+  "message.mineheim_portals.linked_unnamed": "Linked with the other unnamed portal",
+  "message.mineheim_portals.build_another": "Build another portal named \"%s\" to link this one",
+  "message.mineheim_portals.build_another_unnamed": "Name it, or build another unnamed portal to link this one",
+  "message.mineheim_portals.already_linked": "Two portals are already linked as \"%s\"",
+  "message.mineheim_portals.already_linked_unnamed": "Two unnamed portals are already linked",
+  "screen.mineheim_portals.title": "Name this portal",
+  "screen.mineheim_portals.hint": "Two portals with the same name link up."
+}

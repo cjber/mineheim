@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "mineheim_portals",
+	"version": "${version}",
+	"name": "Mineheim Portals",
+	"description": "Build a wooden portal, name it, and build another with the same name to link them across dimensions.",
+	"authors": [
+		"cjber"
+	],
+	"contact": {
+		"sources": "https://github.com/cjber/mineheim"
+	},
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"dev.cjber.mineheimportals.MineheimPortals"
+		],
+		"client": [
+			"dev.cjber.mineheimportals.MineheimPortalsClient"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.1.2",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

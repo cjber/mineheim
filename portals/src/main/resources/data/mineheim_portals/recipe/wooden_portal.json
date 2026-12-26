@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LEL",
+    "L L",
+    "L L"
+  ],
+  "key": {
+    "L": "#minecraft:logs",
+    "E": "minecraft:ender_pearl"
+  },
+  "result": {
+    "id": "mineheim_portals:wooden_portal",
+    "count": 1
+  }
+}

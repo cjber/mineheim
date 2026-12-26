@@ -292,7 +292,7 @@ public final class Film {
         BlockPos site = captures.ring();
         double cx = site.getX() + 0.5;
         double cy = site.getY() + 2.6;
-        double cz = site.getZ() + 1;
+        double cz = site.getZ() + 0.5;
         double eye = site.getY() + 5.2;
         film(shot, 12300, 55, 192,
             t -> {

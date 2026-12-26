@@ -2,7 +2,7 @@
 
 A Valheim-style survival modpack for Minecraft 26.1.2 on Fabric: an island world with ores tied to
 biome tiers, timed food buffs instead of hunger, stamina, comfort and Rested, sailing, skills, mead to
-brew, and no metal through portals.
+brew, and wooden portals that carry you but not your metal.
 
 [![CI](https://github.com/cjber/mineheim/actions/workflows/ci.yml/badge.svg)](https://github.com/cjber/mineheim/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/cjber/mineheim?label=release)](https://github.com/cjber/mineheim/releases/latest)
@@ -41,11 +41,19 @@ Mineheim Mead adds the mead fermenter, built from planks and iron. Fill it with 
 
 Healing, swiftness and warding mead ready to collect by the longhouse wall, and a fourth fermenter still working.
 
-## Metal stays in its world
+## Wooden portals
 
-Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot go through a portal. Leave them in a chest before you step through.
+Craft two wooden portals from logs and an ender pearl each, and give them the same name. Step into one and you come out of the other, however far apart they stand. A lit portal is linked; a dark one is still waiting for its partner.
 
-![Iron is stopped at a portal among standing stones in the woods](docs/screenshots/mineheim-5-portal.png)
+![A linked wooden portal by the longhouse door at dusk, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-15-portals.png)
+
+A linked portal at home, its name on the beam.
+
+## Metal goes by ship
+
+Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot go through any portal, wooden or Nether. Leave them in a chest before you step through, and bring them home by ship.
+
+![Iron is stopped at a wooden portal among standing stones in the woods](docs/screenshots/mineheim-5-portal.png)
 
 Carrying iron into a portal stops you at the edge.
 
@@ -152,6 +160,7 @@ Every player needs the same pack version as the server.
 | Mod | Author | Licence | What it does here |
 | --- | --- | --- | --- |
 | [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
+| [Mineheim Portals](portals/) | cjber | MIT | Wooden portals that link in pairs by name |
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
 | [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |
@@ -196,20 +205,20 @@ Sodium is held at 0.9.2, because newer versions do not start with the bundled Ir
 The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the six mods made for Mineheim, which ship inside the pack until they are
+official download, except the seven mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the six Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+builds the seven Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
 `build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 
 ## Licence
 
-The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead and Mineheim Fixes are under the MIT licence. Each mod keeps its own
+The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Portals and Mineheim Fixes are under the MIT licence. Each mod keeps its own
 licence, listed above.
 
 ## Support

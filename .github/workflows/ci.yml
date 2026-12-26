@@ -39,9 +39,12 @@ jobs:
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Check and test No Ore Through Portals
         working-directory: mod
-        run: ./gradlew --console=plain spotlessCheck runGametest
+        run: ./gradlew --console=plain spotlessCheck runGametest jar
       - name: Check and test Mineheim Mead
         working-directory: mead
+        run: ./gradlew --console=plain spotlessCheck runGametest
+      - name: Check and test Mineheim Portals
+        working-directory: portals
         run: ./gradlew --console=plain spotlessCheck runGametest
       - name: Build Regional Resources for the Islands gametests
         run: scripts/regional-source.sh
