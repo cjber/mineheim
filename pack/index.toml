@@ -21,6 +21,10 @@ file = "config/staminaattributes/client.toml"
 hash = "b7dfa52b42e916e7327191e2d13a5f510136c9173bc1db73650907e978254cc4"
 
 [[files]]
+file = "config/usefulcarts-common.toml"
+hash = "3725bca62998d360c132356619926c02192549ed80ea2678c159fdbfd060410f"
+
+[[files]]
 file = "mods/blocking-overhaul.pw.toml"
 hash = "bb3e37c878be3b4d51d4dab81b36985784af59ae7f1ecfbf014db37431e0b1c8"
 metafile = true
@@ -68,6 +72,11 @@ metafile = true
 [[files]]
 file = "mods/food-overhaul.pw.toml"
 hash = "c0b2ef21bc60669005e02850175e8ce0e38211a2414f8b46fa221912f3fe1863"
+metafile = true
+
+[[files]]
+file = "mods/forge-config-api-port.pw.toml"
+hash = "a416f5aaa49502e57b9279d76d9e325cc6f702b1d9e410c76eb45dd81f57e87e"
 metafile = true
 
 [[files]]
@@ -163,6 +172,11 @@ metafile = true
 [[files]]
 file = "mods/universal-graves.pw.toml"
 hash = "85a45f2cea6d5be67b3a92c190ff7a175cb73797d16ab0f011d58b57f02ced16"
+metafile = true
+
+[[files]]
+file = "mods/useful-carts.pw.toml"
+hash = "4b9714ca2a9e201d7a4b4ec2b71df495902cce3cb0e253e77ffae845a886a714"
 metafile = true
 
 [[files]]

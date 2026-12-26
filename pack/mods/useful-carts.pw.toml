@@ -1,0 +1,18 @@
+name = "Useful Carts"
+filename = "usefulcarts-26.1.2+mc26.1.2.jar"
+side = "both"
+pin = true
+
+[download]
+url = "https://cdn.modrinth.com/data/wzBy5iyV/versions/CgaYL3pa/usefulcarts-26.1.2%2Bmc26.1.2.jar"
+hash-format = "sha512"
+hash = "1a476e016095b6f7ce25c8495f5688b9838bbd1c0ef9a4a683453abd8371ba25693df4ba6ad08e5aab2dc4b22cf25500a615dc1dbfb8ac8d5d64f6411cebf233"
+
+[update]
+[update.modrinth]
+mod-id = "wzBy5iyV"
+version = "CgaYL3pa"
+
+[update.curseforge]
+file-id = 8454744
+project-id = 1593911

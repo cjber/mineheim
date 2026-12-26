@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "283904ce7384e47103b2395537e4af68ef57a6ffe82ca9df3fd7236bb0e70b75",
+  "input_digest": "3d9313811c0d556e1be64e5ff4dd1e5478af404836b559bb28b2bae2f55b930c",
   "digest_scheme": 4,
-  "source_commit": "75d812d78719f6e0d270375154009cf0943090ee",
+  "source_commit": "17c5a48c9bd0203ffbabdeec52c15c13f9f08c44",
   "capture": {
     "script": "scripts/capture.sh",
     "where": "local",
-    "finished_at": "2026-12-25T20:03:00Z"
+    "finished_at": "2026-12-25T21:15:19Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-25T20:03:17Z",
+    "reviewed_at": "2026-12-25T21:15:29Z",
     "coverage": {
       "verdict": "pass",
-      "note": "The open-fronted forge shows beside the longhouse with its smith, anvil and barrels, and its screen shows a level up, the new stats, the ingot price and free repair; every other gallery picture was retaken from this build. Which spoils unlock the top levels is not visible and is covered by gametests."
+      "note": "The hand cart shows loaded and hitched at the smithy; every other gallery picture was retaken from this build. Hitching with H, the horse carts and leaving a cart behind at a portal are not visible in a still and were walked in a running client."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "83de6436e0241ffdd25aa2d8dc94cb1cdad0f9e9217124a46d909c744bd0bbd7",
+      "sha256": "864800f6344f4ccb1591a05782b230dbd705e334bbc8a505b85f2672e529f8bd",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "82e9bb602cdbba8ba2e90878b3fef1b95699d9de4599f476058ad724237b3ea6",
+      "sha256": "714a17c895ee7b7dc9b1cf586f4e003bc5396c5c202d9d14df79144993dbee0a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "43510026c8ccc3a633919862734ed176bcb2a85c8900a192519f23abbd4cc763",
+      "sha256": "7ddb815e16f5cfff41a44faef1d0216e4ef9196e7c1706dca980da6af515330e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/mineheim-12-island-coast.png",
       "kind": "capture",
-      "sha256": "8a64c7d878f4cf23cc87a64a897aa6c3a0c4d46bbaa37601b4168b2e9166be44",
+      "sha256": "a314ad6e86b8bc31a38cefa7f9233c8476a4db13d68e73296ef927e49900cc50",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/mineheim-13-copper-ore.png",
       "kind": "capture",
-      "sha256": "1fb355b5fda76aa8c5aa76982b85c41eaba081e61b0a9056f64d60af4a8ab478",
+      "sha256": "7114501d04815b94e710c9343069f604ae78a011c28bc9d9e149a2b12892499e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/mineheim-14-cog.png",
       "kind": "capture",
-      "sha256": "53670b1cf4384ea59b2dfc05f79d285b9f1384aa26b2b9b4f8e1a4ca7b52b0d3",
+      "sha256": "e769eb8571ccebefcd9c058e4a5a9ee2a673e440eb6921f9192181a22f683987",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/mineheim-15-portals.png",
       "kind": "capture",
-      "sha256": "6cf5d7fce3e11611e49fe753f98f09fd62d054e0fb96bb5135002e4795918ae2",
+      "sha256": "f01a36a3fac682d15261b262bf407fb5d16f54af32a1dbf8c479c924d687d9c6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mineheim-16-smithy.png",
       "kind": "capture",
-      "sha256": "c7002f0b695508d36bddf1764ee7d6fecfb35a19fdc5ce7279cf6569482e1774",
+      "sha256": "6db3472a02e887cc5385eb25ec86db86f22c6737bd44e76dc97d8c7b71cb3ec2",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/mineheim-17-forge.png",
       "kind": "capture",
-      "sha256": "40fb7a51768ba90ac09cc9d5969575c59e4150ebf816fc0b5ca51e4b0f69d1b9",
+      "sha256": "fe8e52c96b7d2d4faec6e901ce65843b8ceca4c2b3f4f12d69b7cee8461dd8c7",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -163,9 +163,25 @@
       "note": "Forge screen with level, durability, damage, price and both buttons readable."
     },
     {
+      "path": "docs/screenshots/mineheim-18-cart.png",
+      "kind": "capture",
+      "sha256": "f7f2b040118bfdaaf0ca7ff3aeabb8ba24f5665a125bbf69c8fcf983823e025d",
+      "checks": {
+        "LOOK-1": "pass",
+        "LOOK-2": "pass",
+        "LOOK-3": "pass",
+        "LOOK-4": "pass",
+        "LOOK-5": "pass",
+        "LOOK-6": "pass",
+        "LOOK-7": "pass",
+        "LOOK-8": "pass"
+      },
+      "note": "Hand cart of ore hitched to a player in front of the lit smithy at dusk; shafts, wheels and load clear."
+    },
+    {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "3948d67c71feaedb698e8a7f78099596cba719b29496561537ab3664eff06f62",
+      "sha256": "a01ff4c9abc2bac6c2ab1cc2f07cd21d2290fbb30cfdf4f9921f6c43eb45d4e5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +197,7 @@
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "e4747904e855cb01ae682ac946d15683b49a8894aaeeaad8fed1f89f4e4eff17",
+      "sha256": "2e8c8c313065a6138e6321be1b18d84e3a7e497b27fcde9375932f79e4f9a099",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +213,7 @@
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "40e68252b94e23535b266c5810b6401756e5221dfc771695a663a8ddc2524b3f",
+      "sha256": "bdc22afa25b4c681d07be1655b599843c6e3b360aa78361cd3efb33a493e2330",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +229,7 @@
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "1b0204a410aef0cc3730fe220da37990fd1e841b362bdee8675b14f0425794f8",
+      "sha256": "f79badedef9fddc2ddebc62fcf034ad35c8686cacadf895a7983b116665b1987",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -229,7 +245,7 @@
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "7d57b6b354a28978003ae3a75a05e54e66ae68b06db1fa969bd8b2bfd671f52d",
+      "sha256": "1745e7e730758a3b8d4ec12cb5d6d55062c1726d99be497a7a4a2163f4e3b0b5",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -245,7 +261,7 @@
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "50518819208ceaa32026d81a48b34b86c8b49180ced6e80fc4eb542f6f3dfd67",
+      "sha256": "62da399507af43eb475ed2799bed46b936fa0839e00f0d8202bd25b7be13b84e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -261,7 +277,7 @@
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "e198fff742091ffa1bab562f19e888797720b268076a67e38828ca785cd5ae22",
+      "sha256": "351a0be2550caa3baba1e4b72606643cd580e9f00cda672cb3096abc0f16f636",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -277,7 +293,7 @@
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "aa8215f56d07c466d4d75f648142ac51696466e355efd56d9055dc146e6e11de",
+      "sha256": "5cfdb49c1df2c2410cfdbd2ba47b7457044d12aa0a71955cb1c10986320ace45",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -293,7 +309,7 @@
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "a1feb682f9bd77117e5ff0779e81eae14f2ee00a5dbe8d15371f805dfea1f3d7",
+      "sha256": "d3bf8832a09b6978d505d9b23fdf819f2962df2a5058e7888c3130766be9b815",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",

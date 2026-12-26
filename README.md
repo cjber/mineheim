@@ -57,6 +57,14 @@ Iron, gold and copper ores, raw metal, ingots, nuggets and metal blocks cannot g
 
 Carrying iron into a portal stops you at the edge.
 
+## Ore by the cartload
+
+A hand cart carries 27 stacks, so one trip empties the mine. Craft it from planks, a chest and two wheels, put it down, stand beside it and press H to hitch it; press H again to let go. Supply carts and wagons can hold more, and need a horse: ride it to the front of the cart and press H. A cart never follows you through a portal: it is unhitched and stays where it was, metal and all.
+
+![A hand cart of raw iron and coal pulled up to the smithy at dusk, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-18-cart.png)
+
+A cartload of iron and coal, home from the mine.
+
 ## Sailing
 
 Build ships and sail the coast to reach new land. An unfinished cog is see-through up close, so you can reach its builder wherever you put it.
@@ -190,6 +198,8 @@ Every player needs the same pack version as the server.
 | [Experience Skills](https://modrinth.com/mod/experience-skills) | CoolerProMC | MIT | Skills that level up as you use them, with a small loss on death |
 | [Shippy Ships](https://modrinth.com/mod/shippy-ships) | Caesius_Leo | Custom (modpacks allowed with credit) | Sailing ships you build and steer |
 | [Ingenium API](https://modrinth.com/mod/ingeniumapi) | Caesius_Leo | MIT | Library for Shippy Ships |
+| [Useful Carts](https://modrinth.com/mod/useful-carts) | jonahsnotmyname, after NiftyCarts by jmb05 and AstikorCarts by MennoMax | MIT | Carts and wagons to pull by hand or behind a horse |
+| [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) | Fuzs | MPL-2.0 | Library for Useful Carts |
 | [Treeliable](https://modrinth.com/mod/treeliable) | evanbones | MIT | Trees fall when you chop the trunk |
 | [Smoky Firewood](https://modrinth.com/mod/smoky-firewood) | GeoRgiO | MIT | Campfires and furnaces give off smoke that needs a chimney or smoke hole to escape |
 | [Frostiful](https://modrinth.com/mod/frostiful) | TheDeathlyCow | LGPL-3.0 | Cold biomes and winter nights freeze you; fires and warm clothing keep you going |
@@ -231,7 +241,7 @@ above in a real game on a virtual display.
 
 ## Licence
 
-The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Portals and Mineheim Fixes are under the MIT licence. Each mod keeps its own
+The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Portals, Mineheim Smithy and Mineheim Fixes are under the MIT licence. Each mod keeps its own
 licence, listed above.
 
 ## Support

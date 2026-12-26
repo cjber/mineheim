@@ -29,6 +29,8 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -804,6 +806,72 @@ public class Captures implements FabricClientGameTest {
     double y = forge.getY();
     double z = forge.getZ();
     view("16-smithy", 12300, x - 3, y + 1.6, z + 15, x + 2, y + 3.8, z + 4);
+    cart();
+  }
+
+  /** A hand cart of ore, hitched with H and pulled from the longhouse door to the smithy. */
+  private void cart() {
+    int y = Homestead.FLOOR + 1;
+    double z = Homestead.RIDGE + 0.5;
+    dress();
+    run(
+        "gamemode survival @a",
+        "item replace entity @a weapon.mainhand with air",
+        "item replace entity @a weapon.offhand with air",
+        "time set 12200",
+        "summon usefulcarts:hand_cart %s %d %s {Rotation:[90f,0f],WoodType:spruce,Items:[%s]}"
+            .formatted(Homestead.WEST - 2.5, y, z, cartload()),
+        look(Homestead.WEST - 4.5, y, z, Homestead.SMITHY, y + EYE_HEIGHT, z));
+    settle(20);
+    context.getInput().pressKey(GLFW.GLFW_KEY_H);
+    context.waitTicks(5);
+    // Walked to a spot, not for a time: the player's speed depends on food and rest.
+    context.getInput().holdKey(options -> options.keyUp);
+    for (int tick = 0; cartX() > Homestead.SMITHY + 1.8; tick++) {
+      if (tick == 200) {
+        throw new AssertionError("the hand cart did not follow the player to the smithy");
+      }
+      context.waitTicks(1);
+    }
+    context.getInput().releaseKey(options -> options.keyUp);
+    context.waitTicks(10);
+    // Turned aside, so the cart shows past the player's shoulder.
+    context.runOnClient(
+        mc -> {
+          mc.player.setYRot(35);
+          mc.player.setXRot(-15);
+          mc.options.fov().set(54);
+        });
+    camera(CameraType.THIRD_PERSON_FRONT);
+    run("attribute @p camera_distance base set 5");
+    drawn();
+    shot("18-cart", false);
+    run("attribute @p camera_distance base reset");
+    camera(CameraType.FIRST_PERSON);
+    context.getInput().pressKey(GLFW.GLFW_KEY_H);
+    run("kill @e[type=usefulcarts:hand_cart]", "kill @e[type=item]");
+  }
+
+  /** Blocks of raw iron and coal in every slot of a hand cart. */
+  private static String cartload() {
+    List<String> slots = new ArrayList<>();
+    for (int slot = 0; slot < 27; slot++) {
+      String block = slot % 3 == 2 ? "coal_block" : "raw_iron_block";
+      slots.add("{Slot:%db,id:%s,count:64}".formatted(slot, block));
+    }
+    return String.join(",", slots);
+  }
+
+  private double cartX() {
+    return server.computeOnServer(
+        s -> {
+          for (Entity entity : s.overworld().getAllEntities()) {
+            if (EntityType.getKey(entity.getType()).getPath().equals("hand_cart")) {
+              return entity.getX();
+            }
+          }
+          throw new AssertionError("no hand cart");
+        });
   }
 
   /** An iron sword worn down to a third. */

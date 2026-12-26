@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_wheel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "usefulcarts:wheel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "usefulcarts:acacia_wagon",
+      "usefulcarts:bamboo_wagon",
+      "usefulcarts:birch_wagon",
+      "usefulcarts:cherry_wagon",
+      "usefulcarts:crimson_wagon",
+      "usefulcarts:dark_oak_wagon",
+      "usefulcarts:jungle_wagon",
+      "usefulcarts:mangrove_wagon",
+      "usefulcarts:oak_wagon",
+      "usefulcarts:pale_oak_wagon",
+      "usefulcarts:spruce_wagon",
+      "usefulcarts:warped_wagon"
+    ]
+  }
+}
