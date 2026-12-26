@@ -13,20 +13,29 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.LevelBasedPermissionSet;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.ConversionParams;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityProcessor;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -42,6 +51,7 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.SavedDataStorage;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 
 /**
@@ -69,6 +79,9 @@ public final class RaidsGameTest {
               member.known() || !member.type().getNamespace().equals("minecraft"),
               member.type() + " exists");
           helper.assertFalse(member.type().getPath().contains("creeper"), "no creepers");
+          if (member.known()) {
+            assertUsesDoors(helper, member.type());
+          }
         }
       }
       helper.assertTrue(
@@ -84,6 +97,16 @@ public final class RaidsGameTest {
           "spoils of " + tier);
     }
     helper.succeed();
+  }
+
+  /** One that does not would wait outside a closed door until dawn. */
+  private static void assertUsesDoors(GameTestHelper helper, Identifier id) {
+    EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(id);
+    Entity mob = type.create(helper.getLevel(), EntitySpawnReason.EVENT);
+    helper.assertTrue(type.getWidth() < 1 && type.getHeight() < 2, id + " fits through a door");
+    helper.assertTrue(
+        GoalUtils.hasGroundPathNavigation((Mob) mob) && !(mob instanceof Slime),
+        id + " walks up to a door");
   }
 
   @GameTest
@@ -386,6 +409,99 @@ public final class RaidsGameTest {
         .thenSucceed();
   }
 
+  @GameTest(environment = ALONE + "stars", maxTicks = 400)
+  public void starredRaidersFitThroughADoor(GameTestHelper helper) {
+    Stage stage = new Stage(helper, 15);
+    ServerLevel level = stage.level;
+    BlockPos door = hut(stage, Blocks.OAK_DOOR);
+    begin(helper, stage)
+        .thenExecute(() -> {
+          stage.clock(NIGHT);
+          stage.raids().start(level, Tier.PLAINS, stage.bed);
+          Mob husk = starred(stage, door.south(5));
+          assertFits(helper, husk, "a husk");
+
+          TagValueOutput saved =
+              TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
+          husk.save(saved);
+          husk.discard();
+          Mob loaded =
+              (Mob)
+                  EntityType.loadEntityRecursive(
+                      saved.buildResult(), level, EntitySpawnReason.LOAD, EntityProcessor.NOP);
+          level.addFreshEntity(loaded);
+          assertFits(helper, loaded, "a husk after a restart");
+
+          Mob zombie = turn(loaded, EntityType.ZOMBIE);
+          assertFits(helper, zombie, "the zombie it turns into");
+          assertFits(helper, turn(zombie, EntityType.DROWNED), "the drowned it turns into");
+        })
+        .thenIdle(10)
+        .thenExecute(() -> {
+          var way = stage.raiders().getFirst().getNavigation().createPath(stage.player, 1);
+          helper.assertTrue(way != null && way.canReach(), "a way through the door");
+          stage.leave();
+        })
+        .thenSucceed();
+  }
+
+  @GameTest(environment = ALONE + "stuck", maxTicks = 2400)
+  public void aStuckRaiderIsBroughtBack(GameTestHelper helper) {
+    Stage stage = new Stage(helper, 17);
+    BlockPos cell = stage.bed.north(14);
+    fill(stage, cell, Blocks.COBBLESTONE);
+    begin(helper, stage)
+        .thenExecute(() -> {
+          stage.clock(NIGHT);
+          stage.raids().start(stage.level, Tier.MEADOWS, stage.bed);
+        })
+        .thenWaitUntil(() -> helper.assertValueEqual(1, stage.raid().wave, "wave"))
+        .thenExecute(() -> {
+          List<Mob> wave = stage.raiders();
+          spawn(stage, EntityType.HUSK, cell);
+          wave.forEach(Entity::discard);
+        })
+        .thenIdle(300)
+        .thenExecute(() ->
+            helper.assertTrue(
+                stage.raiders().getFirst().blockPosition().closerThan(cell, 2), "walled in"))
+        .thenWaitUntil(() ->
+            helper.assertFalse(
+                stage.raiders().getFirst().blockPosition().closerThan(cell, 2),
+                "a raider is still walled in"))
+        .thenExecute(() -> {
+          fill(stage, cell, Blocks.AIR);
+          stage.leave();
+        })
+        .thenSucceed();
+  }
+
+  @GameTest(environment = ALONE + "iron_door", maxTicks = 2400)
+  public void raidersWaitAtADoorTheyCannotBreak(GameTestHelper helper) {
+    Stage stage = new Stage(helper, 18);
+    BlockPos door = hut(stage, Blocks.IRON_DOOR);
+    begin(helper, stage)
+        .thenExecute(() -> {
+          stage.clock(NIGHT);
+          stage.raids().start(stage.level, Tier.MEADOWS, stage.bed);
+        })
+        .thenWaitUntil(() -> helper.assertValueEqual(1, stage.raid().wave, "wave"))
+        .thenExecute(() -> {
+          List<Mob> wave = stage.raiders();
+          spawn(stage, EntityType.HUSK, door.south(5));
+          wave.forEach(Entity::discard);
+        })
+        .thenIdle(200)
+        .thenExecuteFor(
+            1200,
+            () ->
+                helper.assertTrue(
+                    stage.raiders().getFirst().blockPosition().closerThan(door, 16),
+                    "a raider at the iron door"))
+        .thenExecute(stage::leave)
+        .thenSucceed();
+  }
+
   @GameTest(environment = ALONE + "window_sill", maxTicks = 400)
   public void raidersWalkAroundAWindowSill(GameTestHelper helper) {
     Stage stage = new Stage(helper, 12);
@@ -611,6 +727,37 @@ public final class RaidsGameTest {
 
   private static Mob spawn(Stage stage, EntityType<?> type, BlockPos pos) {
     return RaidMobs.spawn(stage.level, type, pos, stage.raid().id, Tier.MEADOWS);
+  }
+
+  /** Spawns raiders until one has two stars. */
+  private static Mob starred(Stage stage, BlockPos pos) {
+    while (true) {
+      Mob mob = RaidMobs.spawn(stage.level, EntityType.HUSK, pos, stage.raid().id, Tier.PLAINS);
+      if (Danger.of(mob).stars() == 2 && !mob.isBaby()) {
+        return mob;
+      }
+      mob.discard();
+    }
+  }
+
+  private static Mob turn(Mob mob, EntityType<? extends Mob> type) {
+    return mob.convertTo(type, ConversionParams.single(mob, true, true), turned -> {});
+  }
+
+  private static void assertFits(GameTestHelper helper, Mob mob, String what) {
+    helper.assertTrue(
+        mob.getScale() == 1, what + " is not made bigger, but has size " + mob.getScale());
+    helper.assertValueEqual(2, Danger.of(mob).stars(), "stars of " + what);
+    helper.assertTrue(mob.getMaxHealth() > 100, what + " has the health of its stars");
+  }
+
+  /** A cell for one mob, or the open ground it stood on. */
+  private static void fill(Stage stage, BlockPos cell, Block block) {
+    for (BlockPos pos : BlockPos.betweenClosed(cell.offset(-1, 0, -1), cell.offset(1, 2, 1))) {
+      if (!pos.equals(cell) && !pos.equals(cell.above())) {
+        stage.level.setBlock(pos, block.defaultBlockState(), 2);
+      }
+    }
   }
 
   private static void press(Stage stage) {

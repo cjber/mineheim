@@ -2,6 +2,7 @@ package dev.cjber.mineheimwilds;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.cjber.mineheimwilds.raid.RaidMobs;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -145,7 +146,9 @@ public record Danger(Tier tier, int stars) {
 
     AttributeInstance scale = mob.getAttribute(Attributes.SCALE);
     // Under a low ceiling the game would push a bigger mob into the floor, so it keeps its size.
+    // A raider keeps it as well, or it would be too tall for a door.
     if (stars > 0
+        && !RaidMobs.is(mob)
         && scale != null
         && level.noCollision(
             mob, mob.getDimensions(mob.getPose()).scale(size()).makeBoundingBox(mob.position()))) {
