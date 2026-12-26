@@ -14,7 +14,8 @@
 			"dev.cjber.mineheimwilds.journey.OreGameTest",
 			"dev.cjber.mineheimwilds.journey.OfferingGameTest",
 			"dev.cjber.mineheimwilds.journey.PowerGameTest",
-			"dev.cjber.mineheimwilds.journey.AltarGameTest"
+			"dev.cjber.mineheimwilds.journey.AltarGameTest",
+			"dev.cjber.mineheimwilds.raid.RaidsGameTest"
 		]
 	}
 }

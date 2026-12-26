@@ -1,0 +1,56 @@
+{
+	"name": {
+		"translate": "raid.mineheim_wilds.meadows"
+	},
+	"warning": {
+		"translate": "raid.mineheim_wilds.meadows.warning"
+	},
+	"bar": "green",
+	"banner": "minecraft:lime_banner",
+	"bearer": "minecraft:zombie",
+	"waves": [
+		{
+			"size": 3,
+			"mobs": [
+				{
+					"type": "minecraft:zombie",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:skeleton",
+					"weight": 1
+				}
+			]
+		},
+		{
+			"size": 4,
+			"mobs": [
+				{
+					"type": "minecraft:zombie",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:skeleton",
+					"weight": 2
+				}
+			]
+		},
+		{
+			"size": 6,
+			"mobs": [
+				{
+					"type": "minecraft:zombie",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:skeleton",
+					"weight": 2
+				},
+				{
+					"type": "graveyard:ghoul",
+					"weight": 2
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,68 @@
+{
+	"name": {
+		"translate": "raid.mineheim_wilds.plains"
+	},
+	"warning": {
+		"translate": "raid.mineheim_wilds.plains.warning"
+	},
+	"bar": "red",
+	"banner": "minecraft:red_banner",
+	"bearer": "minecraft:husk",
+	"waves": [
+		{
+			"size": 5,
+			"mobs": [
+				{
+					"type": "minecraft:husk",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:parched",
+					"weight": 2
+				}
+			]
+		},
+		{
+			"size": 7,
+			"mobs": [
+				{
+					"type": "minecraft:husk",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:parched",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:pillager",
+					"weight": 1
+				}
+			]
+		},
+		{
+			"size": 9,
+			"mobs": [
+				{
+					"type": "minecraft:husk",
+					"weight": 3
+				},
+				{
+					"type": "minecraft:parched",
+					"weight": 2
+				},
+				{
+					"type": "minecraft:pillager",
+					"weight": 1
+				},
+				{
+					"type": "graveyard:corrupted_vindicator",
+					"weight": 2
+				},
+				{
+					"type": "graveyard:corrupted_pillager",
+					"weight": 2
+				}
+			]
+		}
+	]
+}
