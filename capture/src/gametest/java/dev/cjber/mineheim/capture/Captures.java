@@ -162,6 +162,9 @@ public class Captures implements FabricClientGameTest {
     if (scene("grave")) {
       grave();
     }
+    if (scene("stars")) {
+      stars();
+    }
     if (scene("gates")) {
       gates();
     }
@@ -919,10 +922,7 @@ public class Captures implements FabricClientGameTest {
     int z = site.getZ();
     // Fell the trees inside the ring, then raise standing stones around the portal, open on the
     // side the camera looks from.
-    run(
-        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:logs"),
-        f(x - 9, y + 1, z - 9, x + 9, y + 40, z + 9, "air replace #minecraft:leaves"),
-        "kill @e[type=item]");
+    fell(site, 9);
     // Frostiful's glowing sun lichen on the rocks around the clearing reads as lava beside the
     // portal.
     run(f(x - 14, y - 2, z - 14, x + 14, y + 8, z + 14, "air replace #frostiful:sun_lichens"));
@@ -941,6 +941,19 @@ public class Captures implements FabricClientGameTest {
           s(sx, sy + height + 1, sz, "mossy_cobblestone_wall"));
     }
     return site;
+  }
+
+  /** Clears every tree within a square around a spot. */
+  private void fell(BlockPos site, int radius) {
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    for (String part : List.of("logs", "leaves")) {
+      run(
+          f(x - radius, y + 1, z - radius, x + radius, y + 40, z + radius,
+              "air replace #minecraft:" + part));
+    }
+    run("kill @e[type=item]");
   }
 
   /**
@@ -1058,6 +1071,43 @@ public class Captures implements FabricClientGameTest {
     context.runOnClient(mc -> mc.options.fov().set(55));
     drawn();
     shot("9-grave", true);
+  }
+
+  /** A two-star revenant and its plain companion coming through the spruce at nightfall. */
+  private void stars() {
+    BlockPos site = server.computeOnServer(s -> clearing(s.overworld(), 2955, 1745, 5, false));
+    int x = site.getX();
+    int y = site.getY();
+    int z = site.getZ();
+    // Trees and plants would stand between the player and the mob.
+    fell(site, 5);
+    run(
+        "time set 12700",
+        "gamemode survival @a",
+        "clear @a",
+        f(x - 3, y + 1, z - 3, x + 3, y + 4, z + 5, "air replace #minecraft:replaceable"),
+        f(x - 3, y + 1, z - 3, x + 3, y + 4, z + 5, "air replace #minecraft:flowers"),
+        "item replace entity @a hotbar.0 with iron_axe",
+        "item replace entity @a hotbar.1 with bread 7",
+        "item replace entity @a hotbar.2 with torch 24",
+        "item replace entity @a weapon.offhand with shield",
+        s(x + 2, top(x + 2, z + 1) + 1, z + 1, "lantern"),
+        look(x + 0.5, top(x, z + 4) + 1, z + 4.5, x + 0.5, y + 2.2, z + 0.5));
+    dress();
+    select(0);
+    run(revenant(x + 0.5, y + 1, z + 0.5, 2), revenant(x - 2.5, top(x - 3, z - 3) + 1, z - 2.5, 0));
+    context.runOnClient(mc -> mc.options.fov().set(60));
+    drawn();
+    shot("19-stars", true);
+    run("kill @e[type=graveyard:revenant]");
+  }
+
+  /** Standing still and facing south, with the stars a wild one has to roll for. */
+  private static String revenant(double x, int y, double z, int stars) {
+    return "summon graveyard:revenant %s %d %s {NoAI:1b,PersistenceRequired:1b,Rotation:[0f,0f],"
+            .formatted(x, y, z)
+        + "\"fabric:attachments\":{\"mineheim_wilds:danger\":{tier:\"black_forest\",stars:%d}}}"
+            .formatted(stars);
   }
 
   /** Freezing in a snowstorm on the way back to the longhouse door, seen from behind. */

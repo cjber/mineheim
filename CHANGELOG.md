@@ -10,6 +10,7 @@ All notable changes to this pack are documented here. The format follows
 - Wooden portals: craft two from logs and an ender pearl, give them the same name, and step from one to the other. Metal still has to go by ship.
 - A smith's forge, made from copper, logs and stone. It repairs anything that wears out for free, and upgrades weapons, tools, armour and shields to level 4 for more damage, armour and durability.
 - Useful Carts: a hand cart you pull yourself, and supply carts and wagons for a horse. H hitches and lets go. A cart is left behind when its puller goes through a portal, so it cannot carry metal past one.
+- Hostile mobs grow stronger with each tier of biomes, from the Meadows to the Plains. Some carry one or two stars: they are bigger, tougher, hit harder and drop more.
 
 ## [1.3.0] - 2026-12-25
 

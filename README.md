@@ -85,6 +85,14 @@ Every new world is an archipelago of islands a few hundred to a couple of thousa
 
 Two islands across open sea, seen from above with the cog under sail between them.
 
+## Danger by tier
+
+The further you go, the harder the wilds hit. In the Black Forest hostile mobs have a quarter more health than in the Meadows; by the Plains they have twice as much and deal 60% more damage. Some carry one or two stars, shown beside their name when you look at them. A starred mob is bigger, takes two or three times the punishment, hits harder and drops more. Mobs from spawners never have stars.
+
+![A two-star Revenant in a dark spruce forest at nightfall, a smaller one without stars behind it, with the bundled Complementary shader (press K)](docs/screenshots/mineheim-19-stars.png)
+
+Two stars in the Black Forest: three times the health and twice the damage of its companion.
+
 ## Ores by biome
 
 Each biome belongs to one tier, and its ores generate only there: coal in Meadows, copper in the Black Forest, iron in the Swamp, gold and emerald in the Mountains, and diamond, redstone and lapis in the Plains. Inside its tier an ore still comes in seeded regions, so a rich vein takes some searching. An ore checks the surface biome above it, so a cave under a biome does not leak that biome's ore.
@@ -182,6 +190,7 @@ Every player needs the same pack version as the server.
 | [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
 | [Mineheim Portals](portals/) | cjber | MIT | Wooden portals that link in pairs by name |
 | [Mineheim Smithy](smithy/) | cjber | MIT | A forge that repairs gear for free and upgrades it to level 4 |
+| [Mineheim Wilds](wilds/) | cjber | MIT | Hostile mobs grow stronger tier by tier, and some carry stars |
 | [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
 | [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
 | [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |
@@ -228,20 +237,20 @@ Sodium is held at 0.9.2, because newer versions do not start with the bundled Ir
 The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the eight mods made for Mineheim, which ship inside the pack until they are
+official download, except the nine mods made for Mineheim, which ship inside the pack until they are
 published on their own.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the eight Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
+builds the nine Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
 `build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 
 ## Licence
 
-The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Portals, Mineheim Smithy and Mineheim Fixes are under the MIT licence. Each mod keeps its own
+The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Portals, Mineheim Smithy, Mineheim Wilds and Mineheim Fixes are under the MIT licence. Each mod keeps its own
 licence, listed above.
 
 ## Support

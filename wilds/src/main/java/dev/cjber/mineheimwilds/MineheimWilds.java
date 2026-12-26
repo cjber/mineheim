@@ -1,0 +1,17 @@
+package dev.cjber.mineheimwilds;
+
+import net.fabricmc.api.ModInitializer;
+import net.minecraft.resources.Identifier;
+
+public final class MineheimWilds implements ModInitializer {
+  public static final String MOD_ID = "mineheim_wilds";
+
+  public static Identifier id(String path) {
+    return Identifier.fromNamespaceAndPath(MOD_ID, path);
+  }
+
+  @Override
+  public void onInitialize() {
+    Danger.register();
+  }
+}
