@@ -14,6 +14,8 @@ import java.util.concurrent.Future;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
@@ -93,13 +95,16 @@ final class AltarSearch {
   }
 
   private CompletableFuture<Optional<BlockPos>> search() {
+    MinecraftServer server = level.getServer();
     return CompletableFuture.supplyAsync(this::next, Util.backgroundExecutor())
         .thenComposeAsync(
             altar ->
                 altar.isEmpty() || generates(altar.get())
                     ? CompletableFuture.completedFuture(altar.map(Altar::pos))
                     : search(),
-            level.getServer());
+            // Behind what the server already has queued, such as what a chunk just made holds.
+            // Handed straight to the server, a search that is over at once would jump that queue.
+            task -> server.schedule(new TickTask(server.getTickCount(), task)));
   }
 
   /** False where the land was made before altars were, or without structures. */
