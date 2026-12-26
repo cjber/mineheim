@@ -336,9 +336,14 @@ public abstract class BossMob extends Monster {
     navigation.stop();
     LivingEntity target = getTarget();
     aim = target == null ? position().add(getLookAngle().scale(4)) : target.position();
-    readyAt.put(next, tickCount + next.cooldown());
+    cool(next);
     entityData.set(MOVE, (byte) (moves.indexOf(next) + 1 + (pace > 1 ? FAST_BIT : 0)));
     level().playSound(null, getX(), getY(), getZ(), next.cue(), getSoundSource(), 3, next.pitch());
+  }
+
+  /** The whole cooldown of a move counts from now. */
+  protected void cool(Move used) {
+    readyAt.put(used, tickCount + used.cooldown());
   }
 
   private void play(ServerLevel level) {
