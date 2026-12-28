@@ -77,6 +77,7 @@ final class Systems {
     check("forge", this::forge);
     check("cart", this::cart);
     check("swim", this::swim);
+    check("parry", this::parry);
     check("raid", this::raid);
     if (failures > 0) {
       throw new AssertionError(failures + " systems failed");
@@ -383,6 +384,65 @@ final class Systems {
     context.waitTicks(10);
     that(Math.abs(cartX() - pulled) < 1, "it still follows after H let it go");
     captures.run("kill @e[type=usefulcarts:hand_cart]");
+  }
+
+  /** Meets one hit with a shield just raised, and one with a shield long up. */
+  private void parry() {
+    captures.run(
+        "item replace entity @a weapon.offhand with shield",
+        Captures.look(X + 0.5, Y + 1, Z + 0.5, X + 10, Y + 2.6, Z + 0.5));
+    Blocked parried = block(8);
+    Blocked blocked = block(40);
+    System.out.println("PLAYTEST parry: " + parried + ", and a plain block " + blocked);
+    that(blocked.damage == 0 && parried.damage == 0, "the hit came through");
+    that(blocked.stamina > 0.5 && parried.stamina == 0, "a parry costs as much as a block");
+    that(blocked.push > 0.1, "a block does not push back");
+    that(parried.push > blocked.push * 1.5, "a parry pushes no further than a block");
+  }
+
+  private record Blocked(float damage, float stamina, double push) {}
+
+  private Blocked block(int raisedFor) {
+    captures.run(
+        "effect give @a instant_health 1 10 true",
+        "summon zombie %s %d %s {Tags:[hitter],attributes:[{id:movement_speed,base:0}]}"
+            .formatted(X + 3.5, Y + 1, Z + 0.5));
+    // The bar refills, and the last hit no longer shields from this one.
+    context.waitTicks(100);
+    input.holdKey(options -> options.keyUse);
+    context.waitTicks(raisedFor);
+    Blocked result =
+        player(
+            player -> {
+              Mob zombie =
+                  player
+                      .level()
+                      .getEntitiesOfClass(
+                          Mob.class,
+                          player.getBoundingBox().inflate(6),
+                          mob -> mob.entityTags().contains("hitter"))
+                      .getFirst();
+              zombie.setDeltaMovement(Vec3.ZERO);
+              float health = player.getHealth();
+              float stamina = stamina(player);
+              player.hurtServer(player.level(), player.damageSources().mobAttack(zombie), 4);
+              return new Blocked(
+                  health - player.getHealth(),
+                  stamina - stamina(player),
+                  zombie.getDeltaMovement().horizontalDistance());
+            });
+    input.releaseKey(options -> options.keyUse);
+    captures.run("kill @e[tag=hitter]");
+    return result;
+  }
+
+  private static float stamina(ServerPlayer player) {
+    try {
+      return (float)
+          player.getClass().getMethod("staminaattributes$getStamina").invoke(player);
+    } catch (ReflectiveOperationException changed) {
+      throw new IllegalStateException(changed);
+    }
   }
 
   /** Swims back and forth for half a minute, far longer than the stamina bar lasts. */

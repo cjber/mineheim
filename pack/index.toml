@@ -1,6 +1,10 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/blockingoverhaul/server.toml"
+hash = "82df2e4e63b5327a5bfa5a06740f5c9d36ca76ce6a1b26d734a542e72dce3259"
+
+[[files]]
 file = "config/experienceskills-common.json5"
 hash = "c0839c2799ba44b74fdea9554486c9b786250372121f832f22759b4e73d495ab"
 
