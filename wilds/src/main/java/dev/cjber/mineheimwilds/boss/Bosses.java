@@ -116,7 +116,7 @@ public final class Bosses {
         IntStream.range(0, 8)
             .mapToObj(i -> foot.add(new Vec3(RING_SPOT, 0, 0).yRot((float) (i * Math.PI / 4))))
             .map(at -> new Vec3(at.x, floor(level, at, mob.getBbWidth() / 2), at.z))
-            .filter(at -> Math.abs(at.y - foot.y) < 1 && fits(level, mob, at))
+            .filter(at -> Math.abs(at.y - foot.y) < 1.01 && fits(level, mob, at))
             // The bare floor before anything a player has put on it.
             .max(
                 Comparator.<Vec3>comparingInt(at -> at.y - foot.y < 0.2 ? 1 : 0)
@@ -132,12 +132,14 @@ public final class Bosses {
 
   /** The highest ground under a boss's feet: a dirt path lies lower than the cobble beside it. */
   private static double floor(ServerLevel level, Vec3 at, double half) {
+    // From just over a whole block, so that a floor laid that high is not taken for none.
+    double from = at.y + 1.05;
     return BlockPos.betweenClosedStream(
             BlockPos.containing(at.x - half, at.y, at.z - half),
             BlockPos.containing(at.x + half, at.y, at.z + half))
-        .mapToDouble(pos -> Ground.below(level, pos.getX() + 0.5, at.y + 1, pos.getZ() + 0.5))
+        .mapToDouble(pos -> Ground.below(level, pos.getX() + 0.5, from, pos.getZ() + 0.5))
         // Over a drop too deep to find its ground it answers with the height it was asked for.
-        .filter(y -> y != at.y + 1)
+        .filter(y -> y != from)
         .max()
         .orElse(Double.NEGATIVE_INFINITY);
   }

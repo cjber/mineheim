@@ -92,7 +92,7 @@ public final class OfferingGameTest {
     helper.assertTrue(Math.abs(rose.y - stone.getY() + 1) < 0.1, "rose at " + rose);
     helper.assertTrue(rose.z < stone.getZ() - 2, "rose at " + rose + ", not across the stone");
 
-    // A pillar, a pit and a friend stand across the stone.
+    // A chest, then a friend, stands across the stone.
     BlockPos across = BlockPos.containing(rose);
     level.setBlockAndUpdate(across, Blocks.CHEST.defaultBlockState());
     Vec3 besideChest = rise(level, stone, player);
@@ -101,6 +101,17 @@ public final class OfferingGameTest {
     TestPlayer friend = TestPlayer.join(helper, AltarSite.relative(helper, across));
     helper.assertTrue(rise(level, stone, player).distanceTo(rose) > 1, "it rose inside a friend");
     friend.leave();
+
+    // A floor laid a block higher, under a roof that leaves no room on the stone.
+    ring(stone.below()).stream()
+        .filter(pos -> pos.getX() != stone.getX() || pos.getZ() != stone.getZ())
+        .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+    ring(stone.above(3))
+        .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+    BossMob raised = Bosses.summon(level, stone, Boss.SKOVHORN, player.position());
+    helper.assertTrue(raised != null, "it found no room on the raised floor");
+    helper.assertTrue(Math.abs(raised.getY() - stone.getY()) < 0.1, "raised: " + raised.getY());
+    raised.discard();
 
     // Under a low roof nothing rises, and the offering is kept.
     ring(stone.above(1))
@@ -142,6 +153,13 @@ public final class OfferingGameTest {
     helper.assertValueEqual(copper.getCount(), 12, "ingots left while the boss is awake");
     helper.assertValueEqual(called(helper, Boss.ROTVID).size(), 1, "bosses at the altar still");
     helper.assertValueEqual(player.told(), "altar.mineheim_wilds.awake", "the action bar");
+
+    // Far below or above its altar it is still awake.
+    Entity high = called(helper, Boss.ROTVID).getFirst();
+    high.snapTo(high.position().add(0, 110, 0));
+    helper.useBlock(STONE, player);
+    helper.assertValueEqual(copper.getCount(), 12, "ingots left while the boss is far above");
+    high.discard();
 
     called(helper, Boss.ROTVID).forEach(Entity::discard);
     helper.useBlock(STONE, player);

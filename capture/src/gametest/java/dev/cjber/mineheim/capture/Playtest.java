@@ -187,7 +187,8 @@ final class Playtest {
               });
       for (int round = 0; round < rounds; round++) {
         for (Style style : Style.values()) {
-          fight(foe, style, round, stone);
+          // A new one each time, so that no footwork is left over from the last fight.
+          new Playtest(captures, context, server).fight(foe, style, round, stone);
         }
       }
     }
@@ -204,7 +205,8 @@ final class Playtest {
     Vec3 stand = Vec3.atBottomCenterOf(stone).add(0, -1, 3);
     // What the last fight taught would make this one easier.
     for (String skill : List.of(
-        "vitality", "strength", "toughness", "entity_reach", "walking_speed", "jump")) {
+        "vitality", "strength", "toughness", "entity_reach", "walking_speed", "jump",
+        "knockback_resistance", "fall_resistance")) {
       captures.run(
           "experienceskills set @a " + skill + " 0 levels",
           "experienceskills set @a " + skill + " 0 points");
@@ -253,7 +255,7 @@ final class Playtest {
     }
     double height = sight.boss.y - (stone.getY() - 1);
     double beside = sight.boss.subtract(Vec3.atBottomCenterOf(stone)).horizontalDistance();
-    // Every fight gets the same look at the boss, though only the first is kept.
+    // Every fight gets the same look at the boss, though only the last is kept.
     face(sight.boss.add(0, 1.5, 0));
     context.waitTicks(20);
     captures.shot("risen-" + foe.id(), true);
@@ -380,6 +382,7 @@ final class Playtest {
   /** One tick of play: the first thing that applies, as a person would order them. */
   private String act(
       Sight sight, String move, int seen, boolean shield, boolean resting, Tally tally) {
+    turned = Math.max(0, turned - 1);
     Vec3 away = sight.me.subtract(sight.boss).horizontal().normalize();
     Vec3 aside = away.yRot((float) Math.PI / 2);
     boolean noticed = seen >= REACTION;
@@ -468,7 +471,7 @@ final class Playtest {
       turned = 10;
       side = -side;
     }
-    Vec3 clear = turned-- > 0 ? way.yRot(side * (float) Math.PI / 2) : way;
+    Vec3 clear = turned > 0 ? way.yRot(side * (float) Math.PI / 2) : way;
     face(sight.me.add(clear.scale(8)).add(0, Captures.EYE_HEIGHT, 0));
     hold(Key.FORWARD, Key.SPRINT);
   }

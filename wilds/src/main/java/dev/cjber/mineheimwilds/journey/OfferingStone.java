@@ -35,7 +35,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class OfferingStone extends Block {
   public static final EnumProperty<Tier> TIER = EnumProperty.create("tier", Tier.class);
 
-  /** How far a boss can chase from its altar and still keep the altar from calling another. */
+  /**
+   * How far a boss can chase from its altar, at any height, and still keep the altar from calling
+   * another.
+   */
   private static final int BOSS_RANGE = 96;
 
   private static final MapCodec<OfferingStone> CODEC = simpleCodec(OfferingStone::new);
@@ -143,7 +146,9 @@ public final class OfferingStone extends Block {
   private static boolean awake(Level level, BlockPos pos, Boss boss) {
     return !level
         .getEntities(
-            Bosses.type(boss), new AABB(pos).inflate(BOSS_RANGE), entity -> entity.isAlive())
+            Bosses.type(boss),
+            new AABB(pos).inflate(BOSS_RANGE, level.getHeight(), BOSS_RANGE),
+            entity -> entity.isAlive())
         .isEmpty();
   }
 

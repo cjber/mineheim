@@ -626,8 +626,13 @@ public abstract class BossMob extends Monster {
     if (walkingHome++ % 20 == 0) {
       navigation.moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.2);
     }
-    if (walkingHome > WALK_HOME_TICKS) {
-      Bosses.place((ServerLevel) level(), this, home, Vec3.atCenterOf(home));
+    if (walkingHome > WALK_HOME_TICKS
+        && !Bosses.place((ServerLevel) level(), this, home, Vec3.atCenterOf(home))) {
+      // A ring that was built shut must not keep it on its way, where nothing can hurt it.
+      teleportTo(
+          home.getX() + 0.5,
+          Ground.below(level(), home.getX() + 0.5, home.getY() + 1, home.getZ() + 0.5),
+          home.getZ() + 0.5);
     }
     if (home.closerToCenterThan(position(), 5) && getHealth() >= getMaxHealth()) {
       navigation.stop();

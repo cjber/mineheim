@@ -222,10 +222,31 @@ public class BossFightGameTest {
   @GameTest(environment = "mineheim_wilds_test:offering", maxTicks = 100)
   public void theWalkHomeTeleportPutsItOffTheStone(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
-    AltarSite.Site site = AltarSite.place(helper, Tier.MEADOWS, new ChunkPos(700, 700));
-    BlockPos home = site.stone();
+    BlockPos home = AltarSite.place(helper, Tier.MEADOWS, new ChunkPos(700, 700)).stone();
     BossMob boss = Bosses.summon(level, home, Boss.SKOVHORN, Vec3.atCenterOf(home));
-    helper.assertTrue(boss != null, "a boss should be called");
+    goHomeFromAPen(helper, boss, home);
+    helper.assertTrue(
+        boss.getY() > home.getY() - 1.1 && boss.getY() < home.getY() - 0.999,
+        "teleported with feet at " + boss.getY() + " instead of the ring floor");
+    helper.assertTrue(level.noCollision(boss), "the boss overlaps a block after returning home");
+    boss.discard();
+    helper.succeed();
+  }
+
+  @GameTest(environment = "mineheim_wilds_test:offering", maxTicks = 100)
+  public void aRingThatWasBuiltShutDoesNotKeepItOnItsWay(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos home = AltarSite.place(helper, Tier.MEADOWS, new ChunkPos(900, 700)).stone();
+    BossMob boss = Bosses.summon(level, home, Boss.SKOVHORN, Vec3.atCenterOf(home));
+    BlockPos.betweenClosed(home.offset(-6, 1, -6), home.offset(6, 1, 6))
+        .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+    goHomeFromAPen(helper, boss, home);
+    boss.discard();
+    helper.succeed();
+  }
+
+  private static void goHomeFromAPen(GameTestHelper helper, BossMob boss, BlockPos home) {
+    ServerLevel level = helper.getLevel();
     // Led too far away and up in a pen, so that it cannot walk home.
     BlockPos far = home.offset(70, 40, 0);
     List<BlockPos> pen =
@@ -248,13 +269,7 @@ public class BossFightGameTest {
     }
     helper.assertTrue(returning, "the boss never set off home");
     helper.assertFalse(boss.returning(), "the boss is still returning");
-    helper.assertTrue(
-        boss.getY() > home.getY() - 1.1 && boss.getY() < home.getY() - 0.999,
-        "teleported with feet at " + boss.getY() + " instead of the ring floor");
-    helper.assertTrue(level.noCollision(boss), "the boss overlaps a block after returning home");
     pen.forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
-    boss.discard();
-    helper.succeed();
   }
 
   @GameTest
