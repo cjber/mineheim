@@ -69,10 +69,12 @@ public abstract class BossMob extends Monster {
   private static final EntityDataAccessor<Byte> MOVE =
       SynchedEntityData.defineId(BossMob.class, EntityDataSerializers.BYTE);
   private static final int FAST_BIT = 64;
-  private static final float FAST_PACE = 1.25F;
+
+  /** Below half health it hurries, but never past the time it takes to raise a shield. */
+  static final float FAST_PACE = 1.1F;
 
   /**
-   * The ticks of a move between two hits on the same player. At the fast pace they last the ten
+   * The ticks of a move between two hits on the same player. At the fast pace they outlast the ten
    * game ticks during which a hit protects from another.
    */
   static final int HIT_GAP = 13;
@@ -585,7 +587,8 @@ public abstract class BossMob extends Monster {
         }
       }
     }
-    boolean astray = !home().closerToCenterThan(position(), LEASH);
+    // Along the ground: a cave right under the altar is not far from it.
+    boolean astray = position().subtract(Vec3.atCenterOf(home())).horizontalDistance() > LEASH;
     if (astray || level.getGameTime() - lastSeen >= LEASH_TICKS) {
       goBack();
     }
@@ -623,7 +626,9 @@ public abstract class BossMob extends Monster {
     if (walkingHome++ % 20 == 0) {
       navigation.moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.2);
     }
-    if (walkingHome > WALK_HOME_TICKS) {
+    if (walkingHome > WALK_HOME_TICKS
+        && !Bosses.place((ServerLevel) level(), this, home, Vec3.atCenterOf(home))) {
+      // A ring that was built shut must not keep it on its way, where nothing can hurt it.
       teleportTo(
           home.getX() + 0.5,
           Ground.below(level(), home.getX() + 0.5, home.getY() + 1, home.getZ() + 0.5),

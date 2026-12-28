@@ -32,6 +32,7 @@ scripts/build.sh                                        # build the companion mo
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
 scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/ and media/header.png
 CAPTURE_ONLY=mead,grave scripts/capture.sh              # only these scenes while iterating (names as in Captures.java)
+CAPTURE_PLAYTEST=all scripts/capture.sh                  # a bot fights each boss (or those named) in the pack and reports health and stamina
 scripts/film.sh shoot hall                              # render one film shot (names in Film.java) to build/film/hall.mp4
 scripts/film.sh cut                                     # cut the shots in build/film/ into build/film/mineheim.mp4
 python3 scripts/icon.py                                 # redraw media/icon-400.png

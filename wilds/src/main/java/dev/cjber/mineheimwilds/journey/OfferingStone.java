@@ -35,7 +35,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class OfferingStone extends Block {
   public static final EnumProperty<Tier> TIER = EnumProperty.create("tier", Tier.class);
 
-  /** How far a boss can chase from its altar and still keep the altar from calling another. */
+  /**
+   * How far a boss can chase from its altar, at any height, and still keep the altar from calling
+   * another.
+   */
   private static final int BOSS_RANGE = 96;
 
   private static final MapCodec<OfferingStone> CODEC = simpleCodec(OfferingStone::new);
@@ -95,11 +98,19 @@ public final class OfferingStone extends Block {
       Player player,
       InteractionHand hand,
       BlockHitResult hit) {
+    Boss boss = boss(state);
+    if (awake(level, pos, boss)) {
+      if (level instanceof ServerLevel && Offering.of(boss).acceptedBy(held)) {
+        player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.awake"));
+      }
+      // In a fight the click is meant for the shield.
+      return InteractionResult.PASS;
+    }
     if (held.isEmpty()) {
       return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
     if (level instanceof ServerLevel server) {
-      offer(server, pos, boss(state), player, held);
+      offer(server, pos, boss, player, held);
     }
     return InteractionResult.SUCCESS;
   }
@@ -111,9 +122,9 @@ public final class OfferingStone extends Block {
       sayOffering(player, boss);
     } else if (level.getDifficulty() == Difficulty.PEACEFUL) {
       player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.peaceful"));
-    } else if (awake(level, pos, boss)) {
-      player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.awake"));
-    } else if (Bosses.summon(level, pos, boss) != null) {
+    } else if (Bosses.summon(level, pos, boss, player.position()) == null) {
+      player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.no_room"));
+    } else {
       held.consume(offering.count(), player);
       level.playSound(
           null, pos, SoundEvents.TRIAL_SPAWNER_OMINOUS_ACTIVATE, SoundSource.BLOCKS, 1, 0.7F);
@@ -132,10 +143,12 @@ public final class OfferingStone extends Block {
     }
   }
 
-  private static boolean awake(ServerLevel level, BlockPos pos, Boss boss) {
+  private static boolean awake(Level level, BlockPos pos, Boss boss) {
     return !level
         .getEntities(
-            Bosses.type(boss), new AABB(pos).inflate(BOSS_RANGE), entity -> entity.isAlive())
+            Bosses.type(boss),
+            new AABB(pos).inflate(BOSS_RANGE, level.getHeight(), BOSS_RANGE),
+            entity -> entity.isAlive())
         .isEmpty();
   }
 

@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Rotvid extends BossMob {
   static final Move ROAR = Move.gesture("roar", 20, 44, 10, SoundEvents.WARDEN_ROAR, 0.7F);
   static final Move SWIPE =
-      new Move("swipe", 18, 34, 0, 4.4, 4, 26, 0, false, SoundEvents.CREAKING_SWAY, 0.5F);
+      new Move("swipe", 22, 38, 0, 4.4, 4, 26, 0, false, SoundEvents.CREAKING_SWAY, 0.5F);
   static final Move SLAM =
       new Move("slam", 24, 44, 2, 6.5, 4, 32, 60, false, SoundEvents.CREAKING_ACTIVATE, 0.5F);
   static final Move ROOTS =

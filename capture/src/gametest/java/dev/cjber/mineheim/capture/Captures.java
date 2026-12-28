@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -108,6 +109,10 @@ public class Captures implements FabricClientGameTest {
             // The server sends only as many chunks as the client last told it to.
             mc.options.broadcastOptions();
           });
+      String playtest = System.getenv("CAPTURE_PLAYTEST");
+      if (playtest != null && !playtest.isEmpty()) {
+        end(() -> new Playtest(this, context, server).run(playtest));
+      }
       horizon();
       server.runOnServer(s -> new Homestead(s).fellTrees());
       context.waitTicks(20);
@@ -124,22 +129,31 @@ public class Captures implements FabricClientGameTest {
               + (Homestead.JETTY_END - 4)
               + " {Rotation:[0f,0f],OpenSail:1f,SailColor:0,SailPattern:4,PatternColor:14}");
 
-      // Xaero's World Map deadlocks the Fabric client gametest disconnect (the render thread waits
-      // in IntegratedServer.halt while the server thread waits for the next test phase), so the
-      // run ends here, failing if a scene threw.
-      try {
-        String film = System.getenv("CAPTURE_FILM");
-        if (film == null || film.isEmpty()) {
-          scenes();
-        } else {
-          new Film(this, context).shoot(film);
-        }
-      } catch (Throwable failure) {
-        failure.printStackTrace();
-        Runtime.getRuntime().halt(1);
-      }
-      Runtime.getRuntime().halt(0);
+      String film = System.getenv("CAPTURE_FILM");
+      end(
+          () -> {
+            if (film == null || film.isEmpty()) {
+              scenes();
+            } else {
+              new Film(this, context).shoot(film);
+            }
+          });
     }
+  }
+
+  /**
+   * Runs the last part and stops the game, failing if it threw. Xaero's World Map deadlocks the
+   * Fabric client gametest disconnect: the render thread waits in IntegratedServer.halt while the
+   * server thread waits for the next test phase.
+   */
+  private static void end(Runnable last) {
+    try {
+      last.run();
+    } catch (Throwable failure) {
+      failure.printStackTrace();
+      Runtime.getRuntime().halt(1);
+    }
+    Runtime.getRuntime().halt(0);
   }
 
   private void scenes() {
@@ -1259,7 +1273,9 @@ public class Captures implements FabricClientGameTest {
    * Skovhorn called up beside its stone.
    */
   private void altar() {
-    BlockPos altar = server.computeOnServer(s -> nearestAltar(s.overworld()));
+    BlockPos altar =
+        server.computeOnServer(
+            s -> nearestAltar(s.overworld(), "mineheim_wilds:meadows_altar"));
     run("gamemode spectator @a", tp(altar.getX(), altar.getY() + 20, altar.getZ()));
     settle(40);
     BlockPos stone = server.computeOnServer(s -> offeringStone(s.overworld(), altar));
@@ -1305,30 +1321,39 @@ public class Captures implements FabricClientGameTest {
     run("kill @e[type=mineheim_wilds:skovhorn]");
   }
 
-  /** Where the Meadows altar nearest the homestead grows. */
-  private static BlockPos nearestAltar(ServerLevel level) {
+  /** Where the altar of a kind nearest the homestead grows. */
+  static BlockPos nearestAltar(ServerLevel level, String structure) {
     var altar =
         level
             .registryAccess()
             .lookupOrThrow(Registries.STRUCTURE)
             .getOrThrow(
-                ResourceKey.create(
-                    Registries.STRUCTURE, Identifier.parse("mineheim_wilds:meadows_altar")));
+                ResourceKey.create(Registries.STRUCTURE, Identifier.parse(structure)));
     var found =
         level
             .getChunkSource()
             .getGenerator()
             .findNearestMapStructure(
-                level, HolderSet.direct(altar), new BlockPos(2950, 70, 1800), 20, false);
+                level, HolderSet.direct(altar), new BlockPos(2950, 70, 1800), 100, false);
     if (found == null) {
-      throw new AssertionError("no Meadows altar near the homestead for seed " + SEED);
+      throw new AssertionError("no " + structure + " near the homestead for seed " + SEED);
     }
-    System.out.println("altar at " + found.getFirst());
-    return found.getFirst();
+    // The altar looks for level ground around the chunk it was found in, up to 64 blocks away.
+    BlockPos centre =
+        level
+            .getChunk(found.getFirst().getX() >> 4, found.getFirst().getZ() >> 4,
+                ChunkStatus.STRUCTURE_STARTS)
+            .getStartForStructure(altar.value())
+            .getPieces()
+            .getFirst()
+            .getBoundingBox()
+            .getCenter();
+    System.out.println("altar at " + centre);
+    return centre;
   }
 
-  /** The offering stone of the altar grown within a chunk or two of a spot. */
-  private static BlockPos offeringStone(ServerLevel level, BlockPos near) {
+  /** The offering stone of the altar round a spot. */
+  static BlockPos offeringStone(ServerLevel level, BlockPos near) {
     int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, near.getX(), near.getZ());
     for (BlockPos pos : BlockPos.withinManhattan(near.atY(y), 24, 24, 24)) {
       if (level.getBlockState(pos).getBlock().getDescriptionId().endsWith(".offering_stone")) {
@@ -1480,7 +1505,7 @@ public class Captures implements FabricClientGameTest {
     return y;
   }
 
-  private void shot(String name, boolean hud) {
+  void shot(String name, boolean hud) {
     shot(name, hud, -1, -1);
   }
 
@@ -1584,7 +1609,7 @@ public class Captures implements FabricClientGameTest {
     }
   }
 
-  private void select(int slot) {
+  void select(int slot) {
     context.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
   }
 
