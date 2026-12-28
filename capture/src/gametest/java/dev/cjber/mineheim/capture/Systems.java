@@ -410,7 +410,7 @@ final class Systems {
     Blocked blocked = block(40);
     System.out.println("PLAYTEST parry with " + shield + ": " + parried + ", and a plain block " + blocked);
     that(blocked.damage == 0 && parried.damage == 0, "the hit came through");
-    that(parried.next <= 6, "the hit after a parry of 4 did " + parried.next + ", not 6 or less");
+    that(parried.next <= blocked.next + 0.01, "a parry adds its hit to the next one");
     that(blocked.stamina > 0.5 && parried.stamina == 0, "a parry costs as much as a block");
     that(blocked.push > 0.1, "a block does not push back");
     that(
