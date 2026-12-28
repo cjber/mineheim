@@ -226,10 +226,15 @@ public class Captures implements FabricClientGameTest {
     }
   }
 
-  /** Whether a scene runs: all of them, or only those named by CAPTURE_ONLY, split by commas. */
+  /**
+   * Whether a scene runs: all of them, or only those named by CAPTURE_ONLY, split by commas. The
+   * visual proof tool names a scene by its image, such as mineheim-11-mead.
+   */
   private static boolean scene(String name) {
     String only = System.getenv("CAPTURE_ONLY");
-    return only == null || only.isEmpty() || List.of(only.split(",")).contains(name);
+    return only == null
+        || only.isEmpty()
+        || List.of(only.replaceAll("mineheim-\\d+-", "").split(",")).contains(name);
   }
 
   /** A wide view of the homestead without the HUD. */
