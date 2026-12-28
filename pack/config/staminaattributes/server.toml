@@ -1,0 +1,16 @@
+# Don't change this! Version used to track needed updates.
+version = 0
+
+# The defaults refill 1 point a second after a 2 second pause that every swing starts over, so a fight empties the
+# bar for good, and an empty bar also stops the shield and the jump. Here a fed player lasts a boss fight, an
+# unfed one has to pace it, and a short step back refills either.
+[naturalPlayerAttributeValues]
+natural_depleted_stamina_regeneration_delay_threshold = 30.0
+natural_stamina_regeneration_delay_threshold = 20.0
+natural_stamina_tick_threshold = 5.0
+natural_item_use_stamina_cost = 0.025
+natural_sneaking_tick_stamina_cost = 0.0
+natural_action_stamina_cost_sprint_jumping = 0.5
+natural_action_stamina_cost_jumping = 0.5
+natural_action_stamina_cost_attacking = 0.5
+natural_action_stamina_cost_block_breaking = 0.2

@@ -2,17 +2,22 @@ package dev.cjber.mineheimwilds.boss;
 
 import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.Progress;
+import dev.cjber.mineheimwilds.Tier;
+import dev.cjber.mineheimwilds.journey.AltarSite;
 import dev.cjber.mineheimwilds.journey.Journey;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -181,7 +186,7 @@ public class BossFightGameTest {
   @GameTest(maxTicks = 1400)
   public void leftAloneItWalksHomeAndHeals(GameTestHelper helper) {
     BlockPos altar = helper.absolutePos(new BlockPos(1, 0, 1));
-    BossMob boss = Bosses.summon(helper.getLevel(), altar, Boss.SKOVHORN);
+    BossMob boss = Bosses.summon(helper.getLevel(), altar, Boss.SKOVHORN, Vec3.atCenterOf(altar));
     Vec3 away = helper.absoluteVec(new Vec3(7, 1, 7));
     boss.setPos(away);
     boss.setHealth(100);
@@ -198,6 +203,58 @@ public class BossFightGameTest {
               helper.assertTrue(altar.closerToCenterThan(boss.position(), 6), "not at home");
               boss.discard();
             }));
+  }
+
+  @GameTest(environment = "mineheim_wilds_test:calling", maxTicks = 100)
+  public void theWalkHomeTeleportPutsItOffTheStone(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    AltarSite.Site site = AltarSite.place(helper, Tier.MEADOWS, new ChunkPos(700, 700));
+    BlockPos home = site.stone();
+    BossMob boss = Bosses.summon(level, home, Boss.SKOVHORN, Vec3.atCenterOf(home));
+    helper.assertTrue(boss != null, "a boss should be called");
+    int floorY = home.getY() - 1;
+    for (int x = -2; x <= 2; x++) {
+      for (int z = -2; z <= 2; z++) {
+        level.setBlock(
+            home.offset(x, 69, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+        if (Math.abs(x) == 2 || Math.abs(z) == 2) {
+          for (int up = 1; up <= 5; up++) {
+            level.setBlock(
+                home.offset(x, 69 + up, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
+          }
+        }
+      }
+    }
+    Vec3 perch = Vec3.atBottomCenterOf(home.above(70));
+    boss.snapTo(perch.x, perch.y, perch.z, 0, 0);
+    boolean returning = false;
+    for (int tick = 0; tick < 600; tick++) {
+      level.tickNonPassenger(boss);
+      returning |= boss.returning();
+      if (returning && !boss.returning()) {
+        break;
+      }
+    }
+    helper.assertTrue(returning, "the boss never set off home");
+    helper.assertFalse(boss.returning(), "the boss is still returning");
+    double ground = Ground.below(level, boss.getX(), home.getY() + 1, boss.getZ());
+    helper.assertTrue(
+        Math.abs(boss.getY() - ground) < 0.001 && boss.getY() <= floorY + 0.001,
+        "teleported with feet at " + boss.getY() + " instead of the ring floor");
+    helper.assertTrue(level.noCollision(boss), "the boss overlaps a block after returning home");
+    helper.assertTrue(
+        Math.hypot(boss.getX() - (home.getX() + 0.5), boss.getZ() - (home.getZ() + 0.5)) > 1,
+        "the boss returned onto the stone's column");
+    for (int x = -2; x <= 2; x++) {
+      for (int z = -2; z <= 2; z++) {
+        for (int up = 0; up <= 5; up++) {
+          level.setBlock(
+              home.offset(x, 69 + up, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
+      }
+    }
+    boss.discard();
+    helper.succeed();
   }
 
   @GameTest

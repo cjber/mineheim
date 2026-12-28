@@ -75,7 +75,8 @@ final class Arena implements AutoCloseable {
 
   /** A boss at the back of the arena that has already roared, facing the middle. */
   BossMob boss(Boss which) {
-    BossMob boss = Bosses.summon(level, block(0, -1, -9), which);
+    BossMob boss = Bosses.summon(level, block(0, -1, -9), which, at(0, 0, 0));
+    boss.snapTo(at(0, 0, -9), 0, 0);
     while (boss.move() != null) {
       level.tickNonPassenger(boss);
     }

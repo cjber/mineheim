@@ -28,7 +28,6 @@ import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -52,43 +51,9 @@ public final class AltarGameTest {
     ServerLevel level = helper.getLevel();
     for (Tier tier : Tier.values()) {
       ChunkPos chunk = new ChunkPos(300 + 20 * tier.ordinal(), 300);
-      Holder.Reference<Structure> altar =
-          level
-              .registryAccess()
-              .lookupOrThrow(Registries.STRUCTURE)
-              .getOrThrow(Altars.structure(tier));
-      StructureStart start = start(level, altar, chunk, true);
-      helper.assertTrue(start.isValid(), tier + " has an altar on flat land");
-      // The piece's own box: the start's is wider, to shape the land round it.
-      BoundingBox box = start.getPieces().getFirst().getBoundingBox();
-      ChunkPos.rangeClosed(
-              ChunkPos.containing(new BlockPos(box.minX() - 2, 0, box.minZ() - 2)),
-              ChunkPos.containing(new BlockPos(box.maxX() + 2, 0, box.maxZ() + 2)))
-          .forEach(part -> {
-            level.getChunk(part.x(), part.z());
-            start.placeInChunk(
-                level,
-                level.structureManager(),
-                level.getChunkSource().getGenerator(),
-                level.getRandom(),
-                new BoundingBox(
-                    part.getMinBlockX(),
-                    level.getMinY(),
-                    part.getMinBlockZ(),
-                    part.getMaxBlockX(),
-                    level.getMaxY(),
-                    part.getMaxBlockZ()),
-                part);
-          });
-      List<BlockPos> stones =
-          BlockPos.betweenClosedStream(box)
-              .filter(pos -> level.getBlockState(pos).is(Journey.OFFERING_STONE))
-              .map(BlockPos::immutable)
-              .toList();
-      helper.assertValueEqual(stones.size(), 1, tier + " offering stones");
-      BlockState stone = level.getBlockState(stones.getFirst());
-      helper.assertValueEqual(stone.getValue(OfferingStone.TIER), tier, "the tier of the stone");
-      helper.assertTrue(reachable(level, box, stones.getFirst()), tier + "'s stone can be reached");
+      AltarSite.Site site = AltarSite.place(helper, tier, chunk);
+      helper.assertTrue(
+          reachable(level, site.box(), site.stone()), tier + "'s stone can be reached");
     }
     helper.succeed();
   }
@@ -179,7 +144,7 @@ public final class AltarGameTest {
                 level.getSeed(),
                 middle.x() + x * placement.spacing(),
                 middle.z() + z * placement.spacing());
-        StructureStart start = start(level, altar, chunk, false);
+        StructureStart start = AltarSite.start(level, altar, chunk, false);
         if (start.isValid()
             && placement.isStructureChunk(
                 level.getChunkSource().getGeneratorState(), chunk.x(), chunk.z())) {
@@ -192,26 +157,6 @@ public final class AltarGameTest {
 
   private static double distance(BlockPos one, BlockPos other) {
     return Math.hypot(one.getX() - other.getX(), one.getZ() - other.getZ());
-  }
-
-  private static StructureStart start(
-      ServerLevel level, Holder<Structure> altar, ChunkPos chunk, boolean anywhere) {
-    var generator = level.getChunkSource().getGenerator();
-    return altar
-        .value()
-        .generate(
-            altar,
-            level.dimension(),
-            level.registryAccess(),
-            generator,
-            generator.getBiomeSource(),
-            level.getChunkSource().randomState(),
-            level.getStructureManager(),
-            level.getSeed(),
-            chunk,
-            0,
-            level,
-            biome -> anywhere || altar.value().biomes().contains(biome));
   }
 
   @GameTest(maxTicks = SEARCH)

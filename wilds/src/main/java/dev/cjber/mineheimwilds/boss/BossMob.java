@@ -69,10 +69,12 @@ public abstract class BossMob extends Monster {
   private static final EntityDataAccessor<Byte> MOVE =
       SynchedEntityData.defineId(BossMob.class, EntityDataSerializers.BYTE);
   private static final int FAST_BIT = 64;
-  private static final float FAST_PACE = 1.25F;
+
+  /** Below half health it hurries, but never past the time it takes to raise a shield. */
+  static final float FAST_PACE = 1.1F;
 
   /**
-   * The ticks of a move between two hits on the same player. At the fast pace they last the ten
+   * The ticks of a move between two hits on the same player. At the fast pace they outlast the ten
    * game ticks during which a hit protects from another.
    */
   static final int HIT_GAP = 13;
@@ -624,10 +626,7 @@ public abstract class BossMob extends Monster {
       navigation.moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.2);
     }
     if (walkingHome > WALK_HOME_TICKS) {
-      teleportTo(
-          home.getX() + 0.5,
-          Ground.below(level(), home.getX() + 0.5, home.getY() + 1, home.getZ() + 0.5),
-          home.getZ() + 0.5);
+      Bosses.place((ServerLevel) level(), this, home, null);
     }
     if (home.closerToCenterThan(position(), 5) && getHealth() >= getMaxHealth()) {
       navigation.stop();

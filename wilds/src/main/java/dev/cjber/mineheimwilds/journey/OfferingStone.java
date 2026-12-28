@@ -113,7 +113,7 @@ public final class OfferingStone extends Block {
       player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.peaceful"));
     } else if (awake(level, pos, boss)) {
       player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.awake"));
-    } else if (Bosses.summon(level, pos, boss) != null) {
+    } else if (Bosses.summon(level, pos, boss, player.position()) != null) {
       held.consume(offering.count(), player);
       level.playSound(
           null, pos, SoundEvents.TRIAL_SPAWNER_OMINOUS_ACTIVATE, SoundSource.BLOCKS, 1, 0.7F);

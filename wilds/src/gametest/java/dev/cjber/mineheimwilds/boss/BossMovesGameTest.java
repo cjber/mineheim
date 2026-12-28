@@ -22,6 +22,10 @@ public class BossMovesGameTest {
   }
 
   private static final int REACTION = 5;
+
+  /** To see an attack, press the key and wait the five ticks until a raised shield blocks. */
+  private static final int SHIELD_UP = REACTION + 3 + 5;
+
   private static final double[] JUMP = {0.42, 0.75, 1, 1.17, 1.25, 1.25, 1.17, 1, 0.76, 0.45, 0.07};
 
   /**
@@ -66,7 +70,7 @@ public class BossMovesGameTest {
         for (Move move : arena.boss(which).moves()) {
           if (move.weight() > 0) {
             helper.assertTrue(
-                move.windUp() >= 15 && move.windUp() <= 26,
+                move.windUp() >= SHIELD_UP * BossMob.FAST_PACE && move.windUp() <= 26,
                 which.id() + " " + move.name() + " warns for " + move.windUp());
             helper.assertTrue(
                 move == Rotvid.CALL

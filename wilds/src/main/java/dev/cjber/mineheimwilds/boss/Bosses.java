@@ -2,8 +2,10 @@ package dev.cjber.mineheimwilds.boss;
 
 import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.MineheimWilds;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** The five bosses: their entity types, and how to call one up. */
@@ -69,6 +72,9 @@ public final class Bosses {
               Boss.ISGRIM, ISGRIM,
               Boss.SOLBRAND, SOLBRAND));
 
+  /** How far from the stone a boss rises: off its step, and inside the ring. */
+  private static final double RING_SPOT = 3.5;
+
   private Bosses() {}
 
   public static EntityType<? extends BossMob> type(Boss boss) {
@@ -76,24 +82,47 @@ public final class Bosses {
   }
 
   /**
-   * Calls a boss up above an altar. The altar is its home: it guards the land around it, and walks
-   * back to it when nobody is left to fight.
+   * Calls a boss up on an altar's ring floor, across the stone from whoever made the offering. The
+   * altar is its home: it guards the land around it, and walks back to it when nobody is left to
+   * fight.
    *
    * @return the boss, or null when the world did not take it
    */
-  public static @Nullable BossMob summon(ServerLevel level, BlockPos altar, Boss boss) {
+  public static @Nullable BossMob summon(
+      ServerLevel level, BlockPos altar, Boss boss, @Nullable Vec3 caller) {
     BossMob mob = type(boss).create(level, EntitySpawnReason.TRIGGERED);
     if (mob == null) {
       return null;
     }
-    double x = altar.getX() + 0.5;
-    double z = altar.getZ() + 0.5;
-    mob.snapTo(x, Ground.below(level, x, altar.getY() + 1, z), z, 0, 0);
+    place(level, mob, altar, caller);
     if (!level.addFreshEntity(mob)) {
       return null;
     }
     mob.rise(level, altar);
     return mob;
+  }
+
+  /**
+   * Stands a boss on the floor of an altar's ring, across the stone from the caller and facing
+   * them. Only where nothing in the ring leaves it room does it stand on the stone.
+   */
+  static void place(ServerLevel level, BossMob mob, BlockPos altar, @Nullable Vec3 caller) {
+    Vec3 foot = Vec3.atBottomCenterOf(altar.below());
+    Vec3 from = caller == null ? foot : caller;
+    Vec3 spot =
+        IntStream.range(0, 8)
+            .mapToObj(i -> new Vec3(RING_SPOT, 0, 0).yRot((float) (i * Math.PI / 4)))
+            .map(way -> grounded(level, foot.add(way)))
+            .filter(at -> Math.abs(at.y - foot.y) <= 2)
+            .filter(at -> level.noCollision(mob, mob.getType().getDimensions().makeBoundingBox(at)))
+            .max(Comparator.comparingDouble(from::distanceToSqr))
+            .orElseGet(() -> grounded(level, foot));
+    mob.snapTo(spot);
+    mob.face(from, 180);
+  }
+
+  private static Vec3 grounded(ServerLevel level, Vec3 at) {
+    return new Vec3(at.x, Ground.below(level, at.x, at.y + 2, at.z), at.z);
   }
 
   public static void register() {
