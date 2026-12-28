@@ -2,7 +2,7 @@ hash-format = "sha256"
 
 [[files]]
 file = "config/blockingoverhaul/server.toml"
-hash = "82df2e4e63b5327a5bfa5a06740f5c9d36ca76ce6a1b26d734a542e72dce3259"
+hash = "8f9f39a5085b803d1a7bf8766b448342eef479c4538da07ff7a9562b873e18ef"
 
 [[files]]
 file = "config/experienceskills-common.json5"

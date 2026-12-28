@@ -1,8 +1,9 @@
 # Don't change this! Version used to track needed updates.
 version = 0
 
-# The defaults leave no time to parry and give a block no push. Here a shield raised within half a second of the hit
-# parries: it throws the attacker back twice as far as a block does, and costs no stamina.
+# The defaults leave no time to parry and give a block no push. Here a shield parries for
+# half a second from when it starts to block, a quarter of a second after it is raised: it throws the attacker back
+# twice as far as a block does, and costs no stamina.
 [natural_player_attribute_values]
 natural_block_force = 0.5
 # Added to a base of 1.

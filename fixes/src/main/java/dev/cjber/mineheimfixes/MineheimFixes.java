@@ -39,7 +39,8 @@ public final class MineheimFixes implements ModInitializer {
     ParriesAttacksDataComponent parry =
         new ParriesAttacksDataComponent(
             true,
-            true,
+            // Counted twice, a parried hit would leave its damage to the next one.
+            false,
             Optional.of(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.MACE_SMASH_GROUND)));
     DefaultItemComponentEvents.MODIFY.register(context ->
         context.modify(

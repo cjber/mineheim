@@ -4,8 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -50,6 +52,7 @@ final class Systems {
   private final TestInput input;
   private int failures;
   private List<String> only = List.of();
+  private final Set<String> unknown = new HashSet<>();
 
   Systems(Captures captures, ClientGameTestContext context, TestServerContext server) {
     this.captures = captures;
@@ -61,6 +64,7 @@ final class Systems {
   /** Tries the systems named, or all of them. */
   void run(String names) {
     only = names.isEmpty() ? List.of() : List.of(names.split(","));
+    unknown.addAll(only);
     captures.run(
         "gamerule keep_inventory true",
         "time set 6000",
@@ -79,6 +83,7 @@ final class Systems {
     check("swim", this::swim);
     check("parry", this::parry);
     check("raid", this::raid);
+    that(unknown.isEmpty(), "there is no system " + unknown);
     if (failures > 0) {
       throw new AssertionError(failures + " systems failed");
     }
@@ -88,6 +93,7 @@ final class Systems {
     if (!only.isEmpty() && only.stream().noneMatch(name::startsWith)) {
       return;
     }
+    unknown.removeIf(name::startsWith);
     try {
       part.run();
       System.out.println("PLAYTEST " + name + ": works");
@@ -101,6 +107,7 @@ final class Systems {
       input.releaseKey(key.code);
     }
     context.setScreen(() -> null);
+    forgetPower();
     captures.run("clear @a", "effect give @a instant_health 1 10 true", "kill @e[type=item]");
     context.waitTicks(5);
   }
@@ -119,7 +126,6 @@ final class Systems {
 
   /** Hangs a boss's trophy, takes its power from it and calls it with B. */
   private void power(String boss) {
-    forgetPower();
     captures.run(
         "fill %d %d %d %d %d %d stone".formatted(X - 1, Y + 1, Z - 2, X + 1, Y + 3, Z - 2),
         "setblock %d %d %d air".formatted(X, Y + 2, Z - 1),
@@ -294,17 +300,20 @@ final class Systems {
                 BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(
                     Identifier.parse("mineheim_smithy:level"))));
     that(level.equals("2"), "its level is " + level);
-    int iron =
-        player(
-            player -> {
-              int count = 0;
-              for (ItemStack stack : player.getInventory()) {
-                count += id(stack).equals("minecraft:iron_ingot") ? stack.getCount() : 0;
-              }
-              return count;
-            });
+    int iron = count("minecraft:iron_ingot");
     that(iron == 7, "it left " + iron + " of 9 iron, not 7");
     captures.run("setblock %d %d %d air".formatted(X, Y + 1, Z - 1));
+  }
+
+  private int count(String item) {
+    return player(
+        player -> {
+          int count = 0;
+          for (ItemStack stack : player.getInventory()) {
+            count += id(stack).equals(item) ? stack.getCount() : 0;
+          }
+          return count;
+        });
   }
 
   private int slotOf(String item) {
@@ -388,19 +397,28 @@ final class Systems {
 
   /** Meets one hit with a shield just raised, and one with a shield long up. */
   private void parry() {
+    for (String shield : List.of("minecraft:shield", "mineheim_wilds:scale_shield")) {
+      captures.run("item replace entity @a weapon.offhand with " + shield);
+      parryWith(shield);
+    }
+  }
+
+  private void parryWith(String shield) {
     captures.run(
-        "item replace entity @a weapon.offhand with shield",
         Captures.look(X + 0.5, Y + 1, Z + 0.5, X + 10, Y + 2.6, Z + 0.5));
     Blocked parried = block(8);
     Blocked blocked = block(40);
-    System.out.println("PLAYTEST parry: " + parried + ", and a plain block " + blocked);
+    System.out.println("PLAYTEST parry with " + shield + ": " + parried + ", and a plain block " + blocked);
     that(blocked.damage == 0 && parried.damage == 0, "the hit came through");
+    that(parried.next <= 6, "the hit after a parry of 4 did " + parried.next + ", not 6 or less");
     that(blocked.stamina > 0.5 && parried.stamina == 0, "a parry costs as much as a block");
     that(blocked.push > 0.1, "a block does not push back");
-    that(parried.push > blocked.push * 1.5, "a parry pushes no further than a block");
+    that(
+        Math.abs(parried.push - blocked.push * 2) < 0.1,
+        "a parry does not push twice as far as a block");
   }
 
-  private record Blocked(float damage, float stamina, double push) {}
+  private record Blocked(float damage, float stamina, double push, float next) {}
 
   private Blocked block(int raisedFor) {
     captures.run(
@@ -426,10 +444,14 @@ final class Systems {
               float health = player.getHealth();
               float stamina = stamina(player);
               player.hurtServer(player.level(), player.damageSources().mobAttack(zombie), 4);
-              return new Blocked(
-                  health - player.getHealth(),
-                  stamina - stamina(player),
-                  zombie.getDeltaMovement().horizontalDistance());
+              float damage = health - player.getHealth();
+              float cost = stamina - stamina(player);
+              double push = zombie.getDeltaMovement().horizontalDistance();
+              // What the parry took must not come back with a hit from behind.
+              player.stopUsingItem();
+              float left = player.getHealth();
+              player.hurtServer(player.level(), player.damageSources().mobAttack(zombie), 6);
+              return new Blocked(damage, cost, push, left - player.getHealth());
             });
     input.releaseKey(options -> options.keyUse);
     captures.run("kill @e[tag=hitter]");
@@ -455,6 +477,7 @@ final class Systems {
     context.waitTicks(20);
     float before = health();
     int air = Integer.MAX_VALUE;
+    float stamina = Float.MAX_VALUE;
     input.holdKey(Key.JUMP.code);
     input.holdKey(Key.FORWARD.code);
     for (int tick = 0; tick < 600; tick++) {
@@ -463,7 +486,10 @@ final class Systems {
       }
       context.waitTick();
       air = Math.min(air, player(player -> player.getAirSupply()));
+      stamina = Math.min(stamina, player(Systems::stamina));
     }
+    that(stamina <= 0, "the bar never emptied, so this shows nothing");
+    that(player(player -> player.isInWater()), "it left the pool, so this shows nothing");
     float after = health();
     captures.run(
         "fill %d %d %d %d %d %d air".formatted(X + 5, Y + 1, Z - 3, X + 35, Y + 8, Z + 3));
@@ -582,21 +608,14 @@ final class Systems {
     context.waitTicks(20);
     int died =
         player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS))) - deaths;
-    int spoils =
-        player(
-            player -> {
-              int count = 0;
-              for (ItemStack stack : player.getInventory()) {
-                count += stack.isEmpty() ? 0 : 1;
-              }
-              return count;
-            });
+    int spoils = count("minecraft:raw_copper");
     System.out.println(
-        "PLAYTEST raid: %d waves in %d s, at most %d raiders at once, health low %.1f, died %d times, %d stacks carried"
+        "PLAYTEST raid: %d waves in %d s, at most %d raiders at once, health low %.1f, died %d times, %d raw copper won"
             .formatted(waves, tick / 20, most, lowest, died, spoils));
     that(tick < RAID_TICKS, "it was not over after " + RAID_TICKS / 20 + " s, in wave " + waves);
     that(died == 0, "the player died in wave " + waves);
     that(waves == 3, "it ended after wave " + waves);
+    that(spoils >= 6, "there were no spoils");
   }
 
   private void hold(Key key, boolean down) {
