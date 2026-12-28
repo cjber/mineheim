@@ -372,14 +372,16 @@ public final class RaidsGameTest {
   @GameTest(environment = ALONE + "copper_door", maxTicks = 1200)
   public void raidersCannotBreakAnyOtherDoor(GameTestHelper helper) {
     Stage stage = new Stage(helper, 8);
-    BlockPos door = hut(stage, Blocks.COPPER_DOOR);
+    // Bare copper may weather into another block while the raiders are at it.
+    BlockPos door = hut(stage, Blocks.WAXED_COPPER_DOOR);
     begin(helper, stage)
         .thenExecute(() -> besiege(stage, EntityType.ZOMBIE, door))
         .thenWaitUntil(() -> atTheDoor(helper, stage, door))
         .thenExecuteFor(400, () -> press(stage))
         .thenExecute(() -> {
           helper.assertTrue(
-              stage.level.getBlockState(door).is(Blocks.COPPER_DOOR), "the door still stands");
+              stage.level.getBlockState(door).is(Blocks.WAXED_COPPER_DOOR),
+              "the door still stands");
           stage.leave();
         })
         .thenSucceed();
