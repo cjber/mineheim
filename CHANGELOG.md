@@ -24,6 +24,7 @@ All notable changes to this pack are documented here. The format follows
 
 - Copper, iron, gold, emerald, diamond, redstone and lapis ores now need the pickaxe made from the last tier's boss. Iron and diamond pickaxes no longer mine them.
 - Stamina refills four times as fast and after a shorter pause. Swings, jumps and mining cost less of it, and sneaking costs nothing.
+- You can always swim up, even with no stamina left.
 
 ## [1.3.0] - 2026-12-25
 

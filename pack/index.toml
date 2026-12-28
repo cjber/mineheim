@@ -22,7 +22,7 @@ hash = "b7dfa52b42e916e7327191e2d13a5f510136c9173bc1db73650907e978254cc4"
 
 [[files]]
 file = "config/staminaattributes/server.toml"
-hash = "494ff511637dac4c1ecca1eb1000506c7982807159e321a4252d6d275b25d833"
+hash = "83bf5abd05c56bac2c95aa2bcdc56dac7f22bfd2412852233f6ec567de21f729"
 
 [[files]]
 file = "config/usefulcarts-common.toml"

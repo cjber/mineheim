@@ -110,7 +110,8 @@ public class Captures implements FabricClientGameTest {
             mc.options.broadcastOptions();
           });
       String playtest = System.getenv("CAPTURE_PLAYTEST");
-      if (playtest != null && !playtest.isEmpty()) {
+      boolean systems = playtest != null && playtest.startsWith("systems");
+      if (playtest != null && !playtest.isEmpty() && !systems) {
         end(() -> new Playtest(this, context, server).run(playtest));
       }
       horizon();
@@ -132,7 +133,11 @@ public class Captures implements FabricClientGameTest {
       String film = System.getenv("CAPTURE_FILM");
       end(
           () -> {
-            if (film == null || film.isEmpty()) {
+            if (systems) {
+              // "systems" plays them all, "systems:raid,forge" those two.
+              new Systems(this, context, server)
+                  .run(playtest.substring("systems".length()).replaceFirst("^:", ""));
+            } else if (film == null || film.isEmpty()) {
               scenes();
             } else {
               new Film(this, context).shoot(film);
