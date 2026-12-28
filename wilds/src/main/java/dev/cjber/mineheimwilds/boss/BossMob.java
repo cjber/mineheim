@@ -587,7 +587,8 @@ public abstract class BossMob extends Monster {
         }
       }
     }
-    boolean astray = !home().closerToCenterThan(position(), LEASH);
+    // Along the ground: a cave right under the altar is not far from it.
+    boolean astray = position().subtract(Vec3.atCenterOf(home())).horizontalDistance() > LEASH;
     if (astray || level.getGameTime() - lastSeen >= LEASH_TICKS) {
       goBack();
     }

@@ -96,7 +96,10 @@ public final class OfferingStone extends Block {
       InteractionHand hand,
       BlockHitResult hit) {
     Boss boss = boss(state);
-    if (!Offering.of(boss).acceptedBy(held) && awake(level, pos, boss)) {
+    if (awake(level, pos, boss)) {
+      if (level instanceof ServerLevel && Offering.of(boss).acceptedBy(held)) {
+        player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.awake"));
+      }
       // In a fight the click is meant for the shield.
       return InteractionResult.PASS;
     }
@@ -116,9 +119,9 @@ public final class OfferingStone extends Block {
       sayOffering(player, boss);
     } else if (level.getDifficulty() == Difficulty.PEACEFUL) {
       player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.peaceful"));
-    } else if (awake(level, pos, boss)) {
-      player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.awake"));
-    } else if (Bosses.summon(level, pos, boss, player.position()) != null) {
+    } else if (Bosses.summon(level, pos, boss, player.position()) == null) {
+      player.sendOverlayMessage(Component.translatable("altar.mineheim_wilds.no_room"));
+    } else {
       held.consume(offering.count(), player);
       level.playSound(
           null, pos, SoundEvents.TRIAL_SPAWNER_OMINOUS_ACTIVATE, SoundSource.BLOCKS, 1, 0.7F);

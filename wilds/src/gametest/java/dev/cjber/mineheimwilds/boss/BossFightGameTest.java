@@ -183,6 +183,20 @@ public class BossFightGameTest {
     helper.succeed();
   }
 
+  @GameTest
+  public void aFightThatGoesIntoACaveUnderTheAltarGoesOn(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos cave = helper.absolutePos(new BlockPos(1, 0, 1));
+    BossMob boss = Bosses.summon(level, cave.above(70), Boss.ISGRIM, Vec3.atCenterOf(cave));
+    boss.snapTo(Vec3.atBottomCenterOf(cave.above()));
+    for (int tick = 0; tick < 100; tick++) {
+      level.tickNonPassenger(boss);
+      helper.assertFalse(boss.returning(), "it gave up under its altar");
+    }
+    boss.discard();
+    helper.succeed();
+  }
+
   @GameTest(maxTicks = 1400)
   public void leftAloneItWalksHomeAndHeals(GameTestHelper helper) {
     BlockPos altar = helper.absolutePos(new BlockPos(1, 0, 1));
@@ -205,24 +219,25 @@ public class BossFightGameTest {
             }));
   }
 
-  @GameTest(environment = "mineheim_wilds_test:calling", maxTicks = 100)
+  @GameTest(environment = "mineheim_wilds_test:offering", maxTicks = 100)
   public void theWalkHomeTeleportPutsItOffTheStone(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     AltarSite.Site site = AltarSite.place(helper, Tier.MEADOWS, new ChunkPos(700, 700));
     BlockPos home = site.stone();
     BossMob boss = Bosses.summon(level, home, Boss.SKOVHORN, Vec3.atCenterOf(home));
     helper.assertTrue(boss != null, "a boss should be called");
-    // High over the altar in a pen, so that it cannot walk home.
+    // Led too far away and up in a pen, so that it cannot walk home.
+    BlockPos far = home.offset(70, 40, 0);
     List<BlockPos> pen =
-        BlockPos.betweenClosedStream(home.offset(-2, 69, -2), home.offset(2, 74, 2))
+        BlockPos.betweenClosedStream(far.offset(-2, -1, -2), far.offset(2, 4, 2))
             .map(BlockPos::immutable)
             .filter(pos ->
-                pos.getY() == home.getY() + 69
-                    || Math.abs(pos.getX() - home.getX()) == 2
-                    || Math.abs(pos.getZ() - home.getZ()) == 2)
+                pos.getY() == far.getY() - 1
+                    || Math.abs(pos.getX() - far.getX()) == 2
+                    || Math.abs(pos.getZ() - far.getZ()) == 2)
             .toList();
     pen.forEach(pos -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
-    boss.snapTo(Vec3.atBottomCenterOf(home.above(70)));
+    boss.snapTo(Vec3.atBottomCenterOf(far));
     boolean returning = false;
     for (int tick = 0; tick < 600; tick++) {
       level.tickNonPassenger(boss);
@@ -233,9 +248,8 @@ public class BossFightGameTest {
     }
     helper.assertTrue(returning, "the boss never set off home");
     helper.assertFalse(boss.returning(), "the boss is still returning");
-    double ground = Ground.below(level, boss.getX(), home.getY() + 1, boss.getZ());
     helper.assertTrue(
-        Math.abs(boss.getY() - ground) < 0.001 && boss.getY() < home.getY() - 0.999,
+        boss.getY() > home.getY() - 1.1 && boss.getY() < home.getY() - 0.999,
         "teleported with feet at " + boss.getY() + " instead of the ring floor");
     helper.assertTrue(level.noCollision(boss), "the boss overlaps a block after returning home");
     pen.forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));

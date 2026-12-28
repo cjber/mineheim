@@ -4,7 +4,6 @@ import dev.cjber.mineheimwilds.Boss;
 import dev.cjber.mineheimwilds.Tier;
 import dev.cjber.mineheimwilds.boss.BossMob;
 import dev.cjber.mineheimwilds.boss.Bosses;
-import dev.cjber.mineheimwilds.boss.Ground;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -21,6 +20,7 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -29,10 +29,9 @@ import net.minecraft.world.phys.Vec3;
 /** What the offering stone takes and when it calls its boss. */
 public final class OfferingGameTest {
   private static final String ALONE = "mineheim_wilds_test:offering";
-  private static final String CALLING = "mineheim_wilds_test:calling";
   private static final BlockPos STONE = new BlockPos(3, 1, 3);
 
-  @GameTest(environment = CALLING, maxTicks = 400)
+  @GameTest(environment = ALONE, maxTicks = 400)
   public void theBossRisesAcrossTheStoneOnTheRingFloor(GameTestHelper helper) {
     ServerLevel level = helper.getLevel();
     for (Tier tier : Tier.values()) {
@@ -56,9 +55,8 @@ public final class OfferingGameTest {
                 mob -> mob.boss() == kind && mob.isAlive());
         helper.assertValueEqual(called.size(), 1, "bosses called " + where);
         BossMob boss = called.getFirst();
-        double ground = Ground.below(level, boss.getX(), stone.getY() + 1, boss.getZ());
         helper.assertTrue(
-            Math.abs(boss.getY() - ground) < 0.001 && boss.getY() <= stone.getY() - 1 + 0.001,
+            boss.getY() > stone.getY() - 1.1 && boss.getY() < stone.getY() - 0.999,
             where + ": feet at " + boss.getY() + " instead of the ring floor");
         helper.assertTrue(level.noCollision(boss), where + ": the boss overlaps a block");
         double across =
@@ -74,6 +72,60 @@ public final class OfferingGameTest {
       }
     }
     helper.succeed();
+  }
+
+  @GameTest(environment = ALONE, maxTicks = 200)
+  public void theBossFindsClearFloorInARingThatWasBuiltIn(GameTestHelper helper) {
+    ServerLevel level = helper.getLevel();
+    BlockPos stone = AltarSite.place(helper, Tier.MEADOWS, new ChunkPos(800, 500)).stone();
+    BlockPos floor = stone.below(2);
+    // Every spot has a dirt path under its middle and higher cobble beside it.
+    ring(floor)
+        .forEach(pos ->
+            level.setBlockAndUpdate(
+                pos,
+                (pos.getX() + pos.getZ() - floor.getX() - floor.getZ()) % 2 == 0
+                    ? Blocks.COBBLESTONE.defaultBlockState()
+                    : Blocks.DIRT_PATH.defaultBlockState()));
+    TestPlayer player = TestPlayer.join(helper, AltarSite.relative(helper, stone.offset(0, -1, 2)));
+    Vec3 rose = rise(level, stone, player);
+    helper.assertTrue(Math.abs(rose.y - stone.getY() + 1) < 0.1, "rose at " + rose);
+    helper.assertTrue(rose.z < stone.getZ() - 2, "rose at " + rose + ", not across the stone");
+
+    // A pillar, a pit and a friend stand across the stone.
+    BlockPos across = BlockPos.containing(rose);
+    level.setBlockAndUpdate(across, Blocks.CHEST.defaultBlockState());
+    Vec3 besideChest = rise(level, stone, player);
+    helper.assertTrue(Math.abs(besideChest.y - stone.getY() + 1) < 0.1, "chest: " + besideChest);
+    level.removeBlock(across, false);
+    TestPlayer friend = TestPlayer.join(helper, AltarSite.relative(helper, across));
+    helper.assertTrue(rise(level, stone, player).distanceTo(rose) > 1, "it rose inside a friend");
+    friend.leave();
+
+    // Under a low roof nothing rises, and the offering is kept.
+    ring(stone.above(1))
+        .forEach(pos -> level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+    ItemStack leather = Offering.of(Boss.SKOVHORN).stack();
+    int count = leather.getCount();
+    player.setItemInHand(InteractionHand.MAIN_HAND, leather);
+    helper.useBlock(AltarSite.relative(helper, stone), player);
+    helper.assertValueEqual(player.told(), "altar.mineheim_wilds.no_room", "the action bar");
+    helper.assertValueEqual(leather.getCount(), count, "what is left of the offering");
+    player.leave();
+    helper.succeed();
+  }
+
+  private static List<BlockPos> ring(BlockPos middle) {
+    return BlockPos.betweenClosedStream(middle.offset(-6, 0, -6), middle.offset(6, 0, 6))
+        .map(BlockPos::immutable)
+        .toList();
+  }
+
+  /** Where Skovhorn rises for a player. He leaves again at once. */
+  private static Vec3 rise(ServerLevel level, BlockPos stone, TestPlayer player) {
+    BossMob boss = Bosses.summon(level, stone, Boss.SKOVHORN, player.position());
+    boss.discard();
+    return boss.position();
   }
 
   @GameTest(environment = ALONE)
@@ -106,13 +158,18 @@ public final class OfferingGameTest {
     BlockPos stone = helper.absolutePos(STONE);
     BlockHitResult hit = new BlockHitResult(stone.getCenter(), Direction.WEST, stone, false);
     Bosses.summon(level, stone, Boss.ROTVID, player.position());
-    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COPPER_SWORD));
-    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
-    for (InteractionHand hand : InteractionHand.values()) {
+    ItemStack leftOver = new ItemStack(Items.COPPER_INGOT, 12);
+    for (ItemStack held :
+        List.of(
+            new ItemStack(Items.COPPER_SWORD),
+            leftOver,
+            ItemStack.EMPTY,
+            new ItemStack(Items.SHIELD))) {
+      player.setItemInHand(InteractionHand.MAIN_HAND, held);
       helper.assertValueEqual(
-          player.gameMode.useItemOn(player, level, player.getItemInHand(hand), hand, hit),
+          player.gameMode.useItemOn(player, level, held, InteractionHand.MAIN_HAND, hit),
           InteractionResult.PASS,
-          "what the stone does with the " + hand);
+          "what the stone does with " + held);
     }
     called(helper, Boss.ROTVID).forEach(Entity::discard);
     player.leave();

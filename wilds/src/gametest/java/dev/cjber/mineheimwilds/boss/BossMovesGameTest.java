@@ -23,6 +23,9 @@ public class BossMovesGameTest {
 
   private static final int REACTION = 5;
 
+  /** What turning round and getting up to speed costs a player who runs. */
+  private static final int TURN = 3;
+
   /** To see an attack, press the key and wait the five ticks until a raised shield blocks. */
   private static final int SHIELD_UP = REACTION + 3 + 5;
 
@@ -48,14 +51,14 @@ public class BossMovesGameTest {
           new Attack(Boss.SKOVHORN, Skovhorn.CHARGE, 8, 28, 36, Dodge.ASIDE, true),
           new Attack(Boss.SKOVHORN, Skovhorn.STOMP, 4, 24, 32, Dodge.JUMP, true),
           new Attack(Boss.SKOVHORN, Skovhorn.BOLT, 8, 46, 46, Dodge.ASIDE, false),
-          new Attack(Boss.ROTVID, Rotvid.SWIPE, 3, 18, 18, Dodge.BACK, true),
+          new Attack(Boss.ROTVID, Rotvid.SWIPE, 2.3, 22, 22, Dodge.BACK, true),
           new Attack(Boss.ROTVID, Rotvid.SLAM, 4, 24, 24, Dodge.ASIDE, true),
           new Attack(Boss.ROTVID, Rotvid.ROOTS, 8, 36, 36, Dodge.ASIDE, false),
           new Attack(Boss.MOSEKONG, Mosekong.SLAM, 2.6, 22, 22, Dodge.BACK, true),
           new Attack(Boss.MOSEKONG, Mosekong.BACKHAND, 3, 16, 16, Dodge.BACK, true),
           new Attack(Boss.MOSEKONG, Mosekong.LEAP, 8, 32, 38, Dodge.ASIDE, true),
           new Attack(Boss.MOSEKONG, Mosekong.SPEW, 8, 44, 44, Dodge.BACK, false),
-          new Attack(Boss.ISGRIM, Isgrim.BITE, 2.5, 15, 15, Dodge.BACK, true),
+          new Attack(Boss.ISGRIM, Isgrim.BITE, 2.5, 17, 17, Dodge.BACK, true),
           new Attack(Boss.ISGRIM, Isgrim.LEAP, 8, 28, 34, Dodge.ASIDE, true),
           new Attack(Boss.ISGRIM, Isgrim.BREATH, 4, 20, 20, Dodge.AROUND, true),
           new Attack(Boss.SOLBRAND, Solbrand.SWEEP, 4, 18, 18, Dodge.BACK, true),
@@ -223,8 +226,9 @@ public class BossMovesGameTest {
   @GameTest
   public void aPlayerWhoMovesInTimeIsNotHit(GameTestHelper helper) {
     for (Attack attack : ATTACKS) {
-      dodge(helper, attack, false);
-      dodge(helper, attack, true);
+      for (boolean fast : new boolean[] {false, true}) {
+        dodge(helper, attack, fast);
+      }
     }
     helper.succeed();
   }
@@ -241,7 +245,7 @@ public class BossMovesGameTest {
       boss.begin(attack.move());
       int air = -1;
       for (int tick = 1; tick <= attack.to() + 40; tick++) {
-        double run = Math.max(0, tick - REACTION) * Arena.SPRINT;
+        double run = Math.max(0, tick - REACTION - TURN) * Arena.SPRINT;
         switch (attack.dodge()) {
           case BACK -> player.setPos(stood.add(0, 0, run));
           case ASIDE -> player.setPos(stood.add(run, 0, 0));

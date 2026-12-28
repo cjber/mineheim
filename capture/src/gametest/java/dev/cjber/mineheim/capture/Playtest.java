@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 import java.util.function.Function;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -112,6 +113,8 @@ final class Playtest {
       String move,
       int windUp,
       Vec3 aim,
+      int helpers,
+      boolean helperNear,
       double ring,
       Vec3 mark) {
     double distance() {
@@ -129,6 +132,18 @@ final class Playtest {
   private int blocked;
 
   private int around;
+
+  /** Ticks spent running at something in the way, and ticks left of running along it. */
+  private int pinned;
+
+  private int turned;
+
+  private int side = 1;
+
+  /** The way it runs from the marks on the ground, and ticks until it forgets it. */
+  private Vec3 escape;
+
+  private int marked;
   private Vec3 last = Vec3.ZERO;
 
   Playtest(Captures captures, ClientGameTestContext context, TestServerContext server) {
@@ -139,7 +154,7 @@ final class Playtest {
   }
 
   void run(String names) {
-    int rounds = Integer.parseInt(System.getenv().getOrDefault("PLAYTEST_ROUNDS", "1"));
+    int rounds = playtestRounds();
     captures.run("gamerule keep_inventory true", "time set 6000");
     // A fight is seen from close by, and every tick of it is drawn.
     context.runOnClient(
@@ -147,6 +162,10 @@ final class Playtest {
           mc.options.renderDistance().set(6);
           mc.options.broadcastOptions();
         });
+    List<String> known = Stream.of(Foe.values()).map(Foe::id).toList();
+    if (!names.equals("all") && !known.containsAll(List.of(names.split(",")))) {
+      throw new AssertionError(names + " is not all, nor some of " + known);
+    }
     for (Foe foe : Foe.values()) {
       if (!names.equals("all") && !List.of(names.split(",")).contains(foe.id())) {
         continue;
@@ -174,10 +193,22 @@ final class Playtest {
     }
   }
 
+  private static int playtestRounds() {
+    String rounds = System.getenv("PLAYTEST_ROUNDS");
+    return rounds == null || rounds.isEmpty() ? 1 : Integer.parseInt(rounds);
+  }
+
   private void fight(Foe foe, Style style, int round, BlockPos stone) {
     String name = foe.id() + "-" + style.name().toLowerCase(Locale.ROOT) + "-" + round;
     // South of the stone, where the way into the ring is.
     Vec3 stand = Vec3.atBottomCenterOf(stone).add(0, -1, 3);
+    // What the last fight taught would make this one easier.
+    for (String skill : List.of(
+        "vitality", "strength", "toughness", "entity_reach", "walking_speed", "jump")) {
+      captures.run(
+          "experienceskills set @a " + skill + " 0 levels",
+          "experienceskills set @a " + skill + " 0 points");
+    }
     captures.run(
         "gamemode survival @a",
         "clear @a",
@@ -222,15 +253,14 @@ final class Playtest {
     }
     double height = sight.boss.y - (stone.getY() - 1);
     double beside = sight.boss.subtract(Vec3.atBottomCenterOf(stone)).horizontalDistance();
-    if (round == 0 && style == Style.EAGER) {
-      face(sight.boss.add(0, 1.5, 0));
-      context.waitTicks(20);
-      captures.shot("risen-" + foe.id(), true);
-    }
+    // Every fight gets the same look at the boss, though only the first is kept.
+    face(sight.boss.add(0, 1.5, 0));
+    context.waitTicks(20);
+    captures.shot("risen-" + foe.id(), true);
     captures.select(0);
     Tally tally = new Tally();
     List<String> ticks = new ArrayList<>();
-    ticks.add("tick,health,stamina,max_stamina,boss_health,distance,move,doing");
+    ticks.add("tick,health,stamina,max_stamina,boss_health,distance,move,doing,x,z,boss_x,boss_z,helpers,y,boss_y");
     Random random = new Random(31L * round + style.ordinal());
     int deaths = sight.deaths;
     String move = "";
@@ -243,6 +273,7 @@ final class Playtest {
     for (; tick < LONGEST; tick++) {
       sight = see(foe);
       if (!sight.alive || sight.deaths > deaths) {
+        tally.count(sight);
         break;
       }
       if (sight.move.equals(move)) {
@@ -275,7 +306,7 @@ final class Playtest {
       }
       tally.count(sight);
       ticks.add(
-          "%d,%.1f,%.2f,%.0f,%.1f,%.1f,%s,%s"
+          "%d,%.1f,%.2f,%.0f,%.1f,%.1f,%s,%s,%.2f,%.2f,%.2f,%.2f,%d,%.2f,%.2f"
               .formatted(
                   tick,
                   sight.health,
@@ -284,7 +315,14 @@ final class Playtest {
                   sight.bossHealth,
                   sight.distance(),
                   move,
-                  doing));
+                  doing,
+                  sight.me.x,
+                  sight.me.z,
+                  sight.boss.x,
+                  sight.boss.z,
+                  sight.helpers,
+                  sight.me.y,
+                  sight.boss.y));
       context.waitTick();
     }
     hold();
@@ -351,27 +389,39 @@ final class Playtest {
       return "jump";
     }
     if (sight.mark != null) {
+      // One mark follows another to where the player stands, so it keeps running the same way.
       Vec3 out = sight.me.subtract(sight.mark).horizontal();
-      run(sight, out.length() < 0.2 ? aside : out.normalize());
+      if (escape == null || out.length() > 0.2 && out.dot(escape) < 0) {
+        escape = out.length() < 0.2 ? aside : out.normalize();
+      }
+      marked = 20;
+      run(sight, escape);
       return "leave the mark";
+    }
+    if (--marked < 0) {
+      escape = null;
     }
     if (move.equals("charge") && noticed) {
       run(sight, aside);
       return "sidestep";
     }
-    boolean coming = !move.isEmpty() && sight.windUp > 0 && seen <= sight.windUp + 2;
+    // A sweep may come twice, a breath goes on, and a leap has yet to land.
+    boolean lasting = List.of("sweep", "breath", "leap").contains(move);
+    boolean coming = !move.isEmpty() && sight.windUp > 0 && (lasting || seen <= sight.windUp + 2);
     if (coming && noticed && sight.distance() < 7 && !move.equals("roar") && !move.equals("stomp")) {
       if (shield) {
-        face(sight.aim);
+        // Its helpers may be nearer, but this blow is the one to stop.
+        face(sight.boss.add(0, Captures.EYE_HEIGHT, 0));
         hold(Key.SHIELD);
         return "block";
       }
-      // A trunk or a sword that comes down on a line is stepped out of, a sweep is run from.
-      run(sight, move.equals("slam") || move.equals("cleave") ? aside : away);
+      // A trunk or a sword that comes down on a line is stepped out of, a breath is run around, and
+      // a sweep is run from.
+      run(sight, List.of("slam", "cleave", "breath").contains(move) ? aside : away);
       return "get clear";
     }
     face(sight.aim);
-    if (resting) {
+    if (resting && !(sight.helperNear && sight.stamina > 1)) {
       hold(sight.distance() < 6 ? new Key[] {Key.BACK} : new Key[0]);
       return "recover";
     }
@@ -411,7 +461,15 @@ final class Playtest {
   }
 
   private void run(Sight sight, Vec3 way) {
-    face(sight.me.add(way.scale(8)).add(0, Captures.EYE_HEIGHT, 0));
+    // Against a pillar it turns along it.
+    pinned = sight.speed < 0.12 ? pinned + 1 : Math.max(0, pinned - 1);
+    if (pinned > 4) {
+      pinned = 0;
+      turned = 10;
+      side = -side;
+    }
+    Vec3 clear = turned-- > 0 ? way.yRot(side * (float) Math.PI / 2) : way;
+    face(sight.me.add(clear.scale(8)).add(0, Captures.EYE_HEIGHT, 0));
     hold(Key.FORWARD, Key.SPRINT);
   }
 
@@ -444,6 +502,7 @@ final class Playtest {
           Vec3 me = player.position();
           LivingEntity boss = null;
           LivingEntity helper = null;
+          int helpers = 0;
           double ring = -1;
           Vec3 mark = null;
           for (Entity entity : around(s.overworld())) {
@@ -460,10 +519,11 @@ final class Playtest {
                   && distance < (double) call(kind, "radius") + 0.6) {
                 mark = entity.position();
               }
-            } else if (entity instanceof LivingEntity living
-                && living.isAlive()
-                && entity.distanceTo(player) < 3) {
-              helper = living;
+            } else if (entity instanceof LivingEntity living && living.isAlive()) {
+              helpers++;
+              if (living.distanceTo(player) < 3) {
+                helper = living;
+              }
             }
           }
           boolean alive = boss != null && boss.isAlive();
@@ -492,6 +552,8 @@ final class Playtest {
                       .position()
                       .add(0, Math.min(Captures.EYE_HEIGHT, target.getBbHeight() * 0.6), 0)
                   : me,
+              helpers,
+              helper != null,
               ring,
               mark);
         });

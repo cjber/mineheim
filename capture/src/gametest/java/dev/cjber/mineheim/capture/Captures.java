@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -1337,11 +1338,21 @@ public class Captures implements FabricClientGameTest {
     if (found == null) {
       throw new AssertionError("no " + structure + " near the homestead for seed " + SEED);
     }
-    System.out.println("altar at " + found.getFirst());
-    return found.getFirst();
+    // The altar looks for level ground around the chunk it was found in, up to 64 blocks away.
+    BlockPos centre =
+        level
+            .getChunk(found.getFirst().getX() >> 4, found.getFirst().getZ() >> 4,
+                ChunkStatus.STRUCTURE_STARTS)
+            .getStartForStructure(altar.value())
+            .getPieces()
+            .getFirst()
+            .getBoundingBox()
+            .getCenter();
+    System.out.println("altar at " + centre);
+    return centre;
   }
 
-  /** The offering stone of the altar grown within a chunk or two of a spot. */
+  /** The offering stone of the altar round a spot. */
   static BlockPos offeringStone(ServerLevel level, BlockPos near) {
     int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, near.getX(), near.getZ());
     for (BlockPos pos : BlockPos.withinManhattan(near.atY(y), 24, 24, 24)) {

@@ -26,7 +26,7 @@ public final class Isgrim extends BossMob {
 
   static final Move ROAR = Move.gesture("roar", 18, 40, 6, SoundEvents.RAVAGER_ROAR, 1.5F);
   static final Move BITE =
-      new Move("bite", 15, 28, 0, 3.4, 5, 20, 0, false, VOICE.growlSound().value(), 0.6F);
+      new Move("bite", 17, 30, 0, 3.4, 5, 20, 0, false, VOICE.growlSound().value(), 0.6F);
   static final Move LEAP =
       new Move("leap", 16, 80, 4.5, 16, 5, 0, 120, true, VOICE.growlSound().value(), 0.45F);
   static final Move BREATH =

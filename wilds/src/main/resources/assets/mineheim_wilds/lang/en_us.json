@@ -39,6 +39,7 @@
 	"altar.mineheim_wilds.wants": "The stone wants %s %s",
 	"altar.mineheim_wilds.label": "%s %s",
 	"altar.mineheim_wilds.awake": "The boss of this altar is already awake",
+	"altar.mineheim_wilds.no_room": "Clear the ring first: the boss has no room to rise",
 	"altar.mineheim_wilds.peaceful": "Nothing answers while the world is peaceful",
 	"ore.mineheim_wilds.needs": "%s needs a stronger pickaxe: %s",
 	"rune.mineheim_wilds.wrong_world": "The rune only knows the way in the Overworld",
