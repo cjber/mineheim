@@ -626,7 +626,7 @@ public abstract class BossMob extends Monster {
       navigation.moveTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 1.2);
     }
     if (walkingHome > WALK_HOME_TICKS) {
-      Bosses.place((ServerLevel) level(), this, home, null);
+      Bosses.place((ServerLevel) level(), this, home, Vec3.atCenterOf(home));
     }
     if (home.closerToCenterThan(position(), 5) && getHealth() >= getMaxHealth()) {
       navigation.stop();

@@ -95,11 +95,16 @@ public final class OfferingStone extends Block {
       Player player,
       InteractionHand hand,
       BlockHitResult hit) {
+    Boss boss = boss(state);
+    if (!Offering.of(boss).acceptedBy(held) && awake(level, pos, boss)) {
+      // In a fight the click is meant for the shield.
+      return InteractionResult.PASS;
+    }
     if (held.isEmpty()) {
       return InteractionResult.TRY_WITH_EMPTY_HAND;
     }
     if (level instanceof ServerLevel server) {
-      offer(server, pos, boss(state), player, held);
+      offer(server, pos, boss, player, held);
     }
     return InteractionResult.SUCCESS;
   }
@@ -132,7 +137,7 @@ public final class OfferingStone extends Block {
     }
   }
 
-  private static boolean awake(ServerLevel level, BlockPos pos, Boss boss) {
+  private static boolean awake(Level level, BlockPos pos, Boss boss) {
     return !level
         .getEntities(
             Bosses.type(boss), new AABB(pos).inflate(BOSS_RANGE), entity -> entity.isAlive())

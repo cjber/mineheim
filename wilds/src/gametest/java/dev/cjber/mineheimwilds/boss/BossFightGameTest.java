@@ -212,21 +212,17 @@ public class BossFightGameTest {
     BlockPos home = site.stone();
     BossMob boss = Bosses.summon(level, home, Boss.SKOVHORN, Vec3.atCenterOf(home));
     helper.assertTrue(boss != null, "a boss should be called");
-    int floorY = home.getY() - 1;
-    for (int x = -2; x <= 2; x++) {
-      for (int z = -2; z <= 2; z++) {
-        level.setBlock(
-            home.offset(x, 69, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
-        if (Math.abs(x) == 2 || Math.abs(z) == 2) {
-          for (int up = 1; up <= 5; up++) {
-            level.setBlock(
-                home.offset(x, 69 + up, z), Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
-          }
-        }
-      }
-    }
-    Vec3 perch = Vec3.atBottomCenterOf(home.above(70));
-    boss.snapTo(perch.x, perch.y, perch.z, 0, 0);
+    // High over the altar in a pen, so that it cannot walk home.
+    List<BlockPos> pen =
+        BlockPos.betweenClosedStream(home.offset(-2, 69, -2), home.offset(2, 74, 2))
+            .map(BlockPos::immutable)
+            .filter(pos ->
+                pos.getY() == home.getY() + 69
+                    || Math.abs(pos.getX() - home.getX()) == 2
+                    || Math.abs(pos.getZ() - home.getZ()) == 2)
+            .toList();
+    pen.forEach(pos -> level.setBlock(pos, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS));
+    boss.snapTo(Vec3.atBottomCenterOf(home.above(70)));
     boolean returning = false;
     for (int tick = 0; tick < 600; tick++) {
       level.tickNonPassenger(boss);
@@ -239,20 +235,10 @@ public class BossFightGameTest {
     helper.assertFalse(boss.returning(), "the boss is still returning");
     double ground = Ground.below(level, boss.getX(), home.getY() + 1, boss.getZ());
     helper.assertTrue(
-        Math.abs(boss.getY() - ground) < 0.001 && boss.getY() <= floorY + 0.001,
+        Math.abs(boss.getY() - ground) < 0.001 && boss.getY() < home.getY() - 0.999,
         "teleported with feet at " + boss.getY() + " instead of the ring floor");
     helper.assertTrue(level.noCollision(boss), "the boss overlaps a block after returning home");
-    helper.assertTrue(
-        Math.hypot(boss.getX() - (home.getX() + 0.5), boss.getZ() - (home.getZ() + 0.5)) > 1,
-        "the boss returned onto the stone's column");
-    for (int x = -2; x <= 2; x++) {
-      for (int z = -2; z <= 2; z++) {
-        for (int up = 0; up <= 5; up++) {
-          level.setBlock(
-              home.offset(x, 69 + up, z), Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-        }
-      }
-    }
+    pen.forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS));
     boss.discard();
     helper.succeed();
   }

@@ -98,6 +98,7 @@ final class Playtest {
   /** What the player can see of the fight, and what their bars say. */
   private record Sight(
       Vec3 me,
+      double speed,
       float health,
       float maxHealth,
       float stamina,
@@ -124,6 +125,12 @@ final class Playtest {
   private final TestInput input;
   private final Set<Key> held = EnumSet.noneOf(Key.class);
 
+  /** Ticks spent walking at something in the way, and ticks left of going round it. */
+  private int blocked;
+
+  private int around;
+  private Vec3 last = Vec3.ZERO;
+
   Playtest(Captures captures, ClientGameTestContext context, TestServerContext server) {
     this.captures = captures;
     this.context = context;
@@ -134,6 +141,12 @@ final class Playtest {
   void run(String names) {
     int rounds = Integer.parseInt(System.getenv().getOrDefault("PLAYTEST_ROUNDS", "1"));
     captures.run("gamerule keep_inventory true", "time set 6000");
+    // A fight is seen from close by, and every tick of it is drawn.
+    context.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(6);
+          mc.options.broadcastOptions();
+        });
     for (Foe foe : Foe.values()) {
       if (!names.equals("all") && !List.of(names.split(",")).contains(foe.id())) {
         continue;
@@ -379,6 +392,16 @@ final class Playtest {
       }
       return "wait for the swing";
     }
+    if (around > 0) {
+      around--;
+      run(sight, aside);
+      return "go round";
+    }
+    blocked = sight.speed < 0.02 ? blocked + 1 : 0;
+    if (blocked > 8) {
+      blocked = 0;
+      around = 12;
+    }
     if (sight.distance() > 5) {
       hold(Key.FORWARD, Key.SPRINT);
     } else {
@@ -447,8 +470,11 @@ final class Playtest {
           Object move = alive ? call(boss, "move") : null;
           Vec3 at = alive ? boss.position() : me;
           LivingEntity target = helper != null ? helper : boss;
+          double speed = me.subtract(last).horizontalDistance();
+          last = me;
           return new Sight(
               me,
+              speed,
               player.getHealth(),
               player.getMaxHealth(),
               (float) call(player, "staminaattributes$getStamina"),

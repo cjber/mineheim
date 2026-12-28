@@ -89,7 +89,7 @@ public final class Bosses {
    * @return the boss, or null when the world did not take it
    */
   public static @Nullable BossMob summon(
-      ServerLevel level, BlockPos altar, Boss boss, @Nullable Vec3 caller) {
+      ServerLevel level, BlockPos altar, Boss boss, Vec3 caller) {
     BossMob mob = type(boss).create(level, EntitySpawnReason.TRIGGERED);
     if (mob == null) {
       return null;
@@ -106,19 +106,18 @@ public final class Bosses {
    * Stands a boss on the floor of an altar's ring, across the stone from the caller and facing
    * them. Only where nothing in the ring leaves it room does it stand on the stone.
    */
-  static void place(ServerLevel level, BossMob mob, BlockPos altar, @Nullable Vec3 caller) {
+  static void place(ServerLevel level, BossMob mob, BlockPos altar, Vec3 caller) {
     Vec3 foot = Vec3.atBottomCenterOf(altar.below());
-    Vec3 from = caller == null ? foot : caller;
     Vec3 spot =
         IntStream.range(0, 8)
             .mapToObj(i -> new Vec3(RING_SPOT, 0, 0).yRot((float) (i * Math.PI / 4)))
             .map(way -> grounded(level, foot.add(way)))
             .filter(at -> Math.abs(at.y - foot.y) <= 2)
             .filter(at -> level.noCollision(mob, mob.getType().getDimensions().makeBoundingBox(at)))
-            .max(Comparator.comparingDouble(from::distanceToSqr))
+            .max(Comparator.comparingDouble(caller::distanceToSqr))
             .orElseGet(() -> grounded(level, foot));
     mob.snapTo(spot);
-    mob.face(from, 180);
+    mob.face(caller, 180);
   }
 
   private static Vec3 grounded(ServerLevel level, Vec3 at) {

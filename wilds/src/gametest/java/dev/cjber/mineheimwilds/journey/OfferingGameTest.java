@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /** What the offering stone takes and when it calls its boss. */
@@ -92,6 +94,26 @@ public final class OfferingGameTest {
     called(helper, Boss.ROTVID).forEach(Entity::discard);
     helper.useBlock(STONE, player);
     helper.assertValueEqual(copper.getCount(), 4, "ingots left after fighting it again");
+    called(helper, Boss.ROTVID).forEach(Entity::discard);
+    player.leave();
+    helper.succeed();
+  }
+
+  @GameTest(environment = ALONE)
+  public void aShieldGoesUpInFrontOfTheStoneWhileTheBossIsAwake(GameTestHelper helper) {
+    TestPlayer player = beside(helper, Boss.ROTVID);
+    ServerLevel level = helper.getLevel();
+    BlockPos stone = helper.absolutePos(STONE);
+    BlockHitResult hit = new BlockHitResult(stone.getCenter(), Direction.WEST, stone, false);
+    Bosses.summon(level, stone, Boss.ROTVID, player.position());
+    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COPPER_SWORD));
+    player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+    for (InteractionHand hand : InteractionHand.values()) {
+      helper.assertValueEqual(
+          player.gameMode.useItemOn(player, level, player.getItemInHand(hand), hand, hit),
+          InteractionResult.PASS,
+          "what the stone does with the " + hand);
+    }
     called(helper, Boss.ROTVID).forEach(Entity::discard);
     player.leave();
     helper.succeed();
