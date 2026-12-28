@@ -55,10 +55,10 @@ final class Playtest {
 
   private enum Foe {
     SKOVHORN("meadows", "leather 8", "stone_sword", "leather", "", "air"),
-    ROTVID("black_forest", "copper_ingot 8", "copper_sword", "copper", "", "air"),
+    ROTVID("black_forest", "copper_ingot 8", "copper_sword", "copper", "[mineheim_smithy:level=2]", "air"),
     MOSEKONG("swamp", "iron_ingot 8", "iron_sword", "iron", "", HEALING),
     ISGRIM("mountains", "gold_ingot 8", "iron_sword", "iron", "[mineheim_smithy:level=3]", HEALING),
-    SOLBRAND("plains", "diamond 4", "diamond_sword", "diamond", "", HEALING);
+    SOLBRAND("plains", "diamond 4", "diamond_sword", "diamond", "[mineheim_smithy:level=3]", HEALING);
 
     final String tier;
     final String offering;
