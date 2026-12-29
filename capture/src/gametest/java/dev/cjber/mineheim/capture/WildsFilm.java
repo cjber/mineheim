@@ -51,7 +51,7 @@ final class WildsFilm {
     switch (shot) {
       // A small boat in a storm, and what is behind it.
       case "boat" -> {
-        launch("oak_boat", 13000);
+        launch("oak_boat", 12650);
         film.scene(
             shot,
             168,
@@ -65,34 +65,40 @@ final class WildsFilm {
       }
       // Straight down on the boat, and the length of the serpent around it.
       case "shadow" -> {
-        launch("oak_boat", 12800);
+        launch("oak_boat", 11000);
         film.scene(
             shot,
             192,
             (mc, frame) ->
-                new Film.View(mc.player.position().add(0, 34 - frame * 0.04, 0), frame * 0.12f, 90, 58),
+                new Film.View(mc.player.position().add(0, 34 - frame * 0.06, 0), frame * 0.12f, 90, 58),
             () -> serpentIs("CIRCLE", 60),
             null);
       }
-      // It comes up beside the boat, seen from the water on the far side.
+      // It comes up between the boat and the setting sun, seen from the water on the near side.
       case "rise" -> {
-        launch("oak_boat", 12900);
-        film.scene(shot, 200, (mc, frame) -> fromBelow(mc, 6.5, 1.1, 78), () -> serpentIs("RISE", 8), null);
+        launch("oak_boat", 12650);
+        film.scene(
+            shot,
+            200,
+            (mc, frame) -> beside(mc, -4.6, 1.2, 0.6, 72),
+            () -> risesInTheWest(8),
+            frame -> aimAt(WildsFilm::serpent, 0.4));
       }
-      // The same beside a cog, whose mast gives its height.
+      // The same along the side of a cog, whose mast gives its height.
       case "mast" -> {
-        launch("shippy-ships:spruce_cog", 12900);
-        film.scene(shot, 220, (mc, frame) -> fromBelow(mc, 11, 1.4, 80), () -> serpentIs("RISE", 8), null);
+        launch("shippy-ships:spruce_cog", 12650);
+        film.scene(
+            shot, 220, (mc, frame) -> beside(mc, 5.5, 10, 0.9, 78), () -> risesInTheWest(8), null);
       }
       // Over the player's shoulder into its jaws, and the shield that meets them.
       case "jaws" -> {
-        launch("oak_boat", 12900);
+        launch("oak_boat", 12650);
         film.scene(
             shot,
             140,
             (mc, frame) -> {
               Entity serpent = serpent(mc);
-              return serpent == null ? resting(mc) : behind(mc, serpent.position(), 2.3, 1.0, 0.7, 84);
+              return serpent == null ? resting(mc) : behind(mc, serpent.position(), 2.6, 1.1, 0.5, 86);
             },
             () -> serpentIs("WATCH", 0),
             frame -> {
@@ -132,18 +138,23 @@ final class WildsFilm {
               if (stag == null) {
                 return resting(mc);
               }
-              Vec3 way = flat(mc.player.position().subtract(stag.position()));
               return Film.View.at(
-                  stag.position().add(way.scale(4.6)).add(across(way).scale(1.2)).add(0, 0.5, 0),
-                  follow(stag.position().add(0, 2.7, 0)),
-                  80);
+                  stag.position().add(line.scale(2.6)).add(across(line).scale(-3.2)).add(0, 0.4, 0),
+                  follow(stag.position().add(0, 2.8, 0)),
+                  78);
             },
             () -> true,
             null);
       }
       // The fight from behind the player, who holds the shield up.
       case "charge" -> {
-        call(altar());
+        BlockPos stone = altar();
+        call(stone);
+        // Far enough off for it to charge.
+        Vec3 far = Vec3.atBottomCenterOf(stone).add(line.scale(15));
+        captures.run(
+            "tp @a %s %d %s"
+                .formatted(far.x, captures.top(Mth.floor(far.x), Mth.floor(far.z)) + 1, far.z));
         film.scene(
             shot,
             340,
@@ -157,42 +168,38 @@ final class WildsFilm {
               guard(frame, 340);
             });
       }
-      // The homestead's lights go out one after another, from the woods to the door.
-      case "dark" -> {
-        door(18000);
+      // The last wave of a raid runs at the homestead, seen by whoever they run at.
+      case "horde" -> {
+        door(12600);
+        raid();
         film.scene(
             shot,
-            200,
-            (mc, frame) ->
-                Film.View.at(
-                    new Vec3(Homestead.WEST - 21 + frame * 0.02, Homestead.FLOOR + 3.2, Homestead.RIDGE + 9),
-                    new Vec3(Homestead.WEST + 1, Homestead.FLOOR + 5, Homestead.RIDGE),
-                    62),
-            () -> true,
-            frame -> {
-              if (frame >= 40 && frame % 16 == 8) {
-                snuff(Homestead.WEST - 22 + (frame - 40) / 16 * 5);
+            170,
+            (mc, frame) -> {
+              Entity foe = nearest(mc, WildsFilm::hostile);
+              if (foe == null) {
+                return resting(mc);
               }
-            });
+              Vec3 way = flat(mc.player.position().subtract(foe.position()));
+              line = gaze == null ? way : flat(line.scale(6).add(way));
+              Vec3 lead = follow(foe.position().add(0, 1.3, 0));
+              return Film.View.at(lead.add(line.scale(5)).add(across(line).scale(1.2)).add(0, -0.5, 0), lead, 72);
+            },
+            () -> foeWithin(30),
+            null);
       }
-      // The last wave of a night raid breaks on the players before the door.
+      // It breaks on the players before the door, seen from the side.
       case "wall" -> {
-        door(13600);
+        door(12600);
         raid();
         film.scene(
             shot,
             300,
             (mc, frame) -> {
-              Entity foe = nearest(mc, WildsFilm::hostile);
-              Vec3 way = foe == null ? line : flat(foe.position().subtract(mc.player.position()));
-              line = flat(line.scale(12).add(way));
-              Vec3 hob = mc.player.position();
-              return Film.View.at(
-                  hob.add(line.scale(-3.4)).add(across(line).scale(1.4)).add(0, 1.7, 0),
-                  follow(hob.add(line.scale(5)).add(0, 1.1, 0)),
-                  80);
+              Vec3 hob = follow(mc.player.position().add(-0.8, 1.3, 0));
+              return Film.View.at(hob.add(-0.6, 0.5, 5.2), hob, 74);
             },
-            () -> foeWithin(11),
+            () -> foeWithin(8),
             frame -> {
               aimAt(mc -> nearest(mc, WildsFilm::hostile), 1.4);
               // A blow whenever one is ready, the shield up between them.
@@ -214,16 +221,21 @@ final class WildsFilm {
             shot,
             frames,
             (mc, frame) -> {
-              double turn = 0.75 + 0.55 * frame / frames;
-              Vec3 middle = new Vec3(Homestead.HEARTH - 3, Homestead.FLOOR + 5, Homestead.RIDGE);
+              // Round from the long side to the gable and its dragon.
+              double turn = 1.15 - 0.75 * frame / frames;
+              Vec3 middle = new Vec3(Homestead.WEST + 5, Homestead.FLOOR + 6, Homestead.RIDGE);
+              double back = 24 + 4.0 * frame / frames;
               return Film.View.at(
-                  middle.add(-Math.cos(turn) * 27, 1.5 + frame * 0.015, Math.sin(turn) * 27), middle, 64);
+                  middle.add(-Math.cos(turn) * back, 1 + frame * 0.012, Math.sin(turn) * back), middle, 66);
             },
             () -> true,
             frame -> {
               int from = (int) ((long) courses.size() * Math.min(frame, frames - 40) / (frames - 40));
               int to = (int) ((long) courses.size() * Math.min(frame + 1, frames - 40) / (frames - 40));
               captures.put(courses.subList(from, to));
+              // The frame waits for its blocks, which are drawn on other threads.
+              context.waitTicks(2);
+              context.waitFor(mc -> mc.levelRenderer.hasRenderedAllSections());
             });
       }
       default -> throw new IllegalArgumentException("no shot named " + shot);
@@ -232,8 +244,9 @@ final class WildsFilm {
 
   // The sea
 
-  /** Puts the player in a vessel on deep water in a storm, with a serpent under it. */
+  /** Puts the player in a vessel on deep water, with a serpent under it. */
   private void launch(String vessel, int time) {
+    Film.calm = true;
     captures.run(
         "gamemode spectator @a",
         "tp @a %s 66 %s".formatted(SEA_X, SEA_Z),
@@ -285,8 +298,31 @@ final class WildsFilm {
 
   private int held;
 
-  /** Low over the water on the far side of the vessel, the head of the serpent above it. */
-  private Film.View fromBelow(Minecraft mc, double back, double up, double fov) {
+  /** Whether the serpent has come up toward the sunset. One that rises elsewhere is sent for again. */
+  private boolean risesInTheWest(int ticks) {
+    if (!serpentIs("RISE", ticks)) {
+      return false;
+    }
+    boolean west =
+        context.computeOnClient(
+            mc -> {
+              Vec3 way = flat(serpent(mc).position().subtract(mc.player.position()));
+              return way.x < -0.8;
+            });
+    if (!west) {
+      captures.run(
+          "kill @e[type=mineheim_wilds:serpent]",
+          "summon mineheim_wilds:serpent %s 50 %s".formatted(SEA_X - 14, SEA_Z));
+      line = null;
+    }
+    return west;
+  }
+
+  /**
+   * Low over the water near the vessel, so far out toward the serpent and so far along the hull, with
+   * its head above it.
+   */
+  private Film.View beside(Minecraft mc, double out, double along, double up, double fov) {
     Entity vessel = mc.player.getVehicle() == null ? mc.player : mc.player.getVehicle();
     Entity serpent = serpent(mc);
     if (serpent == null) {
@@ -296,10 +332,10 @@ final class WildsFilm {
     if (!serpentIsClose(serpent, vessel)) {
       line = way;
     }
-    Vec3 middle = vessel.position().add(0, 1.4, 0);
+    Vec3 middle = vessel.position().add(0, 1.2, 0);
     return Film.View.at(
-        vessel.position().add(line.scale(-back)).add(across(line).scale(back * 0.25)).add(0, up, 0),
-        follow(middle.lerp(serpent.position(), 0.62)),
+        vessel.position().add(line.scale(out)).add(across(line).scale(along)).add(0, up, 0),
+        follow(middle.lerp(serpent.position().add(0, 0.6, 0), 0.6)),
         fov);
   }
 
@@ -366,17 +402,6 @@ final class WildsFilm {
     captures.run("item replace entity @a hotbar.0 with iron_axe");
     captures.select(0);
     captures.crew(x, y, z);
-  }
-
-  /** Puts out every light in a strip of the homestead five blocks wide. */
-  private void snuff(int x) {
-    for (String light : List.of("lantern", "torch", "campfire", "graveyard:fire_brazier")) {
-      captures.run(
-          "fill %d %d %d %d %d %d air replace %s"
-              .formatted(
-                  x, Homestead.FLOOR - 4, Homestead.NORTH - 8, x + 4, Homestead.FLOOR + 16,
-                  Homestead.SOUTH + 12, light));
-    }
   }
 
   /** Starts a raid and sees its first two waves off. */

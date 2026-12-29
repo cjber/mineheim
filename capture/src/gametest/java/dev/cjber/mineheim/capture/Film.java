@@ -56,6 +56,9 @@ public final class Film {
   /** Where the camera is while a shot sees the player from outside, or null. Read by CameraMixin. */
   public static volatile View outside;
 
+  /** Whether the sky stays clear to the eye while a storm is what keeps a serpent hunting by day. */
+  static boolean calm;
+
   private static final int FPS = 24;
   private static final long FRAME_NANOS = 1_000_000_000L / FPS;
   /** Frames drawn on a shot's first pose before it rolls, for the shader's exposure to settle. */
@@ -535,7 +538,7 @@ public final class Film {
     captures.drawn();
     shaderClock = System.nanoTime();
     for (int i = 0; i < SETTLE || !ready.getAsBoolean(); i++) {
-      if (i == 3000) {
+      if (i == 9000) {
         throw new IllegalStateException("film " + shot + ": what it waits for never came");
       }
       context.runOnClient(
@@ -667,6 +670,10 @@ public final class Film {
    */
   private static void advance(Minecraft mc) {
     shaderClock += FRAME_NANOS;
+    if (calm) {
+      mc.level.setRainLevel(0);
+      mc.level.setThunderLevel(0);
+    }
     mc.getToastManager().clear();
     try {
       RESIDUAL.setFloat(mc.getDeltaTracker(), 1f);
