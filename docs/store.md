@@ -16,7 +16,7 @@ Three food effects and Rested, shown in the inventory.
 
 ## Stamina and blocking
 
-Sprinting and jumping drain a stamina bar, and a well-timed shield block parries the attack.
+Sprinting and jumping drain a stamina bar, and a well-timed shield block parries the attack. Planks and leather make a shield, so you can have one before you find any iron.
 
 ![A zombie with an axe closes in at the longhouse, the stamina bar half spent](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-4-stamina.png)
 

@@ -150,6 +150,7 @@ public final class OreGameTest {
     Boss[] bosses = Boss.values();
     for (int beaten = 0; beaten <= bosses.length; beaten++) {
       gather(helper.getLevel(), helper.absolutePos(ORE), items);
+      helper.assertTrue(items.contains(Items.SHIELD), "no shield to meet the first boss with");
       for (Boss boss : bosses) {
         helper.assertValueEqual(
             items.contains(Offering.of(boss).item()),
