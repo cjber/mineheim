@@ -22,9 +22,9 @@ Sprinting and jumping drain a stamina bar, and a well-timed shield block parries
 
 A zombie closes in at the longhouse, with the stamina bar half spent.
 
-## Comfort, Rested and smoke
+## Comfort and Rested
 
-Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is. Fires indoors fill the room with smoke unless you leave it a way out, so a longhouse needs a smoke hole or a chimney. Outdoors, stand a block back from a lit furnace, or give it a chimney: a smoke pipe topped with a chimney outlet. Standing back does not help in a sealed room, but its walls, floors and closed doors keep the smoke from everyone outside it.
+Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is.
 
 ![Inside the longhouse at night, the crew beside the hearth, with the bundled Complementary shader (press K)](https://raw.githubusercontent.com/cjber/mineheim/main/docs/screenshots/mineheim-2-hearth.png)
 
@@ -202,7 +202,6 @@ Iris and the Complementary Reimagined shader by EminGT come with the pack, switc
 - [Useful Carts](https://modrinth.com/mod/useful-carts) by jonahsnotmyname, after NiftyCarts by jmb05 and AstikorCarts by MennoMax (MIT)
 - [Forge Config API Port](https://modrinth.com/mod/forge-config-api-port) by Fuzs (MPL-2.0)
 - [Treeliable](https://modrinth.com/mod/treeliable) by evanbones (MIT)
-- [Smoky Firewood](https://modrinth.com/mod/smoky-firewood) by GeoRgiO (MIT)
 - [Frostiful](https://modrinth.com/mod/frostiful) by TheDeathlyCow (LGPL-3.0)
 - [Thermoo](https://modrinth.com/mod/thermoo) by TheDeathlyCow (LGPL-3.0)
 - [The Graveyard](https://modrinth.com/mod/the-graveyard-fabric) by finallion (GPL-3.0)
@@ -228,11 +227,13 @@ Each mod keeps its own licence. Thank you to every author above. The header's ti
 
 ## Compatibility
 
-Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Install it with the Modrinth App or another launcher that installs .mrpack files, and give the game at least 4 GB of memory. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
+Minecraft 26.1.2 on Fabric, for the client and for a dedicated server. Install it with the CurseForge app, and give the game at least 4 GB of memory. Server hosts that install CurseForge modpacks can install it directly. Every player needs the same pack version as the server. Sodium is held at 0.9.2, because newer versions do not start with the bundled Iris.
 
 ## Support
 
 Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help or bug reports, [join me on Discord](https://discord.gg/FpHugGxRJY) or [open an issue](https://github.com/cjber/mineheim/issues).
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
 [![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
 
