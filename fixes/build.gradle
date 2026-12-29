@@ -100,10 +100,7 @@ tasks.register('packConfig', Copy) {
 	into 'build/run/gameTest/config'
 }
 tasks.named('runGameTest') {
-	dependsOn 'packConfig'
-	// Mods load in the order they do for players, not shuffled, so a clash over it always shows.
-	systemProperty 'fabric.debug.disableModShuffle', 'true'
-}
+	dependsOn 'packConfig'}
 
 // Every game started from Gradle is silent, whatever environment Gradle itself has.
 tasks.withType(JavaExec).configureEach {
