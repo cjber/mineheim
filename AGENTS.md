@@ -35,7 +35,7 @@ scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated se
 scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/ and media/header.png
 CAPTURE_ONLY=mead,grave scripts/capture.sh              # only these scenes while iterating (names as in Captures.java)
 CAPTURE_PLAYTEST=all scripts/capture.sh                  # a bot fights each boss (or those named) in the pack and reports health and stamina
-CAPTURE_PLAYTEST=systems scripts/capture.sh              # it tries powers, runes, portals, the forge, the cart, swimming, a parry, a raid and the cold (systems:raid,swim for some)
+CAPTURE_PLAYTEST=systems scripts/capture.sh              # it tries powers, runes, portals, the forge, the cart, swimming, a parry, a raid, the cold and dying (systems:raid,swim for some)
 python3 scripts/server-playtest.py 120                          # after server-smoke.sh: four players raid, fight Skovhorn and roam a dedicated server for 120 minutes
 gh workflow run playtest.yml --ref <branch> -f what=all    # any of these on CI (what=server -f rounds=120), with the logs and screenshots in the artifact
 scripts/film.sh shoot hall                              # render one film shot (names in Film.java) to build/film/hall.mp4

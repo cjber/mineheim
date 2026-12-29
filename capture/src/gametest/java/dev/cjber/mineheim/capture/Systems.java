@@ -86,6 +86,7 @@ final class Systems {
     check("parry", this::parry);
     check("raid", this::raid);
     check("cold", this::cold);
+    check("death", this::death);
     that(unknown.isEmpty(), "there is no system " + unknown);
     if (failures > 0) {
       throw new AssertionError(failures + " systems failed");
@@ -501,6 +502,31 @@ final class Systems {
     System.out.println("PLAYTEST swim: least air " + air + " of 300, health " + before + " to " + after);
     // Two thirds of the breath is five seconds under.
     that(air >= 200 && after >= before, "it sank with the key to swim up held");
+  }
+
+  /** Dies time and again, which costs a little of each skill and may cost no more than that. */
+  private void death() {
+    captures.run(
+        "gamerule keep_inventory false",
+        "gamerule immediate_respawn true",
+        "tp @a %d %d %d".formatted(X, Y + 1, Z),
+        "experienceskills set @a vitality 50 levels");
+    context.waitTicks(20);
+    float before = player(ServerPlayer::getMaxHealth);
+    that(before >= 30, "vitality gave only " + before + " health");
+    for (int death = 1; death <= 10; death++) {
+      captures.run("kill @a");
+      context.waitTicks(60);
+      float server = player(ServerPlayer::getMaxHealth);
+      float client = context.computeOnClient(mc -> mc.player.getMaxHealth());
+      System.out.println(
+          "PLAYTEST death %d: most health %.1f, was %.1f, and %.1f on screen"
+              .formatted(death, server, before, client));
+      that(server > before * 0.9, "death " + death + " took the vitality");
+      that(Math.abs(server - client) < 0.01, "death " + death + " left the wrong hearts on screen");
+      before = server;
+    }
+    captures.run("gamerule keep_inventory true");
   }
 
   /**
