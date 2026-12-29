@@ -510,10 +510,10 @@ final class Systems {
         "gamerule keep_inventory false",
         "gamerule immediate_respawn true",
         "tp @a %d %d %d".formatted(X, Y + 1, Z),
-        "experienceskills set @a vitality 50 levels");
+        "experienceskills set @a vitality 40 levels");
     context.waitTicks(20);
     float before = player(ServerPlayer::getMaxHealth);
-    that(before >= 30, "vitality gave only " + before + " health");
+    that(before >= 28, "vitality gave only " + before + " health");
     for (int death = 1; death <= 10; death++) {
       captures.run("kill @a");
       context.waitTicks(60);

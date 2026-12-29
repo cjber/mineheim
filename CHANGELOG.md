@@ -31,6 +31,7 @@ All notable changes to this pack are documented here. The format follows
 
 ### Fixed
 
+- Skills keep working after you die. Your levels came back, but the health, speed, strength and everything else they give could be gone.
 - Each piece of fur now keeps out its own share of the cold around you, and a full set all of it. Freezing winds still get through. A fur coat alone used to be enough, and fur worked just as well soaked: wet fur now lets the cold in until you dry off.
 
 ## [1.3.0] - 2026-12-25

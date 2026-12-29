@@ -5,7 +5,10 @@ import com.coolerpromc.experienceskills.skill.SkillManager;
 import com.github.thedeathlycow.thermoo.api.core.v2.TemperatureChange;
 import com.github.thedeathlycow.thermoo.api.entity.v1.ThermooAttributes;
 import com.github.thedeathlycow.thermoo.impl.core.BuiltinTemperatureSourcesImpl;
+import com.mojang.authlib.GameProfile;
+import java.util.UUID;
 import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -88,6 +91,19 @@ public final class FixesGameTest {
     SkillManager.setPoints(player, strength, full - 1, false);
     transfer(helper, player, 100);
     assertPoints(helper, player, 0, full + 49);
+    helper.succeed();
+  }
+
+  /** The skills came back with the player, and what they give did not, in some load orders. */
+  @GameTest
+  public void skillsStillCountAfterDying(GameTestHelper helper) {
+    ServerPlayer dead = FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "a"));
+    ServerPlayer back = FakePlayer.get(helper.getLevel(), new GameProfile(UUID.randomUUID(), "b"));
+    ExperienceType vitality = skill("vitality");
+    SkillManager.setPoints(dead, vitality, vitality.totalPointsForLevel(40), false);
+    ServerPlayerEvents.AFTER_RESPAWN.invoker().afterRespawn(dead, back, false);
+    helper.assertValueEqual(40, SkillManager.getLevel(back, vitality), "vitality");
+    helper.assertValueEqual(28F, back.getMaxHealth(), "most health");
     helper.succeed();
   }
 
