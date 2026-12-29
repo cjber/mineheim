@@ -516,12 +516,14 @@ final class Systems {
     that(before >= 28, "vitality gave only " + before + " health");
     int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
     for (int death = 1; death <= 10; death++) {
-      captures.run("kill @a");
-      // Coming back waits for the land at the world's spawn to load.
-      for (int tick = 0; tick < 400 && !player(ServerPlayer::isAlive); tick++) {
+      // Nothing hurts a player whose screen is still loading from the last death.
+      for (int tick = 0;
+          tick < 400 && !player(player -> player.isAlive() && player.connection.hasClientLoaded());
+          tick++) {
         context.waitTick();
       }
-      captures.drawn();
+      captures.run("kill @a");
+      context.waitTicks(60);
       that(
           player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)))
                   == deaths + death
