@@ -2,6 +2,9 @@ package dev.cjber.mineheimfixes.gametest;
 
 import com.coolerpromc.experienceskills.api.type.ExperienceType;
 import com.coolerpromc.experienceskills.skill.SkillManager;
+import com.github.thedeathlycow.thermoo.api.core.v2.TemperatureChange;
+import com.github.thedeathlycow.thermoo.api.entity.v1.ThermooAttributes;
+import com.github.thedeathlycow.thermoo.impl.core.BuiltinTemperatureSourcesImpl;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -100,6 +103,32 @@ public final class FixesGameTest {
     } catch (ReflectiveOperationException e) {
       throw new AssertionError(e);
     }
+    helper.succeed();
+  }
+
+  /** How many of 200 chills from the weather reach someone with these resistances. */
+  private static int chills(GameTestHelper helper, double frost, double environmentFrost) {
+    LivingEntity villager = helper.spawnWithNoFreeWill(EntityType.VILLAGER, FURNACE);
+    villager.getAttribute(ThermooAttributes.FROST_RESISTANCE).setBaseValue(frost);
+    villager
+        .getAttribute(ThermooAttributes.ENVIRONMENT_FROST_RESISTANCE)
+        .setBaseValue(environmentFrost);
+    TemperatureChange weather =
+        new BuiltinTemperatureSourcesImpl(helper.getLevel().registryAccess()).environment();
+    int chills = 0;
+    for (int i = 0; i < 200; i++) {
+      chills -= weather.applyReduction(villager, -1);
+    }
+    return chills;
+  }
+
+  /** Thermoo kept the weather from anyone with frost resistance, so soaked fur never let it in. */
+  @GameTest
+  public void onlyResistanceToTheWeatherKeepsItOut(GameTestHelper helper) {
+    helper.assertValueEqual(200, chills(helper, 5, 0), "chills through soaked fur");
+    helper.assertValueEqual(0, chills(helper, 5, 1), "chills through dry fur");
+    int half = chills(helper, 2, 0.5);
+    helper.assertTrue(half > 50 && half < 150, "chills through a fur coat: " + half);
     helper.succeed();
   }
 

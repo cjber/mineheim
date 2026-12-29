@@ -29,6 +29,10 @@ All notable changes to this pack are documented here. The format follows
 - You can always swim up, even with no stamina left.
 - Shields parry: raise one just before a hit lands and the attacker is thrown back twice as far as by a block, at no cost in stamina. A plain block pushes attackers back too. Bosses and sea serpents hold their ground.
 
+### Fixed
+
+- Each piece of fur now keeps out its own share of the cold, and a full set all of it. A fur coat alone used to be enough, and fur worked just as well soaked: wet fur now lets the cold in until you dry off.
+
 ## [1.3.0] - 2026-12-25
 
 ### Added
