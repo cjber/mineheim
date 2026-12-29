@@ -1,10 +1,11 @@
 # AGENTS.md
 
 Mineheim is a Valheim-style survival modpack for Minecraft 26.1.2 on Fabric, built with
-[packwiz](https://packwiz.infra.link/). `pack/` is the pack, `mod/` is No Ore Through Portals,
-`mead/` is Mineheim Mead, `islands/` is Mineheim Islands, `fixes/` is Mineheim Fixes, `portals/` is
-Mineheim Portals, `smithy/` is Mineheim Smithy and `wilds/` is Mineheim Wilds (Fabric mods made for it), and `capture/` is a client gametest that takes the gallery
-screenshots and films the trailer.
+[packwiz](https://packwiz.infra.link/). `pack/` is the pack, `core/` is Mineheim Core (the wrapper mod
+that nests the eight Mineheim mods), `mod/` is No Ore Through Portals, `mead/` is Mineheim Mead,
+`islands/` is Mineheim Islands, `fixes/` is Mineheim Fixes, `portals/` is Mineheim Portals, `smithy/`
+is Mineheim Smithy and `wilds/` is Mineheim Wilds (Fabric mods made for it), and `capture/` is a client
+gametest that takes the gallery screenshots and films the trailer.
 
 ## Commands
 
@@ -28,7 +29,8 @@ python3 scripts/journey_art.py                          # redraw Mineheim Wilds'
 python3 scripts/raid_art.py                             # redraw Mineheim Wilds' raven banner and shield
 python3 scripts/sea_art.py                              # redraw Mineheim Wilds' serpent, its drops and the scale shield
 (cd pack && packwiz refresh)                            # after editing anything in pack/
-scripts/build.sh                                        # build the companion mods, export build/dist/*.mrpack and *-curseforge.zip
+python3 -I scripts/bundle.py VERSION OUT JAR...         # nest the Mineheim mods into one deterministic jar
+scripts/build.sh                                        # build the companion mods into Mineheim Core, export build/dist/*.mrpack and *-curseforge.zip
 scripts/server-smoke.sh build/dist/Mineheim-1.0.0.mrpack   # boot a dedicated server from the export, then stop it
 scripts/capture.sh                                      # real captures on Xvfb, muted, into docs/screenshots/ and media/header.png
 CAPTURE_ONLY=mead,grave scripts/capture.sh              # only these scenes while iterating (names as in Captures.java)
@@ -50,10 +52,11 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
   food, stamina or skills HUD.
 - Config files that differ from a mod's defaults live in `pack/config/`; keep everything else at
   defaults so mod updates carry their own fixes.
-- Hearth & Comfort, Regional Resources, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Fixes
-  and Mineheim Portals are not on the stores yet, so `scripts/build.sh` builds them from source into a staging copy of the
-  pack. Once each is published, add it as a normal metafile and delete its build step. `hearth_ref` in
-  `build.sh` and `regional_ref` in `scripts/regional-source.sh` pin those commits.
+- Regional Resources, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Fixes,
+  Mineheim Portals, Mineheim Smithy and Mineheim Wilds are not on the stores yet, so `scripts/build.sh`
+  builds them from source and `scripts/bundle.py` nests them into one `mineheim_core` jar, Mineheim
+  Core, which is the only one of them added to the staged pack. Hearth & Comfort is a normal pinned
+  CurseForge metafile. `regional_ref` in `scripts/regional-source.sh` pins its commit.
 - CurseForge accepts a jar from outside CurseForge only when it is on its approved non-CurseForge list.
   Smoky Firewood is not, so the CurseForge zip leaves it out and `docs/curseforge.md` omits its smoke line.
 - Captures save the last frame the game drew, because Sodium and Iris fail when the client gametest

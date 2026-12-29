@@ -1,0 +1,14 @@
+name = "Hearth & Comfort"
+filename = "hearth-and-comfort-1.1.0-26.1.2.jar"
+side = "both"
+pin = true
+
+[download]
+hash-format = "sha1"
+hash = "a3554700d25368ad4b5fc6969fad4379dcbdc813"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10600852
+project-id = 1877397

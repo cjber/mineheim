@@ -1,13 +1,18 @@
-"""Check the recipe book against the two jars installed by the server smoke test."""
+"""Check the recipe book against the jars installed by the server smoke test."""
 
+import io
 import json
 import sys
 from pathlib import Path
 from zipfile import ZipFile
 
 mods = Path(sys.argv[1])
-islands, = mods.glob("mineheim-islands-*.jar")
+core, = mods.glob("mineheim-core-*.jar")
 ships, = mods.glob("shippy-ships-*.jar")
+with ZipFile(core) as outer:
+    nested, = [name for name in outer.namelist()
+               if name.startswith("META-INF/jars/mineheim-islands-") and name.endswith(".jar")]
+    islands = io.BytesIO(outer.read(nested))
 builders = ("ship_builder", "barge_builder", "cog_builder", "caravel_builder",
             "galleon_builder", "ship_builder_deco", "ship_builder2")
 

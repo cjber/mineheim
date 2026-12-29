@@ -218,10 +218,9 @@ public final class PowerGameTest {
     helper.assertTrue(player.canFreeze(), "anyone freezes without the power");
     player.setTicksFrozen(100);
     // The clock was set for this test, but the sky is that of the one before until the next tick.
-    helper.getLevel().updateSkyBrightness();
-    Powers.call(player);
+    helper.runAfterDelay(2, () -> Powers.call(player));
     helper.runAfterDelay(
-        5,
+        7,
         () -> {
           helper.assertFalse(player.canFreeze(), "the power keeps the cold out");
           helper.assertValueEqual(player.getTicksFrozen(), 0, "ticks frozen");

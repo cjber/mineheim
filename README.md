@@ -225,15 +225,8 @@ Every player needs the same pack version as the server.
 
 | Mod | Author | Licence | What it does here |
 | --- | --- | --- | --- |
-| [Mineheim Mead](mead/) | cjber | MIT | A mead fermenter and three meads that give timed effects |
-| [Mineheim Portals](portals/) | cjber | MIT | Wooden portals that link in pairs by name |
-| [Mineheim Smithy](smithy/) | cjber | MIT | A forge that repairs gear for free and upgrades it to level 4 |
-| [Mineheim Wilds](wilds/) | cjber | MIT | Mobs that grow stronger tier by tier, five bosses with their altars, tier pickaxes, boss powers, night raids, sea serpents and storms at sea |
-| [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim |
-| [No Ore Through Portals](mod/) | cjber | MIT | Stops you carrying metal through a portal, so ore travels by ship or on foot |
-| [Mineheim Islands](islands/) | cjber | MIT | Generates the island world and picks a Meadows spawn |
-| [Mineheim Fixes](fixes/) | cjber | MIT | Makes the pack's mods work together |
-| [Regional Resources](https://github.com/cjber/regional-resources) | cjber | MIT | Locks ores to seeded regions and the biome tiers |
+| [Mineheim Core](core/) | cjber | MIT | Bundles No Ore Through Portals, Mineheim Mead, Mineheim Portals, Mineheim Smithy, Mineheim Wilds, Mineheim Islands, Mineheim Fixes and Regional Resources: an island world, ores by land, bosses and night raids, the forge, portals, mead and pack fixes |
+| [Hearth & Comfort](https://github.com/cjber/hearth-and-comfort) | cjber | MIT | Comfort around your bed and the Rested buff, as in Valheim, the Hearth fireplace and the Mug of Cocoa |
 | [Food Overhaul](https://modrinth.com/mod/food-overhaul) | TheRedBrain | MIT | Foods give timed effects instead of filling a hunger bar; up to three at once |
 | [Food Overhaul - Vanilla Foods](https://modrinth.com/mod/food-overhaul-vanilla-foods) | TheRedBrain | MIT | Food Overhaul effects for vanilla foods |
 | [Food Overhaul - Farmer's Delight](https://modrinth.com/mod/food-overhaul-farmers-delight) | TheRedBrain | MIT | Food Overhaul effects for Farmer's Delight meals |
@@ -275,21 +268,22 @@ Sodium is held at 0.9.2, because newer versions do not start with the bundled Ir
 The header's title is set in [Metamorphous](https://fonts.google.com/specimen/Metamorphous) by Sorkin Type, under the SIL Open Font License 1.1 (`scripts/fonts/OFL.txt`).
 
 Every licence above allows the mod to be included in a modpack. The pack links to each mod's
-official download, except the nine mods made for Mineheim, which ship inside the pack until they are
-published on their own.
+official download, except the eight Mineheim mods, which ship bundled inside Mineheim Core.
 
 ## Building the pack
 
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
-builds the nine Mineheim mods, then writes `build/dist/Mineheim-<version>.mrpack` and
-`build/dist/Mineheim-<version>-curseforge.zip`. `scripts/server-smoke.sh` starts a dedicated
+builds the eight Mineheim mods, nests them into Mineheim Core with `scripts/bundle.py`, then writes
+`build/dist/Mineheim-<version>.mrpack`, `build/dist/Mineheim-<version>-curseforge.zip` and a copy of
+`build/dist/mineheim-core-<version>.jar`. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 
 ## Licence
 
-The pack's own files, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Portals, Mineheim Smithy, Mineheim Wilds and Mineheim Fixes are under the MIT licence. Each mod keeps its own
-licence, listed above.
+The pack's own files and Mineheim Core (No Ore Through Portals, Mineheim Islands, Mineheim Mead,
+Mineheim Portals, Mineheim Smithy, Mineheim Wilds, Mineheim Fixes and Regional Resources) are under
+the MIT licence. Each mod keeps its own licence, listed above.
 
 ## Support
 

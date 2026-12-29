@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mineheim_core",
+  "version": "${version}",
+  "name": "Mineheim Core",
+  "description": "The Mineheim pack's own mods in one: an island world, ores tied to each land, bosses and night raids, a smith's forge, wooden portals, brewing mead, a rule against metal through portals and pack fixes.",
+  "authors": [
+    "cjber"
+  ],
+  "contact": {
+    "sources": "https://github.com/cjber/mineheim"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "icon": "assets/mineheim_core/icon.png",
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.1.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
