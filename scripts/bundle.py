@@ -8,13 +8,25 @@ import sys
 import zipfile
 from pathlib import Path
 
+# Every mod the jar must hold, so a build that loses one fails here.
+MOD_IDS = {
+    "mineheim_fixes",
+    "mineheim_islands",
+    "mineheim_mead",
+    "mineheim_portals",
+    "mineheim_smithy",
+    "mineheim_wilds",
+    "noportalore",
+    "regionalresources",
+}
+
 
 def fail(message):
     print(f"bundle.py: error: {message}", file=sys.stderr)
     sys.exit(1)
 
 
-def read_mod_id(jar):
+def read_mod(jar):
     try:
         with zipfile.ZipFile(jar) as archive:
             try:
@@ -30,7 +42,7 @@ def read_mod_id(jar):
     mod_id = data.get("id") if isinstance(data, dict) else None
     if not isinstance(mod_id, str) or not mod_id:
         fail(f"{jar} has no mod id in fabric.mod.json")
-    return mod_id
+    return mod_id, data["version"]
 
 
 def entry(name, data):
@@ -50,6 +62,7 @@ def main():
     root = Path(__file__).resolve().parent.parent
 
     mod_ids = {}
+    versions = {}
     nested_names = set()
     nested = []
     for jar in sorted(jars, key=lambda path: path.name):
@@ -57,20 +70,25 @@ def main():
             fail(f"missing jar: {jar}")
         if jar.name.endswith("-sources.jar"):
             fail(f"{jar} is a sources jar")
-        mod_id = read_mod_id(jar)
+        mod_id, mod_version = read_mod(jar)
         if mod_id in mod_ids:
             fail(f"{jar} and {mod_ids[mod_id]} both have mod id {mod_id}")
         mod_ids[mod_id] = jar
+        versions[mod_id] = mod_version
         if jar.name in nested_names:
             fail(f"two jars are named {jar.name}")
         nested_names.add(jar.name)
         nested.append((jar.name, jar.read_bytes()))
+    if set(mod_ids) != MOD_IDS:
+        fail(f"expected {sorted(MOD_IDS)}, got {sorted(mod_ids)}")
 
     try:
         metadata = json.loads((root / "core" / "fabric.mod.json").read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         fail(f"could not read core/fabric.mod.json: {error}")
     metadata["version"] = version
+    # Fabric prefers a jar in the mods folder to a nested one, so an old copy left there would win.
+    metadata["breaks"] = {mod_id: f"<{versions[mod_id]}" for mod_id in sorted(versions)}
     metadata["jars"] = [{"file": f"META-INF/jars/{name}"} for name, _ in nested]
 
     files = [
@@ -88,4 +106,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
