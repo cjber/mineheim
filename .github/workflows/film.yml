@@ -2,6 +2,11 @@ name: Film
 
 on:
   workflow_dispatch:
+    inputs:
+      shots:
+        description: "Shots to render without the cut, split by spaces, such as: rise-tall jaws. Empty renders and cuts the film"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -21,7 +26,14 @@ jobs:
         with:
           persist-credentials: false
       - id: list
-        run: echo "shots=$(scripts/film.sh list)" >> "$GITHUB_OUTPUT"
+        env:
+          SHOTS: ${{ inputs.shots }}
+        run: |
+          if [ -n "$SHOTS" ]; then
+            echo "shots=$(jq -cn --arg shots "$SHOTS" '$shots | split(" ")')" >> "$GITHUB_OUTPUT"
+          else
+            echo "shots=$(scripts/film.sh list)" >> "$GITHUB_OUTPUT"
+          fi
 
   # Renders each shot frame by frame on its own runner, on Xvfb.
   shoot:
@@ -48,12 +60,15 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: shot-${{ matrix.shot }}
-          path: build/film/${{ matrix.shot }}.mp4
+          path: |
+            build/film/${{ matrix.shot }}.mp4
+            build/film/${{ matrix.shot }}.csv
           if-no-files-found: error
 
   # Cuts the shots together under the title card.
   cut:
     needs: shoot
+    if: inputs.shots == ''
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

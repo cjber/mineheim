@@ -1283,17 +1283,8 @@ public class Captures implements FabricClientGameTest {
    * Skovhorn called up beside its stone.
    */
   private void altar() {
-    BlockPos altar =
-        server.computeOnServer(
-            s -> nearestAltar(s.overworld(), "mineheim_wilds:meadows_altar"));
-    run("gamemode spectator @a", tp(altar.getX(), altar.getY() + 20, altar.getZ()));
-    settle(40);
-    BlockPos stone = server.computeOnServer(s -> offeringStone(s.overworld(), altar));
-    Direction skull = server.computeOnServer(s -> skull(s.overworld(), stone));
-    // In quarters, under the command's block limit.
-    for (int quarter = 0; quarter < 4; quarter++) {
-      fell(stone.offset(quarter % 2 * 24 - 12, -2, quarter / 2 * 24 - 12), 12);
-    }
+    BlockPos stone = clearAltar();
+    Direction skull = skullOf(stone);
     Vec3 middle = Vec3.atBottomCenterOf(stone);
     Vec3 front = skull.getOpposite().getUnitVec3();
     Vec3 side = skull.getClockWise().getUnitVec3();
@@ -1329,6 +1320,43 @@ public class Captures implements FabricClientGameTest {
     shot("20-skovhorn", true);
     camera(CameraType.FIRST_PERSON);
     run("kill @e[type=mineheim_wilds:skovhorn]");
+  }
+
+  /** Goes to the Meadows altar nearest the homestead, fells the trees around it and finds its stone. */
+  BlockPos clearAltar() {
+    BlockPos altar =
+        server.computeOnServer(
+            s -> nearestAltar(s.overworld(), "mineheim_wilds:meadows_altar"));
+    run("gamemode spectator @a", tp(altar.getX(), altar.getY() + 20, altar.getZ()));
+    settle(40);
+    BlockPos stone = server.computeOnServer(s -> offeringStone(s.overworld(), altar));
+    // In quarters, under the command's block limit.
+    for (int quarter = 0; quarter < 4; quarter++) {
+      fell(stone.offset(quarter % 2 * 24 - 12, -2, quarter / 2 * 24 - 12), 12);
+    }
+    return stone;
+  }
+
+  Direction skullOf(BlockPos stone) {
+    return server.computeOnServer(s -> skull(s.overworld(), stone));
+  }
+
+  /** Two of the crew beside whoever stands before the longhouse door. */
+  void crew(double x, int y, double z) {
+    server.runOnServer(
+        s -> {
+          Homestead homestead = new Homestead(s);
+          homestead.raider(x - 0.3, y, z + 1.6, 90, "iron", "iron_axe");
+          homestead.raider(x - 0.2, y, z - 1.7, 90, "chainmail", "iron_axe");
+        });
+  }
+
+  List<Homestead.Placed> takeDown() {
+    return server.computeOnServer(s -> new Homestead(s).takeDown());
+  }
+
+  void put(List<Homestead.Placed> blocks) {
+    server.runOnServer(s -> new Homestead(s).put(blocks));
   }
 
   /** Where the altar of a kind nearest the homestead grows. */

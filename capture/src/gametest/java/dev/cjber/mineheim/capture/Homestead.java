@@ -1,6 +1,7 @@
 package dev.cjber.mineheim.capture;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
@@ -87,6 +88,41 @@ final class Homestead {
     garden(2929, 1807);
     yard();
     bank();
+  }
+
+  /** A block of the longhouse. */
+  record Placed(BlockPos pos, BlockState state) {}
+
+  /** Clears the longhouse off its floor, and gives its blocks back in the order it is built in. */
+  List<Placed> takeDown() {
+    List<Placed> blocks = new ArrayList<>();
+    for (BlockPos pos :
+        BlockPos.betweenClosed(WEST - 5, FLOOR + 1, NORTH - 2, EAST + 5, FLOOR + 18, SOUTH + 2)) {
+      BlockState state = level.getBlockState(pos);
+      if (!state.isAir()) {
+        blocks.add(new Placed(pos.immutable(), state));
+      }
+    }
+    // Course by course, each from one end of the hall to the other.
+    blocks.sort(
+        Comparator.comparingInt((Placed block) -> block.pos().getY())
+            .thenComparingInt(block -> block.pos().getX() + block.pos().getZ()));
+    for (Placed block : blocks.reversed()) {
+      place(block.pos(), Blocks.AIR.defaultBlockState());
+    }
+    run("kill @e[type=item_frame]");
+    run("kill @e[type=item]");
+    return blocks;
+  }
+
+  void put(List<Placed> blocks) {
+    blocks.forEach(block -> place(block.pos(), block.state()));
+  }
+
+  /** Sets a block as it is, whatever is or is not beside it yet. */
+  private void place(BlockPos pos, BlockState state) {
+    level.setBlock(
+        pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
   }
 
   /** Overgrows the cut faces of the bank with moss, boulders and undergrowth. */
