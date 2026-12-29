@@ -129,87 +129,99 @@ def install():
     aim.write_text(AIM + "\n")
 
 
-def arm(server):
+def arm(server, name):
+    server.send(f"player {name} stop")
+    server.send(f"gamemode survival {name}")
+    server.send(f"tag {name} add fighter")
+    for slot, item in {
+        "armor.head": "iron_helmet",
+        "armor.chest": "iron_chestplate",
+        "armor.legs": "iron_leggings",
+        "armor.feet": "iron_boots",
+        "hotbar.0": "iron_sword",
+    }.items():
+        server.send(f"item replace entity {name} {slot} with {item}")
+    server.send(f"player {name} hotbar 1")
+
+
+def bring_back(server):
+    """Carpet's players leave when they die. Returns those who had to come back."""
+    fallen = [name for name in PLAYERS if not server.count(f"@a[name={name}]")]
+    for name in fallen:
+        server.ask(f"player {name} spawn in survival", rf"{name} joined the game")
+    return fallen
+
+
+def attack(server, name):
+    server.send(f"player {name} attack interval 14")
+    server.send(f"player {name} move forward")
+
+
+def fight(server, start, foes, spoils, seconds):
+    """Has everyone fight until no foe has been about for 45 seconds, and says how it went."""
+    bring_back(server)
     for name in PLAYERS:
-        server.send(f"player {name} stop")
-        server.send(f"gamemode survival {name}")
-        server.send(f"tag {name} add fighter")
-        for slot, item in {
-            "armor.head": "iron_helmet",
-            "armor.chest": "iron_chestplate",
-            "armor.legs": "iron_leggings",
-            "armor.feet": "iron_boots",
-            "hotbar.0": "iron_sword",
-        }.items():
-            server.send(f"item replace entity {name} {slot} with {item}")
-        server.send(f"effect give {name} instant_health 1 10 true")
-        server.send(f"player {name} hotbar 1")
-
-
-def fight(server, start, foes, seconds):
-    """Has everyone fight until no foe has been about for 45 seconds. Returns how long it took."""
-    arm(server)
+        arm(server, name)
+        server.send(f"clear {name} {spoils}")
     server.ask(*start)
     for name in PLAYERS:
-        server.send(f"player {name} attack interval 14")
-        server.send(f"player {name} move forward")
+        attack(server, name)
     began = time.monotonic()
     met = quiet = None
+    deaths = 0
     while time.monotonic() - began < seconds:
-        time.sleep(2)
+        time.sleep(1)
+        for name in bring_back(server):
+            deaths += 1
+            arm(server, name)
+            attack(server, name)
         if server.count(foes):
             met, quiet = True, None
         elif met:
             quiet = quiet or time.monotonic()
             if time.monotonic() - quiet > 45:
-                for name in PLAYERS:
-                    server.send(f"player {name} stop")
-                return quiet - began
-    raise Failed(f"the fight was not over after {seconds} s" if met else "no foe came")
-
-
-def standing(server, since):
-    fallen = [name for name in PLAYERS if re.search(rf"\b{name} left the game", server.text(since))]
-    for name in fallen:
-        server.ask(f"player {name} spawn in survival", rf"{name} joined the game")
-    return f"{len(PLAYERS) - len(fallen)} of {len(PLAYERS)} players still standing"
+                break
+    else:
+        raise Failed(f"the fight was not over after {seconds} s" if met else "no foe came")
+    for name in PLAYERS:
+        server.send(f"player {name} stop")
+    won = server.count(f'@e[type=item,nbt={{Item:{{id:"{spoils}"}}}}]')
+    for name in PLAYERS:
+        found = server.ask(f"clear {name} {spoils} 0", r"Found (\d+) matching|No items were found")
+        won += int(found.group(1) or 0)
+    if not won:
+        raise Failed(f"it ended after {quiet - began:.0f} s and {deaths} deaths without {spoils}")
+    return f"won after {quiet - began:.0f} s with {deaths} deaths, {won} {spoils} in all"
 
 
 def raid(server):
-    since = len(server.text())
     server.send("time set 13000")
-    took = fight(
+    how = fight(
         server,
-        (f"execute at {PLAYERS[0]} run mineheim raid start meadows", r"The raiders are on their way|raid\.start\.success"),
+        (f"execute at {PLAYERS[0]} run mineheim raid start meadows", "The raiders are on their way"),
         "@e[type=#playtest:foes]",
+        "minecraft:raw_copper",
         900,
     )
-    server.ask("mineheim raid stop", r"There is no raid to stop|raid\.stop\.failed")
-    report(f"raid with {len(PLAYERS)} players: won after {took:.0f} s, {standing(server, since)}")
+    server.ask("mineheim raid stop", "There is no raid to stop")
+    report(f"raid with {len(PLAYERS)} players: {how}")
 
 
 def boss(server):
-    since = len(server.text())
     server.send("time set 1000")
-    for name in PLAYERS[1:]:
-        server.send(f"tp {name} {PLAYERS[0]}")
-    took = fight(
+    how = fight(
         server,
-        (f"execute at {PLAYERS[0]} run summon mineheim_wilds:skovhorn ~4 ~ ~", r"Summoned new"),
+        (f"execute at {PLAYERS[0]} run summon mineheim_wilds:skovhorn ~4 ~ ~", "Summoned new"),
         "@e[type=mineheim_wilds:skovhorn]",
+        "mineheim_wilds:hard_antler",
         900,
     )
-    spoils = server.count('@e[type=item,nbt={Item:{id:"mineheim_wilds:hard_antler"}}]')
-    for name in PLAYERS:
-        found = server.ask(f"clear {name} mineheim_wilds:hard_antler 0", r"Found (\d+) matching|No items were found")
-        spoils += int(found.group(1) or 0)
-    if spoils < 1:
-        raise Failed("the boss left no spoils")
-    report(f"boss with {len(PLAYERS)} players: won after {took:.0f} s, {spoils} spoils, {standing(server, since)}")
+    report(f"boss with {len(PLAYERS)} players: {how}")
 
 
 def roam(server, minutes):
     """Flies everyone out over new land, each their own way, and reads the memory as they go."""
+    bring_back(server)
     for name in PLAYERS:
         server.send(f"tag {name} remove fighter")
         server.send(f"gamemode spectator {name}")
@@ -241,7 +253,12 @@ def main():
     server = Server()
     failures = []
     try:
-        for command in ("gamerule keep_inventory true", "gamerule spawn_monsters false", "difficulty normal"):
+        for command in (
+            # Carpet's players swing at whoever stands before them.
+            "gamerule pvp false",
+            "gamerule spawn_monsters false",
+            "difficulty normal",
+        ):
             server.send(command)
         for name in PLAYERS:
             server.ask(f"player {name} spawn in survival", rf"{name} joined the game")
