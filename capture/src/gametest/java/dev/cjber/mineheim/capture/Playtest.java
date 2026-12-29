@@ -335,9 +335,9 @@ final class Playtest {
       String doing;
       if (context.computeOnClient(mc -> mc.player.isInWater())) {
         if (drinking > 0) {
-          // The mead is still whole, and is drunk ashore.
+          // A mead takes 32 ticks: one cut short is still whole, and is drunk ashore.
+          meads += drinking > DRINK - 32 ? 1 : 0;
           drinking = 0;
-          meads++;
           captures.select(0);
         }
         // Out of the water first, back towards the altar.

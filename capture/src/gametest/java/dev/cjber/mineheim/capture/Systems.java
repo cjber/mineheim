@@ -539,6 +539,7 @@ final class Systems {
     captures.run("gamerule spawn_monsters true", "time set 6000", "thermoo temperature set @a 0");
     that(Math.min(iron.frozen, iron.dead) >= 60 * 20, "iron froze through within a minute");
     that(Math.min(wet.frozen, wet.dead) >= 30 * 20, "a wet player froze through within half a minute");
+    that(iron.frozen < COLD_TICKS, "iron never froze through");
     that(fur.shivers > iron.shivers, "fur was no better than iron");
     that(wet.shivers < fur.shivers, "wet fur was as warm as dry fur");
   }
@@ -581,6 +582,15 @@ final class Systems {
         "item replace entity @a armor.feet with " + armour + "_boots",
         "tp @a %d %d %d".formatted(ground.getX(), ground.getY() + 1, ground.getZ()),
         "thermoo temperature set @a 0");
+    // Dry from whatever came before.
+    player(
+        player -> {
+          try {
+            return player.getClass().getMethod("thermoo$setWetTicks", int.class).invoke(player, 0);
+          } catch (ReflectiveOperationException changed) {
+            throw new IllegalStateException(changed);
+          }
+        });
     int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
     int shivers = COLD_TICKS;
     int frozen = COLD_TICKS;

@@ -39,6 +39,8 @@ READ_SECONDS = 600
 SLOW_TICK = 50.0
 FOES = [
     "minecraft:zombie",
+    # What a zombie turns into in water.
+    "minecraft:drowned",
     "minecraft:skeleton",
     {"id": "graveyard:ghoul", "required": False},
     {"id": "mineheim_wilds:skovhorn", "required": False},
@@ -189,8 +191,6 @@ def fight(server, start, foes, spoils, least, seconds):
         time.sleep(5)
     else:
         raise Failed("it could not start")
-    for name in PLAYERS:
-        attack(server, name)
     began = time.monotonic()
     met = quiet = None
     deaths = 0
@@ -199,8 +199,13 @@ def fight(server, start, foes, spoils, least, seconds):
         for name in bring_back(server):
             deaths += 1
             arm(server, name)
-            attack(server, name)
+            if met:
+                attack(server, name)
         if server.count(foes):
+            if not met:
+                # Not before, or they would have walked off by the time the foes come.
+                for name in PLAYERS:
+                    attack(server, name)
             met, quiet = True, None
         elif met:
             quiet = quiet or time.monotonic()
@@ -334,11 +339,12 @@ def main():
         server.send("stop")
         if server.process.wait(180) != 0:
             failures.append(f"the server exited with status {server.process.returncode}")
-    except Failed as failure:
+    except (Failed, subprocess.SubprocessError) as failure:
         failures.append(str(failure))
     finally:
         if server.process.poll() is None:
             server.process.kill()
+            server.process.wait()
     errors = {}
     for line in server.text().splitlines():
         found = re.search(r"/ERROR\][^:]*: ?(.{0,140})|^([\w.]+(?:Exception|Error)): ?(.{0,100})", line)
