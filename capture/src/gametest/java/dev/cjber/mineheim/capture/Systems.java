@@ -553,6 +553,14 @@ final class Systems {
   }
 
   private Cold stand(BlockPos ground, String armour, boolean wet) {
+    // Whoever froze before is back at the world's spawn, and only loaded land can be built on.
+    for (int tick = 0; tick < 200 && !player(ServerPlayer::isAlive); tick++) {
+      context.waitTick();
+    }
+    captures.run(
+        "gamemode spectator @a",
+        "tp @a %d %d %d".formatted(ground.getX(), ground.getY() + 20, ground.getZ()));
+    captures.drawn();
     captures.run(
         "gamemode survival @a",
         "clear @a",
@@ -564,12 +572,14 @@ final class Systems {
                 ground.getX() - 1, ground.getY(), ground.getZ() - 1,
                 ground.getX() + 1, ground.getY(), ground.getZ() + 1),
         "setblock %d %d %d %s"
-            .formatted(ground.getX(), ground.getY(), ground.getZ(), wet ? "water" : "stone"),
+            .formatted(
+                // Open water would turn to ice up here.
+                ground.getX(), ground.getY(), ground.getZ(), wet ? "water_cauldron[level=3]" : "stone"),
         "item replace entity @a armor.head with " + armour + "_helmet",
         "item replace entity @a armor.chest with " + armour + "_chestplate",
         "item replace entity @a armor.legs with " + armour + "_leggings",
         "item replace entity @a armor.feet with " + armour + "_boots",
-        "tp @a %d %d %d".formatted(ground.getX(), ground.getY() + (wet ? 0 : 1), ground.getZ()),
+        "tp @a %d %d %d".formatted(ground.getX(), ground.getY() + 1, ground.getZ()),
         "thermoo temperature set @a 0");
     int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
     int shivers = COLD_TICKS;
@@ -587,8 +597,11 @@ final class Systems {
       if (scale <= -0.99F) {
         frozen = Math.min(frozen, tick);
       }
-      if (tick % 600 == 100) {
+      if (tick == 100) {
         System.out.println("PLAYTEST cold state: " + player(Systems::chill));
+        that(
+            player(ServerPlayer::position).closerThan(Vec3.atCenterOf(ground), 4),
+            "the player is not on the peak");
       }
     }
     System.out.println(
