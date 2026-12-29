@@ -22,7 +22,7 @@ Sprinting and jumping drain a stamina bar, and a well-timed shield block parries
 
 A zombie closes in at the longhouse, with the stamina bar half spent.
 
-## Comfort, Rested and smoke
+## Comfort and Rested
 
 Furnish your home to raise its comfort. Stay by the fire under a roof, or sleep, to become Rested: regeneration and a little speed, for longer the more comfortable the home is.
 

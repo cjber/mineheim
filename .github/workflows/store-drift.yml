@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   check:
+    # There is no page to compare until the CurseForge project exists.
+    if: vars.CURSEFORGE_PROJECT_ID != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

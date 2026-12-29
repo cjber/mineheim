@@ -178,7 +178,7 @@ class PrepareTests(unittest.TestCase):
             if url == "https://minecraft.curseforge.com/api/projects/200/upload-file":
                 return {"id": 777}
             if url == "https://api.curseforge.com/v1/mods/200/files/777":
-                return {"data": {"id": 777, "fileStatus": 6}}
+                return {"data": {"id": 777, "fileStatus": 5}}
             raise AssertionError(url)
 
         gateway, _ = gateway_for(handler)
@@ -191,7 +191,6 @@ class PrepareTests(unittest.TestCase):
                     export_pack=lambda project, file_id, version: exported.append((project, file_id, version)),
                 )
         message = str(caught.exception)
-        self.assertIn("fileStatus 6", message)
         self.assertIn("rejected", message)
         self.assertEqual(exported, [])
 
@@ -235,21 +234,46 @@ class PrepareTests(unittest.TestCase):
                 )
         message = str(caught.exception)
         self.assertIn("40 minutes", message)
-        self.assertIn("core_file set to 777", message)
+        self.assertIn("Once it is, run this workflow on the tag", message)
         self.assertEqual(now[0], 2400)
         self.assertEqual(len(sleeps), 40)
         self.assertEqual(exported, [])
 
-    def later_run(self, known, uploaded):
-        """A run after one that uploaded file 777, which the API hides until its second look."""
-        looks = iter([urllib.error.HTTPError("", 404, "", {}, None), {"data": {"id": 777, "fileStatus": 4}}])
+    def test_first_run_waits_for_a_hidden_file(self):
+        looks = iter([None, 18, 19, 4])
+
+        def file_777():
+            status = next(looks)
+            if status is None:
+                return urllib.error.HTTPError("", 404, "", {}, io.BytesIO(b""))
+            return {"data": {"id": 777, "fileStatus": status}}
+
+        self.assertEqual(self.run_once([], file_777, may_upload=True), (777, 1))
+
+    def test_later_run_never_uploads_twice(self):
+        with self.assertRaises(ReleaseError):
+            self.run_once([], lambda: self.fail("nothing to wait for"), may_upload=False)
+        listed = [{"id": 777, "fileName": "mineheim-core-1.3.0.jar"}]
+        approved = {"data": {"id": 777, "fileStatus": 4}}
+        self.assertEqual(self.run_once(listed, lambda: approved, may_upload=False), (777, 0))
+
+    def test_later_run_ignores_the_core_of_another_version(self):
+        with self.assertRaises(ReleaseError):
+            self.run_once(
+                [{"id": 555, "fileName": "mineheim-core-1.2.0.jar"}],
+                lambda: self.fail("nothing to wait for"),
+                may_upload=False,
+            )
+
+    def run_once(self, core_files, file_777, may_upload):
+        """Runs prepare and returns the core file's id and the number of uploads."""
 
         def handler(request):
             url = request.full_url
             if url.startswith("https://api.curseforge.com/v1/mods/100/files?"):
                 return pack_page([{"id": 1, "fileName": "Mineheim-1.2.0-curseforge.zip"}])
             if url.startswith("https://api.curseforge.com/v1/mods/200/files?"):
-                return pack_page()
+                return pack_page(core_files)
             if url.endswith("/game/version-types"):
                 return VERSION_TYPES
             if url.endswith("/game/versions"):
@@ -257,24 +281,22 @@ class PrepareTests(unittest.TestCase):
             if url.endswith("/projects/200/upload-file"):
                 return {"id": 777}
             if url == "https://api.curseforge.com/v1/mods/200/files/777":
-                return next(looks)
+                return file_777()
             raise AssertionError(url)
 
         gateway, http = gateway_for(handler)
         with tempfile.TemporaryDirectory() as directory:
-            try:
-                return prepare(
-                    gateway, "100", "200", "1.3.0", "26.1.2", "release notes", self.jar(directory),
-                    export_pack=lambda *_: None, sleep=lambda _: None, may_upload=False, known=known,
-                )
-            finally:
-                self.assertEqual(len(upload_requests(http)), uploaded)
+            file_id = prepare(
+                gateway, "100", "200", "1.3.0", "26.1.2", "release notes", self.jar(directory),
+                export_pack=lambda *_: None, sleep=lambda _: None, may_upload=may_upload,
+            )
+        return file_id, len(upload_requests(http))
 
-    def test_later_run_never_uploads_twice(self):
-        with self.assertRaises(ReleaseError):
-            self.later_run("", uploaded=0)
-        self.assertEqual(self.later_run("777", uploaded=0), 777)
-        self.assertEqual(self.later_run("new", uploaded=1), 777)
+    def test_a_malformed_key_is_not_told(self):
+        gateway = Gateway("read\nsecret", "")
+        with self.assertRaises(ReleaseError) as caught:
+            gateway.core_get("mods/100")
+        self.assertNotIn("secret", str(caught.exception))
 
     def test_unreadable_api(self):
         def handler(request):
@@ -345,6 +367,12 @@ class PrepareTests(unittest.TestCase):
 
 
 class OtherTests(unittest.TestCase):
+    def test_later_run_never_uploads_the_pack_twice(self):
+        gateway, http = gateway_for(lambda request: self.fail("no request expected"))
+        with self.assertRaises(ReleaseError):
+            upload_pack(gateway, "100", "1.3.0", "26.1.2", "notes", __file__, may_upload=False)
+        self.assertEqual(http.requests, [])
+
     def test_check_config(self):
         self.assertFalse(check_config({}))
         self.assertTrue(check_config({

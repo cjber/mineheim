@@ -4,7 +4,7 @@ Mineheim Core is the mod that carries the Mineheim pack's own changes in one Fab
 
 - Regional Resources: ores tied to biome tiers, with ore veins off and each ore checked against the surface biome above it.
 - Mineheim Islands: an archipelago world with spawn on a Meadows island and the later tiers across the sea.
-- No Ore Through Portals: iron, gold, copper and their items cannot pass through wooden or Nether portals.
+- No Ore Through Portals: ores, raw metal, ingots, nuggets and metal blocks cannot pass through wooden or Nether portals. Tools and armour can.
 - Mineheim Mead: the mead fermenter and healing, swiftness and warding mead.
 - Mineheim Portals: wooden portals linked by name.
 - Mineheim Smithy: the smith's forge that repairs gear and upgrades it to level 4.

@@ -8,9 +8,8 @@ Uses only the Python standard library. Reads these environment variables:
   CURSEFORGE_CORE_API_KEY     CurseForge Core API key (reads and polling)
   VERSION, MINECRAFT          pack version and Minecraft version
   NOTES                       changelog file (default notes.md)
-  CORE_UPLOAD                 yes on the first run of a tag, else empty
-  CORE_FILE                   on a later run: the id of the core file an earlier run uploaded,
-                              or "new" when none did
+  MAY_UPLOAD_CORE             yes when no earlier run can have uploaded the core file
+  MAY_UPLOAD_PACK             yes when no earlier run can have uploaded the pack
 
 Commands:
 
@@ -37,15 +36,16 @@ CORE_API = "https://api.curseforge.com/v1"
 UPLOAD_API = "https://minecraft.curseforge.com/api"
 POLL_SECONDS = 60
 TIMEOUT_SECONDS = 40 * 60
-FILE_STATUS = {
-    1: "processing",
+APPROVED = 4
+# https://docs.curseforge.com/rest-api/#tocS_FileStatus: every other status is a step on the way.
+REFUSED = {
     2: "changes required",
-    3: "initial processing",
-    4: "approved",
-    5: "deleted",
-    6: "rejected",
-    7: "malware detected",
-    8: "quarantined",
+    5: "rejected",
+    6: "malware detected",
+    7: "deleted",
+    8: "archived",
+    12: "deprecated",
+    15: "publishing failed",
 }
 
 
@@ -89,11 +89,15 @@ class Gateway:
                 return json.load(response)
         except urllib.error.HTTPError as error:
             kind = NotFound if error.code == 404 else ReleaseError
-            raise kind(f"Could not read {description} from CurseForge: HTTP {error.code}.") from None
+            detail = error.read(300).decode("utf-8", "replace").strip()
+            raise kind(f"CurseForge answered HTTP {error.code} for {description}. {detail}".strip()) from None
         except urllib.error.URLError as error:
             raise ReleaseError(f"Could not read {description} from CurseForge: {error.reason}.") from None
         except (OSError, ValueError) as error:
-            raise ReleaseError(f"Could not read {description} from CurseForge: {error}.") from None
+            # A malformed header error quotes the key, so only the kind of error is told.
+            raise ReleaseError(
+                f"Could not read {description} from CurseForge: {type(error).__name__}."
+            ) from None
 
     def core_get(self, path):
         self._require_read()
@@ -244,7 +248,7 @@ def build_metadata(display_name, game_versions, notes):
     }
 
 
-def ensure_core_file(gateway, core_project_id, version, jar_path, notes, minecraft, may_upload=True, known=""):
+def ensure_core_file(gateway, core_project_id, version, jar_path, notes, minecraft, may_upload=True):
     jar_path = Path(jar_path)
     if not jar_path.is_file():
         raise ReleaseError(f"Missing {jar_path}; build the packs first.")
@@ -253,14 +257,11 @@ def ensure_core_file(gateway, core_project_id, version, jar_path, notes, minecra
         file_id = listed["id"]
         print(f"CurseForge project {core_project_id} already lists {listed['fileName']} as file {file_id}.")
         return file_id
-    if known.isdigit():
-        print(f"Using file {known}, which an earlier run uploaded.")
-        return int(known)
     # The API hides a file that is still in review, and CurseForge forbids uploading it twice.
-    if not may_upload and known != "new":
+    if not may_upload:
         raise ReleaseError(
-            f"CurseForge does not list {jar_path.name}, but an earlier run may have uploaded it. Run this workflow "
-            f"on the tag with core_file set to that file's id, or to new when nothing was uploaded."
+            f"CurseForge does not list {jar_path.name}, but an earlier run may have uploaded it. Look at the "
+            f"project's files. If it is there, run this workflow on the tag once it is approved."
         )
     game_versions = get_game_versions(gateway, minecraft)
     metadata = build_metadata(f"Mineheim Core {version}", game_versions, notes)
@@ -291,23 +292,20 @@ def wait_for_approval(gateway, core_project_id, file_id, sleep=time.sleep, clock
                     f"CurseForge Core API returned no fileStatus for file {file_id} on project {core_project_id}."
                 )
             status = data["fileStatus"]
-        if status == 4:
+        if status == APPROVED:
             print(f"CurseForge file {file_id} is approved.")
             return
-        if status in (1, 3):
-            remaining = deadline - clock()
-            if remaining <= 0:
-                raise ReleaseError(
-                    f"CurseForge file {file_id} on project {core_project_id} was not approved "
-                    f"within 40 minutes. Once it is, run this workflow on the tag with core_file set to {file_id}."
-                )
-            sleep(min(POLL_SECONDS, remaining))
-            continue
-        label = FILE_STATUS.get(status, "unknown")
-        raise ReleaseError(
-            f"CurseForge file {file_id} on project {core_project_id} is not approved (fileStatus 4): "
-            f"fileStatus {status} ({label}). Check the file on CurseForge and rerun the workflow once it is approved."
-        )
+        if status in REFUSED:
+            raise ReleaseError(
+                f"CurseForge file {file_id} on project {core_project_id} will not be approved: {REFUSED[status]}."
+            )
+        remaining = deadline - clock()
+        if remaining <= 0:
+            raise ReleaseError(
+                f"CurseForge file {file_id} on project {core_project_id} was not approved within 40 minutes. "
+                f"Once it is, run this workflow on the tag."
+            )
+        sleep(min(POLL_SECONDS, remaining))
 
 
 def run_export(core_project_id, core_file_id, version):
@@ -327,17 +325,20 @@ def run_export(core_project_id, core_file_id, version):
 
 
 def prepare(gateway, pack_project_id, core_project_id, version, minecraft, notes, jar_path,
-            export_pack=run_export, sleep=time.sleep, clock=time.monotonic, may_upload=True, known=""):
+            export_pack=run_export, sleep=time.sleep, clock=time.monotonic, may_upload=True):
     refuse_listed_version(gateway, pack_project_id, version)
-    file_id = ensure_core_file(
-        gateway, core_project_id, version, jar_path, notes, minecraft, may_upload=may_upload, known=known
-    )
+    file_id = ensure_core_file(gateway, core_project_id, version, jar_path, notes, minecraft, may_upload)
     wait_for_approval(gateway, core_project_id, file_id, sleep=sleep, clock=clock)
     export_pack(core_project_id, file_id, version)
     return file_id
 
 
-def upload_pack(gateway, pack_project_id, version, minecraft, notes, zip_path):
+def upload_pack(gateway, pack_project_id, version, minecraft, notes, zip_path, may_upload=True):
+    if not may_upload:
+        raise ReleaseError(
+            f"An earlier run may have uploaded Mineheim {version}. Look at the project's files. If it is not "
+            f"there, run this workflow on the tag."
+        )
     zip_path = Path(zip_path)
     if not zip_path.is_file():
         raise ReleaseError(f"Missing {zip_path}; export the CurseForge pack first.")
@@ -372,7 +373,7 @@ def main(argv=None):
             check_config(env)
             return 0
         pack_project_id, core_project_id = require_config(env)
-        gateway = Gateway(env.get("CURSEFORGE_CORE_API_KEY", ""), env.get("CF_API_KEY", ""))
+        gateway = Gateway(env.get("CURSEFORGE_CORE_API_KEY", "").strip(), env.get("CF_API_KEY", "").strip())
         version = required_env(env, "VERSION")
         minecraft = required_env(env, "MINECRAFT")
         notes = read_notes(root / env.get("NOTES", "notes.md"))
@@ -385,8 +386,7 @@ def main(argv=None):
                 minecraft,
                 notes,
                 root / "build" / "dist" / f"mineheim-core-{version}.jar",
-                may_upload=env.get("CORE_UPLOAD", "") == "yes",
-                known=env.get("CORE_FILE", "").strip(),
+                may_upload=env.get("MAY_UPLOAD_CORE") == "yes",
             )
         else:
             upload_pack(
@@ -396,6 +396,7 @@ def main(argv=None):
                 minecraft,
                 notes,
                 root / "build" / "dist" / f"Mineheim-{version}-curseforge.zip",
+                may_upload=env.get("MAY_UPLOAD_PACK") == "yes",
             )
     except ReleaseError as error:
         print(f"::error::{error}")

@@ -5,8 +5,10 @@ on:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
-      core_file:
-        description: "Run on a tag. The Mineheim Core file id an earlier run uploaded, or new when none did."
+      uploaded:
+        description: "Run on a tag. What did earlier runs upload to CurseForge? With the pack there, nothing is left to do."
+        type: choice
+        options: [nothing, core]
         required: true
 
 permissions: {}
@@ -71,8 +73,7 @@ jobs:
           CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
           VERSION: ${{ steps.version.outputs.version }}
           MINECRAFT: ${{ steps.version.outputs.minecraft }}
-          CORE_UPLOAD: ${{ github.event_name == 'push' && github.run_attempt == '1' && 'yes' || '' }}
-          CORE_FILE: ${{ inputs.core_file }}
+          MAY_UPLOAD_CORE: ${{ github.run_attempt == '1' && inputs.uploaded != 'core' && 'yes' || '' }}
         run: python3 scripts/curseforge.py prepare
       - name: Publish on GitHub
         env:
@@ -84,7 +85,8 @@ jobs:
             files+=("build/dist/Mineheim-$VERSION-curseforge.zip")
           fi
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            echo "The GitHub release $GITHUB_REF_NAME already exists; leaving it unchanged."
+            gh release upload "$GITHUB_REF_NAME" --clobber "${files[@]}"
+            gh release edit "$GITHUB_REF_NAME" --draft=false
           else
             gh release create "$GITHUB_REF_NAME" --title "Mineheim $VERSION" --notes-file notes.md "${files[@]}"
           fi
@@ -94,4 +96,5 @@ jobs:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           VERSION: ${{ steps.version.outputs.version }}
           MINECRAFT: ${{ steps.version.outputs.minecraft }}
+          MAY_UPLOAD_PACK: ${{ github.run_attempt == '1' && 'yes' || '' }}
         run: python3 scripts/curseforge.py upload-pack

@@ -86,8 +86,8 @@ neither set it only publishes the GitHub release. `scripts/curseforge.py` holds 
 `CORE_PROJECT_ID` and `CORE_FILE_ID` make it list Mineheim Core as a manifest entry.
 
 The store copy is `docs/store.json`, with the description in `docs/store.md` for CurseForge and the
-Mineheim Core page in `docs/core.md`. `store-drift.yml` compares this copy with the live store pages
-and reports any difference in the `store-drift` issue.
+Mineheim Core page in `docs/core.md`. `store-drift.yml` compares the pack's copy with its
+live page and reports any difference in the `store-drift` issue. Nothing checks the Mineheim Core page.
 
 ## Standards
 
