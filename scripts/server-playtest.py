@@ -1,0 +1,290 @@
+"""Plays the pack on a dedicated server with several players, then lets them roam for a long while.
+
+Four players that Carpet stands in for fight a raid and the first boss together, then fly out over new
+land while the memory and the tick time are read. Carpet is only here, never in the pack. Fails when the
+server stops, a fight does not end as it should, the live memory keeps growing or the ticks fall behind.
+
+Run scripts/server-smoke.sh first: it installs the server into build/server.
+
+Usage: python3 scripts/server-playtest.py [MINUTES]
+"""
+
+import hashlib
+import json
+import math
+import re
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SERVER = ROOT / "build" / "server"
+CARPET = "https://cdn.modrinth.com/data/TQTTVgYE/versions/ygtmLbO3/fabric-carpet-26.1%2Bv260402.jar"
+CARPET_SHA512 = (
+    "d98b02eb2bd2c7594aac3913c7ddfc8ef6ff724a6b1e86098611e09c303134626"
+    "eb76e1c9fe910101c6972c8fe0993fb0b21ea99c7affc0e33a0ac64f941954b"
+)
+PLAYERS = ["Ask", "Embla", "Frey", "Gerd"]
+MEMORY = "4G"
+STEP_SECONDS = 20
+READ_SECONDS = 600
+# A tick has 50 ms.
+SLOW_TICK = 50.0
+FOES = [
+    "minecraft:zombie",
+    "minecraft:skeleton",
+    {"id": "graveyard:ghoul", "required": False},
+    {"id": "mineheim_wilds:skovhorn", "required": False},
+]
+# Every tick each fighter turns to the nearest foe, which Carpet's players cannot do themselves.
+AIM = """
+execute as @a[tag=fighter] at @s if entity @e[type=#playtest:foes,distance=..32] run \
+rotate @s facing entity @e[type=#playtest:foes,sort=nearest,limit=1,distance=..32] eyes
+""".replace("\\\n", "").strip()
+
+
+class Failed(Exception):
+    pass
+
+
+class Server:
+    def __init__(self):
+        self.log = SERVER / "playtest.log"
+        self.process = subprocess.Popen(
+            ["java", f"-Xmx{MEMORY}", "-jar", "server.jar", "nogui"],
+            cwd=SERVER,
+            stdin=subprocess.PIPE,
+            stdout=self.log.open("w"),
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        self.wait_for(r"Done \(", 0, 600)
+
+    def text(self, start=0):
+        return self.log.read_text(encoding="utf-8", errors="replace")[start:]
+
+    def send(self, command):
+        if self.process.poll() is not None:
+            raise Failed(f"the server stopped with status {self.process.returncode}")
+        self.process.stdin.write(command + "\n")
+        self.process.stdin.flush()
+
+    def wait_for(self, pattern, start, seconds):
+        deadline = time.monotonic() + seconds
+        while time.monotonic() < deadline:
+            found = re.search(pattern, self.text(start))
+            if found:
+                return found
+            if self.process.poll() is not None:
+                raise Failed(f"the server stopped with status {self.process.returncode}")
+            time.sleep(0.25)
+        raise Failed(f"no answer like {pattern!r} within {seconds} s")
+
+    def ask(self, command, pattern, seconds=60):
+        start = len(self.text())
+        self.send(command)
+        return self.wait_for(pattern, start, seconds)
+
+    def count(self, selector):
+        found = self.ask(f"execute if entity {selector}", r"Test passed(?:, count: (\d+))?|Test failed")
+        return int(found.group(1) or 1) if "passed" in found.group(0) else 0
+
+    def live_megabytes(self):
+        """What is still in use after a full collection."""
+        subprocess.run(["jcmd", str(self.process.pid), "GC.run"], check=True, capture_output=True)
+        histogram = subprocess.run(
+            ["jcmd", str(self.process.pid), "GC.class_histogram"], check=True, capture_output=True, text=True
+        ).stdout
+        return int(re.search(r"^Total\s+\d+\s+(\d+)", histogram, re.M).group(1)) / 2**20
+
+    def tick_milliseconds(self):
+        return float(self.ask("tick query", r"Average time per tick: ([\d.]+)").group(1))
+
+
+def report(line):
+    print("PLAYTEST " + line, flush=True)
+
+
+def install():
+    carpet = SERVER / "mods" / "carpet.jar"
+    with urllib.request.urlopen(CARPET, timeout=60) as response:
+        data = response.read()
+    if hashlib.sha512(data).hexdigest() != CARPET_SHA512:
+        raise Failed("Carpet is not the file it was")
+    carpet.write_bytes(data)
+    pack = SERVER / "world" / "datapacks" / "playtest"
+    files = {
+        "pack.mcmeta": {"pack": {"description": "Playtest", "min_format": [101, 0], "max_format": [101, 99]}},
+        "data/playtest/tags/entity_type/foes.json": {"values": FOES},
+        "data/minecraft/tags/function/tick.json": {"values": ["playtest:aim"]},
+    }
+    for name, content in files.items():
+        path = pack / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(content))
+    aim = pack / "data/playtest/function/aim.mcfunction"
+    aim.parent.mkdir(parents=True, exist_ok=True)
+    aim.write_text(AIM + "\n")
+
+
+def arm(server):
+    for name in PLAYERS:
+        server.send(f"player {name} stop")
+        server.send(f"gamemode survival {name}")
+        server.send(f"tag {name} add fighter")
+        for slot, item in {
+            "armor.head": "iron_helmet",
+            "armor.chest": "iron_chestplate",
+            "armor.legs": "iron_leggings",
+            "armor.feet": "iron_boots",
+            "hotbar.0": "iron_sword",
+        }.items():
+            server.send(f"item replace entity {name} {slot} with {item}")
+        server.send(f"effect give {name} instant_health 1 10 true")
+        server.send(f"player {name} hotbar 1")
+
+
+def fight(server, start, foes, seconds):
+    """Has everyone fight until no foe has been about for 45 seconds. Returns how long it took."""
+    arm(server)
+    server.ask(*start)
+    for name in PLAYERS:
+        server.send(f"player {name} attack interval 14")
+        server.send(f"player {name} move forward")
+    began = time.monotonic()
+    met = quiet = None
+    while time.monotonic() - began < seconds:
+        time.sleep(2)
+        if server.count(foes):
+            met, quiet = True, None
+        elif met:
+            quiet = quiet or time.monotonic()
+            if time.monotonic() - quiet > 45:
+                for name in PLAYERS:
+                    server.send(f"player {name} stop")
+                return quiet - began
+    raise Failed(f"the fight was not over after {seconds} s" if met else "no foe came")
+
+
+def standing(server, since):
+    fallen = [name for name in PLAYERS if re.search(rf"\b{name} left the game", server.text(since))]
+    for name in fallen:
+        server.ask(f"player {name} spawn in survival", rf"{name} joined the game")
+    return f"{len(PLAYERS) - len(fallen)} of {len(PLAYERS)} players still standing"
+
+
+def raid(server):
+    since = len(server.text())
+    server.send("time set 13000")
+    took = fight(
+        server,
+        (f"execute at {PLAYERS[0]} run mineheim raid start meadows", r"The raiders are on their way|raid\.start\.success"),
+        "@e[type=#playtest:foes]",
+        900,
+    )
+    server.ask("mineheim raid stop", r"There is no raid to stop|raid\.stop\.failed")
+    report(f"raid with {len(PLAYERS)} players: won after {took:.0f} s, {standing(server, since)}")
+
+
+def boss(server):
+    since = len(server.text())
+    server.send("time set 1000")
+    for name in PLAYERS[1:]:
+        server.send(f"tp {name} {PLAYERS[0]}")
+    took = fight(
+        server,
+        (f"execute at {PLAYERS[0]} run summon mineheim_wilds:skovhorn ~4 ~ ~", r"Summoned new"),
+        "@e[type=mineheim_wilds:skovhorn]",
+        900,
+    )
+    spoils = server.count('@e[type=item,nbt={Item:{id:"mineheim_wilds:hard_antler"}}]')
+    for name in PLAYERS:
+        found = server.ask(f"clear {name} mineheim_wilds:hard_antler 0", r"Found (\d+) matching|No items were found")
+        spoils += int(found.group(1) or 0)
+    if spoils < 1:
+        raise Failed("the boss left no spoils")
+    report(f"boss with {len(PLAYERS)} players: won after {took:.0f} s, {spoils} spoils, {standing(server, since)}")
+
+
+def roam(server, minutes):
+    """Flies everyone out over new land, each their own way, and reads the memory as they go."""
+    for name in PLAYERS:
+        server.send(f"tag {name} remove fighter")
+        server.send(f"gamemode spectator {name}")
+    readings = []
+    began = time.monotonic()
+    step = 0
+    next_reading = began
+    while time.monotonic() - began < minutes * 60:
+        step += 1
+        for index, name in enumerate(PLAYERS):
+            turn = step * 0.15 + index * math.tau / len(PLAYERS)
+            far = 300 + step * 12
+            server.send(f"tp {name} {math.cos(turn) * far:.0f} 140 {math.sin(turn) * far:.0f}")
+        time.sleep(STEP_SECONDS)
+        if time.monotonic() >= next_reading:
+            ticks = server.tick_milliseconds()
+            readings.append((server.live_megabytes(), ticks))
+            report(
+                f"roaming for {(time.monotonic() - began) / 60:.0f} min: "
+                f"{readings[-1][0]:.0f} MB in use of {MEMORY}, {ticks:.1f} ms a tick"
+            )
+            next_reading += READ_SECONDS
+    return readings
+
+
+def main():
+    minutes = int(sys.argv[1]) if len(sys.argv) > 1 else 120
+    install()
+    server = Server()
+    failures = []
+    try:
+        for command in ("gamerule keep_inventory true", "gamerule spawn_monsters false", "difficulty normal"):
+            server.send(command)
+        for name in PLAYERS:
+            server.ask(f"player {name} spawn in survival", rf"{name} joined the game")
+        for part in (raid, boss):
+            try:
+                part(server)
+            except Failed as failure:
+                failures.append(f"{part.__name__}: {failure}")
+                report(f"{part.__name__}: FAILED, {failure}")
+                server.send("mineheim raid stop")
+                server.send("kill @e[type=#playtest:foes]")
+        readings = roam(server, minutes)
+        third = len(readings) // 3
+        if third:
+            early = max(memory for memory, _ in readings[:third + 1])
+            late = min(memory for memory, _ in readings[-third:])
+            if late > early * 1.25:
+                failures.append(f"memory grew from {early:.0f} to {late:.0f} MB")
+            slow = sorted(ticks for _, ticks in readings)[len(readings) // 2]
+            if slow > SLOW_TICK:
+                failures.append(f"a tick took {slow:.0f} ms")
+        server.send("stop")
+        if server.process.wait(180) != 0:
+            failures.append(f"the server exited with status {server.process.returncode}")
+    except Failed as failure:
+        failures.append(str(failure))
+    finally:
+        if server.process.poll() is None:
+            server.process.kill()
+    errors = {}
+    for line in server.text().splitlines():
+        found = re.search(r"/ERROR\][^:]*: ?(.{0,140})|^([\w.]+(?:Exception|Error)): ?(.{0,100})", line)
+        if found:
+            key = re.sub(r"[-\d.]+", "#", " ".join(filter(None, found.groups())))
+            errors[key] = errors.get(key, 0) + 1
+    for error, times in sorted(errors.items(), key=lambda pair: -pair[1])[:12]:
+        report(f"logged {times} times: {error}")
+    for failure in failures:
+        report(f"FAILED: {failure}")
+    if failures:
+        sys.exit(1)
+    report("server: works")
+
+
+if __name__ == "__main__":
+    main()

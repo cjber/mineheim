@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "Bosses by name, all, systems, or systems:<names>, as CAPTURE_PLAYTEST takes them"
+        description: "server for several players on a dedicated server, or what CAPTURE_PLAYTEST takes: bosses by name, all, systems, systems:<names>"
         required: true
         default: all
       rounds:
-        description: "How often each player style fights each boss"
+        description: "How often each player style fights each boss, or the minutes the players roam the server"
         required: true
         default: "1"
 
@@ -40,7 +40,14 @@ jobs:
         env:
           CAPTURE_PLAYTEST: ${{ inputs.what }}
           PLAYTEST_ROUNDS: ${{ inputs.rounds }}
-        run: scripts/capture.sh 2>&1 | tee playtest.log
+        run: |
+          if [ "$CAPTURE_PLAYTEST" = server ]; then
+            scripts/build.sh
+            scripts/server-smoke.sh build/dist/Mineheim-*.mrpack
+            python3 scripts/server-playtest.py "$PLAYTEST_ROUNDS" 2>&1 | tee playtest.log
+          else
+            scripts/capture.sh 2>&1 | tee playtest.log
+          fi
       - name: Results
         if: always()
         run: grep -o 'PLAYTEST .*' playtest.log | tee -a "$GITHUB_STEP_SUMMARY"
@@ -50,5 +57,6 @@ jobs:
           name: playtest
           path: |
             playtest.log
+            build/server/playtest.log
             capture/build/run/clientGameTest/playtest/
             capture/build/run/clientGameTest/screenshots/
