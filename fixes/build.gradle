@@ -100,7 +100,8 @@ tasks.register('packConfig', Copy) {
 	into 'build/run/gameTest/config'
 }
 tasks.named('runGameTest') {
-	dependsOn 'packConfig'}
+	dependsOn 'packConfig'
+}
 
 // Every game started from Gradle is silent, whatever environment Gradle itself has.
 tasks.withType(JavaExec).configureEach {
