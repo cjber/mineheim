@@ -587,6 +587,9 @@ final class Systems {
       if (scale <= -0.99F) {
         frozen = Math.min(frozen, tick);
       }
+      if (tick % 600 == 100) {
+        System.out.println("PLAYTEST cold state: " + player(Systems::chill));
+      }
     }
     System.out.println(
         "PLAYTEST cold on a frozen peak at midnight in %s%s: shivers after %s, full frost after %s, dead after %s"
@@ -598,6 +601,22 @@ final class Systems {
   private static float warmth(ServerPlayer player) {
     try {
       return (float) player.getClass().getMethod("thermoo$getTemperatureScale").invoke(player);
+    } catch (ReflectiveOperationException changed) {
+      throw new IllegalStateException(changed);
+    }
+  }
+
+  private static String chill(ServerPlayer player) {
+    try {
+      return "alive %s at %s in %s, touching water %s, wet %s, cold resistance %s, to the weather %s"
+          .formatted(
+              player.isAlive(),
+              player.position(),
+              player.getInBlockState(),
+              player.isInWater(),
+              player.getClass().getMethod("thermoo$getWetTicks").invoke(player),
+              player.getClass().getMethod("thermoo$getColdResistance").invoke(player),
+              player.getClass().getMethod("thermoo$getEnvironmentColdResistance").invoke(player));
     } catch (ReflectiveOperationException changed) {
       throw new IllegalStateException(changed);
     }
