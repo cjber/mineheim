@@ -50,6 +50,15 @@ cp "$core" build/pack/mods/
   cd build/pack
   packwiz refresh
   packwiz modrinth export -o "../dist/Mineheim-$version.mrpack"
+  # packwiz only warns when it cannot fetch a CurseForge file, and leaves it out.
+  packed=$(python3 -I -m zipfile -l "../dist/Mineheim-$version.mrpack")
+  grep -l 'metadata:curseforge' mods/*.pw.toml | while read -r metafile; do
+    jar=$(sed -n 's/^filename = "\(.*\)"$/\1/p' "$metafile")
+    if ! grep -qF "overrides/mods/$jar" <<< "$packed"; then
+      echo "The .mrpack is missing $jar." >&2
+      exit 1
+    fi
+  done
 )
 
 scripts/export-curseforge.sh
