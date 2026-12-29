@@ -4,6 +4,10 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      core_file:
+        description: "Run on a tag. The Mineheim Core file id an earlier run uploaded, or new when none did."
+        required: true
 
 permissions: {}
 
@@ -18,8 +22,8 @@ jobs:
     permissions:
       contents: write # creates the GitHub release
     env:
-      MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
       CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID }}
+      CURSEFORGE_CORE_PROJECT_ID: ${{ vars.CURSEFORGE_CORE_PROJECT_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,10 +53,7 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME does not match version = $version in pack/pack.toml."
             exit 1
           fi
-          if [ -z "$MODRINTH_PROJECT_ID" ]; then
-            echo "::error::Set the MODRINTH_PROJECT_ID repository variable."
-            exit 1
-          fi
+          python3 scripts/curseforge.py check-config
           awk -v v="$version" '/^## \[/ { on = index($0, "## [" v "]") == 1; next } on' CHANGELOG.md > notes.md
           if ! grep -q '[^[:space:]]' notes.md; then
             echo "::error::CHANGELOG.md has no section for $version."
@@ -60,57 +61,19 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "minecraft=$minecraft" >> "$GITHUB_OUTPUT"
-      - name: Build the Modrinth and CurseForge packs
+      - name: Build the .mrpack and the Mineheim Core jar
         run: scripts/build.sh
-      # Runs only once the CurseForge project exists (CURSEFORGE_PROJECT_ID set), before anything is published.
-      - name: Refuse a version CurseForge already lists
+      # Runs only once the CurseForge projects exist (both project ids set), before anything is published.
+      - name: Upload Mineheim Core, wait for approval and export the CurseForge pack
         if: ${{ env.CURSEFORGE_PROJECT_ID != '' }}
         env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
           CURSEFORGE_CORE_API_KEY: ${{ secrets.CURSEFORGE_CORE_API_KEY }}
           VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          python3 - <<'PY'
-          import json, os, sys, urllib.error, urllib.request
-
-          def fail(message):
-              print(f"::error::{message}")
-              sys.exit(1)
-
-          def get(path):
-              request = urllib.request.Request(
-                  f"https://api.curseforge.com/v1/{path}",
-                  headers={"x-api-key": key, "Accept": "application/json"},
-              )
-              try:
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      return json.load(response)
-              except (urllib.error.URLError, ValueError) as error:
-                  fail(f"Could not read {path} from the CurseForge Core API: {error}")
-
-          key = os.environ.get("CURSEFORGE_CORE_API_KEY", "")
-          if not key:
-              fail("CURSEFORGE_CORE_API_KEY is not set, so this run cannot tell whether CurseForge already lists this version. Add the repository secret.")
-          project = os.environ["CURSEFORGE_PROJECT_ID"]
-          version = os.environ["VERSION"]
-          # CurseForge stores the "+" of an uploaded file name as "-".
-          uploads = {name.replace("+", "-") for name in [f"Mineheim-{version}-curseforge.zip"]}
-          listed, index = [], 0
-          while True:
-              page = get(f"mods/{project}/files?index={index}&pageSize=50")
-              files = page["data"]
-              listed += [item["fileName"] for item in files]
-              index += len(files)
-              if not files or index >= page["pagination"]["totalCount"]:
-                  break
-          if not listed:
-              status = get(f"mods/{project}").get("data", {}).get("status")
-              if status not in (1, 4):
-                  fail(f"The Core API lists no files for CurseForge project {project}, but the project has status {status}, neither new (1) nor approved (4), and the API hides the files of an unapproved project.")
-          held = sorted({name for name in listed if name.replace("+", "-") in uploads})
-          if held:
-              fail(f"CurseForge project {project} already lists {', '.join(held)}, so version {version} is not uploaded again.")
-          print(f"CurseForge project {project} does not list version {version}.")
-          PY
+          MINECRAFT: ${{ steps.version.outputs.minecraft }}
+          CORE_UPLOAD: ${{ github.event_name == 'push' && github.run_attempt == '1' && 'yes' || '' }}
+          CORE_FILE: ${{ inputs.core_file }}
+        run: python3 scripts/curseforge.py prepare
       - name: Publish on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
@@ -120,53 +83,15 @@ jobs:
           if [ -n "$CURSEFORGE_PROJECT_ID" ]; then
             files+=("build/dist/Mineheim-$VERSION-curseforge.zip")
           fi
-          gh release create "$GITHUB_REF_NAME" --title "Mineheim $VERSION" --notes-file notes.md "${files[@]}"
-      - name: Upload to Modrinth
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
-          MINECRAFT: ${{ steps.version.outputs.minecraft }}
-        run: |
-          # Only a live project may be written to; an unreadable status counts as not live.
-          status=$(curl -fsS -A "cjber/${GITHUB_REPOSITORY#*/} release workflow" -H "Authorization: $MODRINTH_TOKEN" \
-            "https://api.modrinth.com/v2/project/$MODRINTH_PROJECT_ID" | jq -r .status) || status=
-          case "$status" in
-            approved|unlisted|private|archived) ;;
-            *)
-              echo "::notice::Modrinth upload skipped: project status is '${status:-unreadable}'."
-              exit 0
-              ;;
-          esac
-          data=$(jq -n --rawfile notes notes.md --arg project "$MODRINTH_PROJECT_ID" --arg version "$VERSION" \
-            --arg mc "$MINECRAFT" '{
-              project_id: $project, name: ("Mineheim " + $version), version_number: $version, changelog: $notes,
-              dependencies: [], game_versions: [$mc], version_type: "release", loaders: ["fabric"],
-              featured: true, file_parts: ["file"]}')
-          curl -fsS -H "Authorization: $MODRINTH_TOKEN" -H "User-Agent: cjber/mineheim release workflow" \
-            --form-string "data=$data" -F "file=@build/dist/Mineheim-$VERSION.mrpack;type=application/x-modrinth-modpack+zip" \
-            https://api.modrinth.com/v2/version
-      - name: Upload to CurseForge
-        if: env.CURSEFORGE_PROJECT_ID != ''
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "The GitHub release $GITHUB_REF_NAME already exists; leaving it unchanged."
+          else
+            gh release create "$GITHUB_REF_NAME" --title "Mineheim $VERSION" --notes-file notes.md "${files[@]}"
+          fi
+      - name: Upload the pack to CurseForge
+        if: ${{ env.CURSEFORGE_PROJECT_ID != '' }}
         env:
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           VERSION: ${{ steps.version.outputs.version }}
           MINECRAFT: ${{ steps.version.outputs.minecraft }}
-        run: |
-          api=https://minecraft.curseforge.com/api
-          types=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/version-types")
-          versions=$(curl -fsS -H "X-Api-Token: $CF_API_KEY" "$api/game/versions")
-          # The file is tagged with its Minecraft version and its loader.
-          ids=$(jq -c --argjson types "$types" --arg mc "$MINECRAFT" '
-            ($types | map({key: (.id | tostring), value: .slug}) | from_entries) as $slug
-            | map(select(
-                ($slug[.gameVersionTypeID | tostring] // "" | startswith("minecraft-")) and .name == $mc
-                or ($slug[.gameVersionTypeID | tostring] == "modloader" and .name == "Fabric")))
-            | map(.id)' <<< "$versions")
-          if [ "$(jq length <<< "$ids")" -ne 2 ]; then
-            echo "::error::Expected 2 CurseForge game versions for Minecraft $MINECRAFT and Fabric; found $ids."
-            exit 1
-          fi
-          metadata=$(jq -n --rawfile notes notes.md --argjson ids "$ids" --arg name "Mineheim $VERSION" '{
-            changelog: $notes, changelogType: "markdown", displayName: $name, gameVersions: $ids, releaseType: "release"}')
-          curl -fsS -H "X-Api-Token: $CF_API_KEY" --form-string "metadata=$metadata" \
-            -F "file=@build/dist/Mineheim-$VERSION-curseforge.zip" "$api/projects/$CURSEFORGE_PROJECT_ID/upload-file"
+        run: python3 scripts/curseforge.py upload-pack

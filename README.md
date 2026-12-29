@@ -275,7 +275,9 @@ official download, except the eight Mineheim mods, which ship bundled inside Min
 `scripts/build.sh` needs Java 25, Python 3, git and [packwiz](https://packwiz.infra.link/). It
 builds the eight Mineheim mods, nests them into Mineheim Core with `scripts/bundle.py`, then writes
 `build/dist/Mineheim-<version>.mrpack`, `build/dist/Mineheim-<version>-curseforge.zip` and a copy of
-`build/dist/mineheim-core-<version>.jar`. `scripts/server-smoke.sh` starts a dedicated
+`build/dist/mineheim-core-<version>.jar`. Set `CORE_PROJECT_ID` and `CORE_FILE_ID` to export the
+CurseForge zip with Mineheim Core as a manifest entry on its CurseForge project; `scripts/export-curseforge.sh`
+re-exports it without rebuilding the mods. `scripts/server-smoke.sh` starts a dedicated
 server from the `.mrpack` and checks that it loads, and `scripts/capture.sh` takes the screenshots
 above in a real game on a virtual display.
 
@@ -292,3 +294,5 @@ Free, with nothing locked behind it. If it saves you time, you can [sponsor me o
 [![Join me on Discord](https://raw.githubusercontent.com/cjber/forever-core/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/forever-core/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/forever-core/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
 
 Made by Cillian Berragan · [cillian.dev](https://cillian.dev/) · [GitHub](https://github.com/cjber)
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.

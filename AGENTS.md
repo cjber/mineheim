@@ -52,12 +52,13 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 - Config files that differ from a mod's defaults live in `pack/config/`; keep everything else at
   defaults so mod updates carry their own fixes.
 - Regional Resources, No Ore Through Portals, Mineheim Islands, Mineheim Mead, Mineheim Fixes,
-  Mineheim Portals, Mineheim Smithy and Mineheim Wilds are not on the stores yet, so `scripts/build.sh`
-  builds them from source and `scripts/bundle.py` nests them into one `mineheim_core` jar, Mineheim
-  Core, which is the only one of them added to the staged pack. Hearth & Comfort is a normal pinned
-  CurseForge metafile. `regional_ref` in `scripts/regional-source.sh` pins its commit.
+  Mineheim Portals, Mineheim Smithy and Mineheim Wilds are not released separately on the stores, so
+  `scripts/build.sh` builds them from source and `scripts/bundle.py` nests them into one
+  `mineheim_core` jar, Mineheim Core, which is the only one of them added to the staged pack and is
+  published on its own CurseForge project. Hearth & Comfort is a normal pinned CurseForge metafile.
+  `regional_ref` in `scripts/regional-source.sh` pins its commit.
 - CurseForge accepts a jar from outside CurseForge only when it is on its approved non-CurseForge list.
-  Smoky Firewood is not, so the CurseForge zip leaves it out and `docs/curseforge.md` omits its smoke line.
+  Smoky Firewood is not, so the CurseForge zip leaves it out and `docs/store.md` omits its smoke line.
 - Captures save the last frame the game drew, because Sodium and Iris fail when the client gametest
   renders its own screenshot, and end with `Runtime.halt`, because Xaero's World Map deadlocks the
   gametest disconnect.
@@ -65,7 +66,7 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 - Iris stays at defaults except `pack/config/iris.properties`, which picks the bundled shader and
   leaves it off.
 - `media/header.png` is the header frame the capture takes with the title set over it by
-  `scripts/header.py` (Metamorphous, OFL, in `scripts/fonts/`). It heads the README and both store descriptions.
+  `scripts/header.py` (Metamorphous, OFL, in `scripts/fonts/`). It heads the README and the store description.
 - The film renders one frame per game tick, with the partial tick held at 1 and Iris's clock moved one
   frame per tick (`IrisTimerMixin`), so it plays smoothly however slowly the machine draws it. Shots
   render on CI with the Film workflow, one runner each, which uploads the cut as the `film` artifact.
@@ -74,12 +75,19 @@ python3 scripts/icon.py                                 # redraw media/icon-400.
 ## Release
 
 Set `version` in `pack/pack.toml` and the `gradle.properties` of `mod/`, `mead/`, `islands/`, `fixes/`, `portals/`, `smithy/` and `wilds/`, move the Unreleased notes under a dated
-heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the packs, attaches
-both to the GitHub release and uploads them to Modrinth (`MODRINTH_TOKEN`, variable
-`MODRINTH_PROJECT_ID`; only while the project is approved, unlisted, private or archived) and CurseForge (`CF_API_KEY`, variable `CURSEFORGE_PROJECT_ID`; skipped while that variable is unset).
+heading, merge, then push a signed `v<version>` tag. `.github/workflows/release.yml` builds the
+packs and attaches the `.mrpack` (and the CurseForge zip when CurseForge is set up) to the GitHub
+release. CurseForge publishing needs variable `CURSEFORGE_PROJECT_ID` for the pack and variable
+`CURSEFORGE_CORE_PROJECT_ID` for Mineheim Core, secret `CF_API_KEY` for uploads and secret
+`CURSEFORGE_CORE_API_KEY` for reads. With both project variables set it uploads Mineheim Core first,
+waits for its approval, exports the CurseForge pack against that file id and uploads the pack; with
+neither set it only publishes the GitHub release. `scripts/curseforge.py` holds this logic and
+`scripts/export-curseforge.sh` exports the CurseForge pack without rebuilding the mods;
+`CORE_PROJECT_ID` and `CORE_FILE_ID` make it list Mineheim Core as a manifest entry.
 
-The store copy is `docs/store.json`, with the description in `docs/curseforge.md` for CurseForge and
-`docs/store.md` for Modrinth. `store-drift.yml` compares this copy with the live store pages and reports any difference in the `store-drift` issue.
+The store copy is `docs/store.json`, with the description in `docs/store.md` for CurseForge and the
+Mineheim Core page in `docs/core.md`. `store-drift.yml` compares this copy with the live store pages
+and reports any difference in the `store-drift` issue.
 
 ## Standards
 
