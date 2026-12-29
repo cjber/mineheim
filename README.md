@@ -240,7 +240,7 @@ Every player needs the same pack version as the server.
 | [Farmer's Delight Refabricated](https://modrinth.com/mod/farmers-delight-refabricated) | vectorwing and MehVahdJukaar | MIT | Crops, a cooking pot and cooked meals |
 | [Health Regeneration Overhaul](https://modrinth.com/mod/health-regeneration-overhaul) | TheRedBrain | MIT | Health regenerates on its own and the vanilla hunger system is turned off |
 | [Stamina Attributes](https://modrinth.com/mod/stamina-attributes) | TheRedBrain | MIT | A stamina bar that sprinting, jumping and fighting drain |
-| [Blocking Overhaul](https://modrinth.com/mod/blocking-overhaul) | TheRedBrain | MIT | Shield blocking and parrying that cost stamina |
+| [Blocking Overhaul](https://modrinth.com/mod/blocking-overhaul) | TheRedBrain | MIT | Shield blocking that costs stamina, and parrying |
 | [Resource Bar API](https://modrinth.com/mod/resource-bar-api) | TheRedBrain | MIT | Draws the health and stamina bars |
 | [Experience Skills](https://modrinth.com/mod/experience-skills) | CoolerProMC | MIT | Skills that level up as you use them, with a small loss on death |
 | [Shippy Ships](https://modrinth.com/mod/shippy-ships) | Caesius_Leo | Custom (modpacks allowed with credit) | Sailing ships you build and steer |

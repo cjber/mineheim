@@ -48,6 +48,7 @@ dependencies {
 	})
 	implementation pinned('thermoo')
 	implementation pinned('useful-carts')
+	compileOnly pinned('blocking-overhaul')
 	compileOnly pinned('iris')
 	compileOnly pinned('shippy-ships')
 	compileOnly pinned('smoky-firewood')

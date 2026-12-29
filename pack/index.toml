@@ -1,6 +1,10 @@
 hash-format = "sha256"
 
 [[files]]
+file = "config/blockingoverhaul/server.toml"
+hash = "8f9f39a5085b803d1a7bf8766b448342eef479c4538da07ff7a9562b873e18ef"
+
+[[files]]
 file = "config/experienceskills-common.json5"
 hash = "c0839c2799ba44b74fdea9554486c9b786250372121f832f22759b4e73d495ab"
 
@@ -22,7 +26,7 @@ hash = "b7dfa52b42e916e7327191e2d13a5f510136c9173bc1db73650907e978254cc4"
 
 [[files]]
 file = "config/staminaattributes/server.toml"
-hash = "494ff511637dac4c1ecca1eb1000506c7982807159e321a4252d6d275b25d833"
+hash = "83bf5abd05c56bac2c95aa2bcdc56dac7f22bfd2412852233f6ec567de21f729"
 
 [[files]]
 file = "config/usefulcarts-common.toml"

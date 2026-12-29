@@ -412,7 +412,8 @@ final class Playtest {
     boolean lasting = List.of("sweep", "breath", "leap").contains(move);
     boolean coming = !move.isEmpty() && sight.windUp > 0 && (lasting || seen <= sight.windUp + 2);
     if (coming && noticed && sight.distance() < 7 && !move.equals("roar") && !move.equals("stomp")) {
-      if (shield) {
+      // A long breath held off with the shield leaves its back to a wolf.
+      if (shield && !(move.equals("breath") && sight.helperNear)) {
         // Its helpers may be nearer, but this blow is the one to stop.
         face(sight.boss.add(0, Captures.EYE_HEIGHT, 0));
         hold(Key.SHIELD);

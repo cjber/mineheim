@@ -1,6 +1,9 @@
 # Don't change this! Version used to track needed updates.
 version = 0
 
+# With an empty bar the key to swim up would do nothing: a tired swimmer sinks, and one who fell in mid-fight drowns.
+jumping_in_water_requires_stamina = false
+
 # The defaults refill 1 point a second after a 2 second pause that every swing starts over, so a fight empties the
 # bar for good, and an empty bar also stops the shield and the jump. Here a fed player lasts a boss fight, an
 # unfed one has to pace it, and a short step back refills either.
