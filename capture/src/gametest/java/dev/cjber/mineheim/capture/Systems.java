@@ -517,7 +517,11 @@ final class Systems {
     int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
     for (int death = 1; death <= 10; death++) {
       captures.run("kill @a");
-      context.waitTicks(60);
+      // Coming back waits for the land at the world's spawn to load.
+      for (int tick = 0; tick < 400 && !player(ServerPlayer::isAlive); tick++) {
+        context.waitTick();
+      }
+      captures.drawn();
       that(
           player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)))
                   == deaths + death
