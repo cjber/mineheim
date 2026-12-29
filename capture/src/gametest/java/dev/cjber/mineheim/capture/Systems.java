@@ -514,9 +514,15 @@ final class Systems {
     context.waitTicks(20);
     float before = player(ServerPlayer::getMaxHealth);
     that(before >= 28, "vitality gave only " + before + " health");
+    int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
     for (int death = 1; death <= 10; death++) {
       captures.run("kill @a");
       context.waitTicks(60);
+      that(
+          player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)))
+                  == deaths + death
+              && player(ServerPlayer::isAlive),
+          "death " + death + " did not bring the player back");
       float server = player(ServerPlayer::getMaxHealth);
       float client = context.computeOnClient(mc -> mc.player.getMaxHealth());
       System.out.println(
