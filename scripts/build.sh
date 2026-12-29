@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Builds the nine Mineheim mods that are not yet on the stores (No Ore Through Portals from mod/,
+# Builds the eight Mineheim mods that are not yet on the stores (No Ore Through Portals from mod/,
 # Mineheim Mead from mead/, Mineheim Portals from portals/, Mineheim Smithy from smithy/, Mineheim
-# Wilds from wilds/, Mineheim Islands from islands/, Mineheim Fixes from fixes/, and Hearth & Comfort and Regional Resources for Minecraft 26.1.2 from their
-# repositories), adds them to a copy of the pack, and exports the Modrinth pack and the CurseForge
-# pack into build/dist/.
+# Wilds from wilds/, Mineheim Islands from islands/, Mineheim Fixes from fixes/, and Regional
+# Resources for Minecraft 26.1.2 from its repository), nests them into one Mineheim Core jar, adds
+# that jar to a copy of the pack, and exports the Modrinth pack and the CurseForge pack into
+# build/dist/.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-
-# The Hearth & Comfort commit that builds for Minecraft 26.1.2.
-hearth_ref=6cae06729617a4c562829b982e15bec5abf8356a
 
 version=$(sed -n 's/^version = "\(.*\)"$/\1/p' pack/pack.toml)
 if ! command -v packwiz > /dev/null; then
@@ -42,16 +40,12 @@ cp islands/build/libs/mineheim-islands-*.jar build/local-mods/
 (cd fixes && ./gradlew --no-daemon --console=plain build)
 cp fixes/build/libs/mineheim-fixes-*.jar build/local-mods/
 
-if [ ! -d build/hearth-and-comfort ]; then
-  git clone --quiet https://github.com/cjber/hearth-and-comfort.git build/hearth-and-comfort
-fi
-git -C build/hearth-and-comfort fetch --quiet origin "$hearth_ref"
-git -C build/hearth-and-comfort -c advice.detachedHead=false checkout --quiet "$hearth_ref"
-(cd build/hearth-and-comfort && ./gradlew --no-daemon --console=plain -Pminecraft_version=26.1.2 build)
-cp build/hearth-and-comfort/build/libs/hearth-and-comfort-*+26.1.2.jar build/local-mods/
+core="build/local-mods/mineheim-core-$version.jar"
+python3 -I scripts/bundle.py "$version" "$core" build/local-mods/*.jar
+cp "$core" build/dist/
 
 cp -r pack build/pack
-cp build/local-mods/*.jar build/pack/mods/
+cp "$core" build/pack/mods/
 cd build/pack
 packwiz refresh
 packwiz modrinth export -o "../dist/Mineheim-$version.mrpack"

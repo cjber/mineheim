@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Installs the server side of a built .mrpack into build/server, starts a dedicated server, waits until
-# the world is ready, stops it, and fails if it did not start or did not stop cleanly.
+# the world is ready, checks that every mod nested in Mineheim Core loaded, stops it, and fails if it
+# did not start, did not load them or did not stop cleanly.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mrpack=${1:?usage: scripts/server-smoke.sh build/dist/Mineheim-VERSION.mrpack}
@@ -39,4 +40,41 @@ if [ "$status" -ne 0 ]; then
   echo "The server exited with status $status." >&2
   exit 1
 fi
+python3 -I - "$dir/mods" "$dir/server.log" <<'PY'
+import io
+import json
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+mods, log_path = Path(sys.argv[1]), Path(sys.argv[2])
+core, = mods.glob("mineheim-core-*.jar")
+with zipfile.ZipFile(core) as outer:
+    nested_ids = []
+    for name in sorted(outer.namelist()):
+        if not (name.startswith("META-INF/jars/") and name.endswith(".jar")):
+            continue
+        with zipfile.ZipFile(io.BytesIO(outer.read(name))) as jar:
+            nested_ids.append(json.loads(jar.read("fabric.mod.json"))["id"])
+if not nested_ids:
+    sys.exit(f"{core} has no nested mods")
+
+loaded = set()
+in_mods = False
+for line in log_path.read_text(encoding="utf-8", errors="replace").splitlines():
+    if not in_mods:
+        if re.search(r"Loading \d+ mods", line):
+            in_mods = True
+        continue
+    match = re.match(r"^\s*(?:\[[^\]]*\]\s*:?\s*)*(?:-\s+|(?:[|\\]\s*)+--\s+)(\S+)", line)
+    if match:
+        loaded.add(match.group(1))
+    elif loaded:
+        break
+missing = [mod_id for mod_id in nested_ids if mod_id not in loaded]
+if missing:
+    sys.exit(f"The server did not load nested mods: {', '.join(missing)}")
+print(f"All {len(nested_ids)} nested mods loaded: {', '.join(nested_ids)}")
+PY
 echo "The server started and stopped cleanly."

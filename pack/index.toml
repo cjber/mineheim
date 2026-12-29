@@ -108,6 +108,11 @@ hash = "f53a56d5427e14260571943b3c85b13f10f9b82b326a6aa56c808f5d5ddb368f"
 metafile = true
 
 [[files]]
+file = "mods/hearth-and-comfort.pw.toml"
+hash = "0ba07d658c2ed9962fd3c22dcf7f5bc8fd6a491e490c7f377d3b7d735ac53d2d"
+metafile = true
+
+[[files]]
 file = "mods/ingeniumapi.pw.toml"
 hash = "e2abbb727b66f95f653a71ad200154dcf7201e8469129474ce45f24dd3ecd67a"
 metafile = true
