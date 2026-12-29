@@ -9,9 +9,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.phys.Vec3;
@@ -150,8 +152,8 @@ final class WildsFilm {
       case "charge" -> {
         BlockPos stone = altar();
         call(stone);
-        // Far enough off for it to charge.
-        Vec3 far = Vec3.atBottomCenterOf(stone).add(line.scale(15));
+        // Far enough off for it to charge, with the stone out of its way.
+        Vec3 far = Vec3.atBottomCenterOf(stone).add(line.scale(8)).add(across(line).scale(12));
         captures.run(
             "tp @a %s %d %s"
                 .formatted(far.x, captures.top(Mth.floor(far.x), Mth.floor(far.z)) + 1, far.z));
@@ -176,14 +178,14 @@ final class WildsFilm {
             shot,
             170,
             (mc, frame) -> {
-              Entity foe = nearest(mc, WildsFilm::hostile);
+              Entity foe = nearest(mc, WildsFilm::bearsBanner);
               if (foe == null) {
                 return resting(mc);
               }
               Vec3 way = flat(mc.player.position().subtract(foe.position()));
               line = gaze == null ? way : flat(line.scale(6).add(way));
               Vec3 lead = follow(foe.position().add(0, 1.3, 0));
-              return Film.View.at(lead.add(line.scale(5)).add(across(line).scale(1.2)).add(0, -0.5, 0), lead, 72);
+              return Film.View.at(lead.add(line.scale(5.5)).add(0, -0.6, 0), lead.add(0, 0.7, 0), 78);
             },
             () -> foeWithin(30),
             null);
@@ -196,8 +198,8 @@ final class WildsFilm {
             shot,
             300,
             (mc, frame) -> {
-              Vec3 hob = follow(mc.player.position().add(-0.8, 1.3, 0));
-              return Film.View.at(hob.add(-0.6, 0.5, 5.2), hob, 74);
+              Vec3 hob = follow(mc.player.position());
+              return Film.View.at(hob.add(3.4, 2.1, 0.9), hob.add(-5, 0.9, 0), 78);
             },
             () -> foeWithin(8),
             frame -> {
@@ -230,12 +232,15 @@ final class WildsFilm {
             },
             () -> true,
             frame -> {
-              int from = (int) ((long) courses.size() * Math.min(frame, frames - 40) / (frames - 40));
-              int to = (int) ((long) courses.size() * Math.min(frame + 1, frames - 40) / (frames - 40));
-              captures.put(courses.subList(from, to));
-              // The frame waits for its blocks, which are drawn on other threads.
-              context.waitTicks(2);
-              context.waitFor(mc -> mc.levelRenderer.hasRenderedAllSections());
+              int built = frames - 40;
+              if (frame % 3 != 0 || frame >= built) {
+                return;
+              }
+              captures.put(
+                  courses.subList(
+                      courses.size() * frame / built, courses.size() * Math.min(frame + 3, built) / built));
+              // Its blocks are drawn on other threads, which start over when more come too soon.
+              context.waitTicks(10);
             });
       }
       default -> throw new IllegalArgumentException("no shot named " + shot);
@@ -384,9 +389,9 @@ final class WildsFilm {
 
   // The homestead at night
 
-  /** The player and two of the crew before the longhouse door. */
+  /** The player and two of the crew in the yard before the longhouse door. */
   private void door(int time) {
-    double x = Homestead.WEST - 3;
+    double x = Homestead.WEST - 7;
     double z = Homestead.RIDGE + 0.5;
     int y = Homestead.FLOOR + 1;
     line = new Vec3(-1, 0, 0);
@@ -423,6 +428,11 @@ final class WildsFilm {
 
   private static boolean hostile(Entity entity) {
     return entity instanceof Enemy;
+  }
+
+  private static boolean bearsBanner(Entity entity) {
+    return hostile(entity)
+        && ((LivingEntity) entity).getItemBySlot(EquipmentSlot.HEAD).is(ItemTags.BANNERS);
   }
 
   private boolean foeWithin(double blocks) {
