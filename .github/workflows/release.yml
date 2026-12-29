@@ -84,7 +84,11 @@ jobs:
           if [ -n "$CURSEFORGE_PROJECT_ID" ]; then
             files+=("build/dist/Mineheim-$VERSION-curseforge.zip")
           fi
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+          draft=$(gh release view "$GITHUB_REF_NAME" --json isDraft --jq .isDraft 2>/dev/null || true)
+          if [ "$draft" = false ]; then
+            echo "The GitHub release $GITHUB_REF_NAME is already published."
+          elif [ "$draft" = true ]; then
+            # An earlier run stopped while it attached the files.
             gh release upload "$GITHUB_REF_NAME" --clobber "${files[@]}"
             gh release edit "$GITHUB_REF_NAME" --draft=false
           else

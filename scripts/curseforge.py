@@ -90,6 +90,8 @@ class Gateway:
         except urllib.error.HTTPError as error:
             kind = NotFound if error.code == 404 else ReleaseError
             detail = error.read(300).decode("utf-8", "replace").strip()
+            for key in filter(None, (self.read_key, self.write_key)):
+                detail = detail.replace(key, "***")
             raise kind(f"CurseForge answered HTTP {error.code} for {description}. {detail}".strip()) from None
         except urllib.error.URLError as error:
             raise ReleaseError(f"Could not read {description} from CurseForge: {error.reason}.") from None

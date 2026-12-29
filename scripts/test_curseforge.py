@@ -292,6 +292,13 @@ class PrepareTests(unittest.TestCase):
             )
         return file_id, len(upload_requests(http))
 
+    def test_a_refusal_is_told_without_the_key(self):
+        answer = io.BytesIO(b"bad token read-secret")
+        gateway, _ = gateway_for(lambda _: urllib.error.HTTPError("", 403, "", {}, answer))
+        with self.assertRaises(ReleaseError) as caught:
+            gateway.core_get("mods/100")
+        self.assertIn("HTTP 403 for mods/100. bad token ***", str(caught.exception))
+
     def test_a_malformed_key_is_not_told(self):
         gateway = Gateway("read\nsecret", "")
         with self.assertRaises(ReleaseError) as caught:
