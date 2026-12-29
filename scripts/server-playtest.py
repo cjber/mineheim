@@ -181,7 +181,14 @@ def fight(server, start, foes, spoils, least, seconds):
     for name in PLAYERS:
         arm(server, name)
         server.send(f"clear {name} {spoils}")
-    server.ask(*start)
+    command, started = start
+    for _ in range(12):
+        # The land around players who just joined may still be loading.
+        if re.search(started, server.ask(command, rf"{started}|No raid can start").group(0)):
+            break
+        time.sleep(5)
+    else:
+        raise Failed("it could not start")
     for name in PLAYERS:
         attack(server, name)
     began = time.monotonic()
