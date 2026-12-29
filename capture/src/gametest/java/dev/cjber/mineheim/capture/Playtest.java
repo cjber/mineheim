@@ -324,7 +324,12 @@ final class Playtest {
         captures.select(5);
       }
       String doing;
-      if (drinking > 0) {
+      if (context.computeOnClient(mc -> mc.player.isInWater())) {
+        // Out of the water first, back towards the altar.
+        face(Vec3.atCenterOf(stone).add(0, Captures.EYE_HEIGHT, 0));
+        hold(Key.FORWARD, Key.JUMP);
+        doing = "swim back";
+      } else if (drinking > 0) {
         face(sight.aim);
         hold(Key.BACK, Key.SHIELD);
         doing = "drink";
