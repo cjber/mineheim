@@ -28,6 +28,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -83,6 +85,7 @@ final class Systems {
     check("swim", this::swim);
     check("parry", this::parry);
     check("raid", this::raid);
+    check("cold", this::cold);
     that(unknown.isEmpty(), "there is no system " + unknown);
     if (failures > 0) {
       throw new AssertionError(failures + " systems failed");
@@ -500,6 +503,104 @@ final class Systems {
     that(air >= 200 && after >= before, "it sank with the key to swim up held");
   }
 
+  /**
+   * Stands on a frozen peak at midnight, the coldest place in the pack, and times how long the cold
+   * leaves a player. Someone caught out in iron needs time to turn back, and fur has to last.
+   */
+  private void cold() {
+    BlockPos peak =
+        server.computeOnServer(
+            s ->
+                s.overworld()
+                    .findClosestBiome3d(
+                        biome -> biome.is(Biomes.FROZEN_PEAKS) || biome.is(Biomes.JAGGED_PEAKS),
+                        new BlockPos(X, 150, Z), 6400, 64, 64)
+                    .getFirst());
+    context.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(6);
+          mc.options.broadcastOptions();
+        });
+    captures.run(
+        "gamerule spawn_monsters false",
+        "gamemode spectator @a",
+        "tp @a %d %d %d".formatted(peak.getX(), 250, peak.getZ()));
+    captures.drawn();
+    int y =
+        server.computeOnServer(
+            s ->
+                s.overworld()
+                    .getHeight(Heightmap.Types.MOTION_BLOCKING, peak.getX(), peak.getZ()));
+    BlockPos ground = new BlockPos(peak.getX(), y, peak.getZ());
+    Cold iron = stand(ground, "iron", false);
+    Cold fur = stand(ground, "frostiful:fur", false);
+    Cold wet = stand(ground, "iron", true);
+    captures.run("gamerule spawn_monsters true", "time set 6000", "thermoo temperature set @a 0");
+    that(iron.frozen >= 60 * 20, "iron froze through within a minute");
+    that(wet.frozen >= 30 * 20, "a wet player froze through within half a minute");
+    that(fur.shivers > iron.shivers, "fur was no better than iron");
+  }
+
+  /** Ticks until each, or the length of the test when it never came. */
+  private record Cold(int shivers, int frozen, int dead) {}
+
+  private static final int COLD_TICKS = 20 * 60 * 5;
+
+  private static String seconds(int ticks) {
+    return ticks >= COLD_TICKS ? "never" : ticks / 20 + " s";
+  }
+
+  private Cold stand(BlockPos ground, String armour, boolean wet) {
+    captures.run(
+        "gamemode survival @a",
+        "clear @a",
+        "effect clear @a",
+        "effect give @a instant_health 1 10 true",
+        "time set 18000",
+        "fill %d %d %d %d %d %d stone"
+            .formatted(
+                ground.getX() - 1, ground.getY(), ground.getZ() - 1,
+                ground.getX() + 1, ground.getY(), ground.getZ() + 1),
+        "setblock %d %d %d %s"
+            .formatted(ground.getX(), ground.getY(), ground.getZ(), wet ? "water" : "stone"),
+        "item replace entity @a armor.head with " + armour + "_helmet",
+        "item replace entity @a armor.chest with " + armour + "_chestplate",
+        "item replace entity @a armor.legs with " + armour + "_leggings",
+        "item replace entity @a armor.feet with " + armour + "_boots",
+        "tp @a %d %d %d".formatted(ground.getX(), ground.getY() + (wet ? 0 : 1), ground.getZ()),
+        "thermoo temperature set @a 0");
+    int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
+    int shivers = COLD_TICKS;
+    int frozen = COLD_TICKS;
+    int dead = COLD_TICKS;
+    for (int tick = 0; tick < COLD_TICKS && dead == COLD_TICKS; tick++) {
+      context.waitTick();
+      if (player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS))) > deaths) {
+        dead = tick;
+      }
+      float scale = player(Systems::warmth);
+      if (scale <= -0.51F) {
+        shivers = Math.min(shivers, tick);
+      }
+      if (scale <= -0.99F) {
+        frozen = Math.min(frozen, tick);
+      }
+    }
+    System.out.println(
+        "PLAYTEST cold on a frozen peak at midnight in %s%s: shivers after %s, full frost after %s, dead after %s"
+            .formatted(armour, wet ? ", in water" : "", seconds(shivers), seconds(frozen), seconds(dead)));
+    return new Cold(shivers, frozen, dead);
+  }
+
+  /** From 1 for scorched to -1 for frozen through. */
+  private static float warmth(ServerPlayer player) {
+    try {
+      return (float) player.getClass().getMethod("thermoo$getTemperatureScale").invoke(player);
+    } catch (ReflectiveOperationException changed) {
+      throw new IllegalStateException(changed);
+    }
+  }
+
   /** The far end of the pool from where the player is. */
   private static double farEnd(ServerPlayer player) {
     return player.getX() > X + 20 ? X + 7 : X + 33;
@@ -723,7 +824,7 @@ final class Systems {
   }
 
   @SuppressWarnings("unchecked")
-  private static AttachmentType<Object> powerType() {
+  static AttachmentType<Object> powerType() {
     try {
       return (AttachmentType<Object>)
           Class.forName("dev.cjber.mineheimwilds.journey.Powers").getField("POWER").get(null);

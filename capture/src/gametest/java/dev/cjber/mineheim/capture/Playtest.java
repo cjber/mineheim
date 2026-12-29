@@ -54,27 +54,55 @@ final class Playtest {
   }
 
   private enum Foe {
-    SKOVHORN("meadows", "leather 8", "stone_sword", "leather", "", "air"),
-    ROTVID("black_forest", "copper_ingot 8", "copper_sword", "copper", "[mineheim_smithy:level=2]", "air"),
-    MOSEKONG("swamp", "iron_ingot 8", "iron_sword", "iron", "", HEALING),
-    ISGRIM("mountains", "gold_ingot 8", "iron_sword", "iron", "[mineheim_smithy:level=3]", HEALING),
-    SOLBRAND("plains", "diamond 4", "diamond_sword", "diamond", "[mineheim_smithy:level=3]", HEALING);
+    SKOVHORN("meadows", "leather 8", "stone_sword", "leather", 1, false, "air", ""),
+    ROTVID("black_forest", "copper_ingot 8", "copper_sword", "copper", 2, false, "air", "MEADOWS"),
+    MOSEKONG("swamp", "iron_ingot 8", "iron_sword", "iron", 1, false, HEALING, "BLACK_FOREST"),
+    ISGRIM("mountains", "gold_ingot 8", "iron_sword", "iron", 3, true, HEALING, "SWAMP"),
+    SOLBRAND("plains", "diamond 4", "diamond_sword", "diamond", 3, true, HEALING, "SWAMP");
 
     final String tier;
     final String offering;
     final String sword;
     final String armour;
-    final String level;
+    final int level;
+
+    /** Whether the gear has been to an enchanting table. */
+    final boolean enchanted;
+
     final String mead;
 
+    /** The tier of the boss whose power is called for the fight, if one has fallen. */
+    final String power;
+
     Foe(
-        String tier, String offering, String sword, String armour, String level, String mead) {
+        String tier,
+        String offering,
+        String sword,
+        String armour,
+        int level,
+        boolean enchanted,
+        String mead,
+        String power) {
       this.tier = tier;
       this.offering = offering;
       this.sword = sword;
       this.armour = armour;
       this.level = level;
+      this.enchanted = enchanted;
       this.mead = mead;
+      this.power = power;
+    }
+
+    /** The item components of a piece of gear. */
+    String made(String enchantment) {
+      List<String> made = new ArrayList<>();
+      if (level > 1) {
+        made.add("mineheim_smithy:level=" + level);
+      }
+      if (enchanted) {
+        made.add("enchantments={" + enchantment + ":2}");
+      }
+      return made.isEmpty() ? "" : "[" + String.join(",", made) + "]";
     }
 
     String id() {
@@ -218,12 +246,12 @@ final class Playtest {
         "effect give @a instant_health 1 10 true",
         "thermoo temperature set @a 0",
         "kill @e[type=item]",
-        "item replace entity @a armor.head with " + foe.armour + "_helmet" + foe.level,
-        "item replace entity @a armor.chest with " + foe.armour + "_chestplate" + foe.level,
-        "item replace entity @a armor.legs with " + foe.armour + "_leggings" + foe.level,
-        "item replace entity @a armor.feet with " + foe.armour + "_boots" + foe.level,
+        "item replace entity @a armor.head with " + foe.armour + "_helmet" + foe.made("protection"),
+        "item replace entity @a armor.chest with " + foe.armour + "_chestplate" + foe.made("protection"),
+        "item replace entity @a armor.legs with " + foe.armour + "_leggings" + foe.made("protection"),
+        "item replace entity @a armor.feet with " + foe.armour + "_boots" + foe.made("protection"),
         "item replace entity @a weapon.offhand with shield",
-        "item replace entity @a hotbar.0 with " + foe.sword + foe.level,
+        "item replace entity @a hotbar.0 with " + foe.sword + foe.made("sharpness"),
         "item replace entity @a hotbar.1 with cooked_beef 8",
         "item replace entity @a hotbar.2 with bread 8",
         "item replace entity @a hotbar.3 with baked_potato 8",
@@ -244,6 +272,7 @@ final class Playtest {
       sight = see(foe);
     }
     captures.run("effect give @a instant_health 1 10 true");
+    callPower(foe.power);
     captures.select(4);
     face(Vec3.atCenterOf(stone));
     context.waitTicks(5);
@@ -354,6 +383,29 @@ final class Playtest {
           }
         });
     context.waitTicks(40);
+  }
+
+  /** Holds a fallen boss's power as if it had just been called, or none. */
+  private void callPower(String tier) {
+    server.runOnServer(
+        s -> {
+          ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+          player.removeAttached(Systems.powerType());
+          if (tier.isEmpty()) {
+            return;
+          }
+          try {
+            Class<?> power = Class.forName("dev.cjber.mineheimwilds.journey.Power");
+            Object of =
+                Class.forName("dev.cjber.mineheimwilds.Tier").getMethod("valueOf", String.class).invoke(null, tier);
+            long until = s.overworld().getGameTime() + power.getField("ACTIVE_TICKS").getInt(null);
+            player.setAttached(
+                Systems.powerType(),
+                power.getConstructors()[0].newInstance(of, until, until + power.getField("REST_TICKS").getInt(null)));
+          } catch (ReflectiveOperationException changed) {
+            throw new IllegalStateException(changed);
+          }
+        });
   }
 
   private static final class Tally {
