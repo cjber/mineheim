@@ -29,6 +29,8 @@ CARPET_SHA512 = (
 PLAYERS = ["Ask", "Embla", "Frey", "Gerd"]
 MEMORY = "4G"
 STEP_SECONDS = 20
+RING = 20
+LOGGED_IN = r"logged in with entity id \d+ at \(([-\d.]+), ([-\d.]+), ([-\d.]+)\)"
 READ_SECONDS = 600
 # A tick has 50 ms.
 SLOW_TICK = 50.0
@@ -97,7 +99,7 @@ class Server:
         histogram = subprocess.run(
             ["jcmd", str(self.process.pid), "GC.class_histogram"], check=True, capture_output=True, text=True
         ).stdout
-        return int(re.search(r"^Total\s+\d+\s+(\d+)", histogram, re.M).group(1)) / 2**20
+        return int(re.search(r"^Total\s+\d+\s+(\d+)", histogram, re.MULTILINE).group(1)) / 2**20
 
     def tick_milliseconds(self):
         return float(self.ask("tick query", r"Average time per tick: ([\d.]+)").group(1))
@@ -207,11 +209,32 @@ def raid(server):
     report(f"raid with {len(PLAYERS)} players: {how}")
 
 
+def ring(server, x, y, z):
+    """Lays a walled floor around where players appear, since these ones walk into any water."""
+    west, east, north, south = x - RING, x + RING, z - RING, z + RING
+    server.send(f"fill {west} {y - 1} {north} {east} {y - 1} {south} stone")
+    server.send(f"fill {west} {y} {north} {east} {y + 9} {south} air")
+    for corners in (
+        f"{west} {y} {north} {east} {y + 3} {north}",
+        f"{west} {y} {south} {east} {y + 3} {south}",
+        f"{west} {y} {north} {west} {y + 3} {south}",
+        f"{east} {y} {north} {east} {y + 3} {south}",
+    ):
+        server.send(f"fill {corners} stone_bricks")
+
+
 def boss(server):
     server.send("time set 1000")
+    where = server.ask("execute in overworld run player Probe spawn in spectator", LOGGED_IN)
+    server.send("player Probe kill")
+    x, y, z = (math.floor(float(number)) for number in where.groups())
+    ring(server, x, y, z)
+    bring_back(server)
+    for name in PLAYERS:
+        server.send(f"tp {name} {x} {y} {z}")
     how = fight(
         server,
-        (f"execute at {PLAYERS[0]} run summon mineheim_wilds:skovhorn ~4 ~ ~", "Summoned new"),
+        (f"summon mineheim_wilds:skovhorn {x + 8} {y} {z}", "Summoned new"),
         "@e[type=mineheim_wilds:skovhorn]",
         "mineheim_wilds:hard_antler",
         900,
