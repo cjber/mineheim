@@ -534,11 +534,13 @@ final class Systems {
     BlockPos ground = new BlockPos(peak.getX(), y, peak.getZ());
     Cold iron = stand(ground, "iron", false);
     Cold fur = stand(ground, "frostiful:fur", false);
-    Cold wet = stand(ground, "iron", true);
+    // Water takes the warmth out of fur.
+    Cold wet = stand(ground, "frostiful:fur", true);
     captures.run("gamerule spawn_monsters true", "time set 6000", "thermoo temperature set @a 0");
     that(iron.frozen >= 60 * 20, "iron froze through within a minute");
     that(wet.frozen >= 30 * 20, "a wet player froze through within half a minute");
     that(fur.shivers > iron.shivers, "fur was no better than iron");
+    that(wet.shivers < fur.shivers, "wet fur was as warm as dry fur");
   }
 
   /** Ticks until each, or the length of the test when it never came. */
