@@ -538,7 +538,7 @@ public final class Film {
     captures.drawn();
     shaderClock = System.nanoTime();
     for (int i = 0; i < SETTLE || !ready.getAsBoolean(); i++) {
-      if (i == 9000) {
+      if (i == 3000) {
         throw new IllegalStateException("film " + shot + ": what it waits for never came");
       }
       context.runOnClient(

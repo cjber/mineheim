@@ -76,21 +76,21 @@ final class WildsFilm {
             () -> serpentIs("CIRCLE", 60),
             null);
       }
-      // It comes up between the boat and the setting sun, seen from the water on the near side.
+      // It comes up beside the boat, seen from the water on the far side.
       case "rise" -> {
         launch("oak_boat", 12650);
         film.scene(
             shot,
             200,
             (mc, frame) -> beside(mc, -4.6, 1.2, 0.6, 72),
-            () -> risesInTheWest(8),
+            () -> serpentIs("RISE", 8),
             frame -> aimAt(WildsFilm::serpent, 0.4));
       }
       // The same along the side of a cog, whose mast gives its height.
       case "mast" -> {
         launch("shippy-ships:spruce_cog", 12650);
         film.scene(
-            shot, 220, (mc, frame) -> beside(mc, 5.5, 10, 0.9, 78), () -> risesInTheWest(8), null);
+            shot, 220, (mc, frame) -> beside(mc, 5.5, 10, 0.9, 78), () -> serpentIs("RISE", 8), null);
       }
       // Over the player's shoulder into its jaws, and the shield that meets them.
       case "jaws" -> {
@@ -302,26 +302,6 @@ final class WildsFilm {
   }
 
   private int held;
-
-  /** Whether the serpent has come up toward the sunset. One that rises elsewhere is sent for again. */
-  private boolean risesInTheWest(int ticks) {
-    if (!serpentIs("RISE", ticks)) {
-      return false;
-    }
-    boolean west =
-        context.computeOnClient(
-            mc -> {
-              Vec3 way = flat(serpent(mc).position().subtract(mc.player.position()));
-              return way.x < -0.8;
-            });
-    if (!west) {
-      captures.run(
-          "kill @e[type=mineheim_wilds:serpent]",
-          "summon mineheim_wilds:serpent %s 50 %s".formatted(SEA_X - 14, SEA_Z));
-      line = null;
-    }
-    return west;
-  }
 
   /**
    * Low over the water near the vessel, so far out toward the serpent and so far along the hull, with
