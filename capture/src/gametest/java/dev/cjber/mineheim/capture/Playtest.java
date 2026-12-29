@@ -194,6 +194,7 @@ final class Playtest {
     if (!names.equals("all") && !known.containsAll(List.of(names.split(",")))) {
       throw new AssertionError(names + " is not all, nor some of " + known);
     }
+    List<String> unbeaten = new ArrayList<>();
     for (Foe foe : Foe.values()) {
       if (!names.equals("all") && !List.of(names.split(",")).contains(foe.id())) {
         continue;
@@ -213,12 +214,19 @@ final class Playtest {
                     .forEach(chunk -> s.overworld().getChunk(chunk.x(), chunk.z()));
                 return Captures.offeringStone(s.overworld(), altar);
               });
+      int won = 0;
       for (int round = 0; round < rounds; round++) {
         for (Style style : Style.values()) {
           // A new one each time, so that no footwork is left over from the last fight.
-          new Playtest(captures, context, server).fight(foe, style, round, stone);
+          won += new Playtest(captures, context, server).fight(foe, style, round, stone) ? 1 : 0;
         }
       }
+      if (won == 0) {
+        unbeaten.add(foe.id());
+      }
+    }
+    if (!unbeaten.isEmpty()) {
+      throw new AssertionError("never beaten: " + unbeaten);
     }
   }
 
@@ -227,7 +235,8 @@ final class Playtest {
     return rounds == null || rounds.isEmpty() ? 1 : Integer.parseInt(rounds);
   }
 
-  private void fight(Foe foe, Style style, int round, BlockPos stone) {
+  /** Fights once and says whether the player won. */
+  private boolean fight(Foe foe, Style style, int round, BlockPos stone) {
     String name = foe.id() + "-" + style.name().toLowerCase(Locale.ROOT) + "-" + round;
     // South of the stone, where the way into the ring is.
     Vec3 stand = Vec3.atBottomCenterOf(stone).add(0, -1, 3);
@@ -325,6 +334,12 @@ final class Playtest {
       }
       String doing;
       if (context.computeOnClient(mc -> mc.player.isInWater())) {
+        if (drinking > 0) {
+          // The mead is still whole, and is drunk ashore.
+          drinking = 0;
+          meads++;
+          captures.select(0);
+        }
         // Out of the water first, back towards the altar.
         face(Vec3.atCenterOf(stone).add(0, Captures.EYE_HEIGHT, 0));
         hold(Key.FORWARD, Key.JUMP);
@@ -388,6 +403,7 @@ final class Playtest {
           }
         });
     context.waitTicks(40);
+    return end.equals("won");
   }
 
   /** Holds a fallen boss's power as if it had just been called, or none. */

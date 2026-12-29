@@ -537,8 +537,8 @@ final class Systems {
     // Water takes the warmth out of fur.
     Cold wet = stand(ground, "frostiful:fur", true);
     captures.run("gamerule spawn_monsters true", "time set 6000", "thermoo temperature set @a 0");
-    that(iron.frozen >= 60 * 20, "iron froze through within a minute");
-    that(wet.frozen >= 30 * 20, "a wet player froze through within half a minute");
+    that(Math.min(iron.frozen, iron.dead) >= 60 * 20, "iron froze through within a minute");
+    that(Math.min(wet.frozen, wet.dead) >= 30 * 20, "a wet player froze through within half a minute");
     that(fur.shivers > iron.shivers, "fur was no better than iron");
     that(wet.shivers < fur.shivers, "wet fur was as warm as dry fur");
   }
@@ -602,6 +602,7 @@ final class Systems {
         that(
             player(ServerPlayer::position).closerThan(Vec3.atCenterOf(ground), 4),
             "the player is not on the peak");
+        that(wet == player(Systems::soaked), "the player is not " + (wet ? "wet" : "dry"));
       }
     }
     System.out.println(
@@ -614,6 +615,14 @@ final class Systems {
   private static float warmth(ServerPlayer player) {
     try {
       return (float) player.getClass().getMethod("thermoo$getTemperatureScale").invoke(player);
+    } catch (ReflectiveOperationException changed) {
+      throw new IllegalStateException(changed);
+    }
+  }
+
+  private static boolean soaked(ServerPlayer player) {
+    try {
+      return (boolean) player.getClass().getMethod("thermoo$isWet").invoke(player);
     } catch (ReflectiveOperationException changed) {
       throw new IllegalStateException(changed);
     }
@@ -887,7 +896,21 @@ final class Systems {
 
   /** A power rests for a while after use, which would hold up the next one. */
   private void forgetPower() {
-    player(player -> player.removeAttached(powerType()));
+    player(
+        player -> {
+          Object held = player.removeAttached(powerType());
+          try {
+            // Nothing else takes back what a power added once it is no longer held.
+            Method refresh =
+                Class.forName("dev.cjber.mineheimwilds.journey.Powers")
+                    .getDeclaredMethod("refresh", ServerPlayer.class);
+            refresh.setAccessible(true);
+            refresh.invoke(null, player);
+          } catch (ReflectiveOperationException changed) {
+            throw new IllegalStateException(changed);
+          }
+          return held;
+        });
   }
 
   private float attribute(String id) {

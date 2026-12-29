@@ -30,6 +30,9 @@ PLAYERS = ["Ask", "Embla", "Frey", "Gerd"]
 MEMORY = "4G"
 STEP_SECONDS = 20
 RING = 20
+# A raid looks for room for its next wave for up to 60 seconds.
+QUIET_SECONDS = 75
+LEAST_MINUTES = 30
 LOGGED_IN = r"logged in with entity id \d+ at \(([-\d.]+), ([-\d.]+), ([-\d.]+)\)"
 READ_SECONDS = 600
 # A tick has 50 ms.
@@ -44,7 +47,7 @@ FOES = [
 AIM = """
 execute as @a[tag=fighter] at @s if entity @e[type=#playtest:foes,distance=..32] run \
 rotate @s facing entity @e[type=#playtest:foes,sort=nearest,limit=1,distance=..32] eyes
-""".replace("\\\n", "").strip()
+""".strip()
 
 
 class Failed(Exception):
@@ -62,7 +65,6 @@ class Server:
             stderr=subprocess.STDOUT,
             text=True,
         )
-        self.wait_for(r"Done \(", 0, 600)
 
     def text(self, start=0):
         return self.log.read_text(encoding="utf-8", errors="replace")[start:]
@@ -90,14 +92,28 @@ class Server:
         return self.wait_for(pattern, start, seconds)
 
     def count(self, selector):
-        found = self.ask(f"execute if entity {selector}", r"Test passed(?:, count: (\d+))?|Test failed")
+        found = self.ask(f"execute if entity {selector}", r"Test passed(?:\. Count: (\d+))?|Test failed")
         return int(found.group(1) or 1) if "passed" in found.group(0) else 0
+
+    def on_the_ground(self, item):
+        """How many of an item lie about, counting each stack in full."""
+        lying = f'@e[type=item,nbt={{Item:{{id:"{item}"}}}}]'
+        if not self.count(lying):
+            return 0
+        start = len(self.text())
+        self.send(f"execute as {lying} run data get entity @s Item.count")
+        self.ask("seed", r"Seed: ")
+        return sum(map(int, re.findall(r"has the following entity data: (\d+)", self.text(start))))
 
     def live_megabytes(self):
         """What is still in use after a full collection."""
-        subprocess.run(["jcmd", str(self.process.pid), "GC.run"], check=True, capture_output=True)
+        subprocess.run(["jcmd", str(self.process.pid), "GC.run"], check=True, capture_output=True, timeout=120)
         histogram = subprocess.run(
-            ["jcmd", str(self.process.pid), "GC.class_histogram"], check=True, capture_output=True, text=True
+            ["jcmd", str(self.process.pid), "GC.class_histogram"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=120,
         ).stdout
         return int(re.search(r"^Total\s+\d+\s+(\d+)", histogram, re.MULTILINE).group(1)) / 2**20
 
@@ -159,8 +175,8 @@ def attack(server, name):
     server.send(f"player {name} move forward")
 
 
-def fight(server, start, foes, spoils, seconds):
-    """Has everyone fight until no foe has been about for 45 seconds, and says how it went."""
+def fight(server, start, foes, spoils, least, seconds):
+    """Has everyone fight until no foe has been about for a while, and says how it went."""
     bring_back(server)
     for name in PLAYERS:
         arm(server, name)
@@ -181,18 +197,18 @@ def fight(server, start, foes, spoils, seconds):
             met, quiet = True, None
         elif met:
             quiet = quiet or time.monotonic()
-            if time.monotonic() - quiet > 45:
+            if time.monotonic() - quiet > QUIET_SECONDS:
                 break
     else:
         raise Failed(f"the fight was not over after {seconds} s" if met else "no foe came")
     for name in PLAYERS:
         server.send(f"player {name} stop")
-    won = server.count(f'@e[type=item,nbt={{Item:{{id:"{spoils}"}}}}]')
+    won = server.on_the_ground(spoils)
     for name in PLAYERS:
         found = server.ask(f"clear {name} {spoils} 0", r"Found (\d+) matching|No items were found")
         won += int(found.group(1) or 0)
-    if not won:
-        raise Failed(f"it ended after {quiet - began:.0f} s and {deaths} deaths without {spoils}")
+    if won < least:
+        raise Failed(f"it ended after {quiet - began:.0f} s and {deaths} deaths with {won} {spoils}, not {least}")
     return f"won after {quiet - began:.0f} s with {deaths} deaths, {won} {spoils} in all"
 
 
@@ -203,6 +219,8 @@ def raid(server):
         (f"execute at {PLAYERS[0]} run mineheim raid start meadows", "The raiders are on their way"),
         "@e[type=#playtest:foes]",
         "minecraft:raw_copper",
+        # What one defender gets at least, since others may be on their way back from a death.
+        6,
         900,
     )
     server.ask("mineheim raid stop", "There is no raid to stop")
@@ -237,6 +255,7 @@ def boss(server):
         (f"summon mineheim_wilds:skovhorn {x + 8} {y} {z}", "Summoned new"),
         "@e[type=mineheim_wilds:skovhorn]",
         "mineheim_wilds:hard_antler",
+        3 * len(PLAYERS),
         900,
     )
     report(f"boss with {len(PLAYERS)} players: {how}")
@@ -272,10 +291,13 @@ def roam(server, minutes):
 
 def main():
     minutes = int(sys.argv[1]) if len(sys.argv) > 1 else 120
+    if minutes < LEAST_MINUTES:
+        sys.exit(f"roam for at least {LEAST_MINUTES} minutes: less says nothing about memory")
     install()
     server = Server()
     failures = []
     try:
+        server.wait_for(r"Done \(", 0, 600)
         for command in (
             # Carpet's players swing at whoever stands before them.
             "gamerule pvp false",
@@ -295,14 +317,13 @@ def main():
                 server.send("kill @e[type=#playtest:foes]")
         readings = roam(server, minutes)
         third = len(readings) // 3
-        if third:
-            early = max(memory for memory, _ in readings[:third + 1])
-            late = min(memory for memory, _ in readings[-third:])
-            if late > early * 1.25:
-                failures.append(f"memory grew from {early:.0f} to {late:.0f} MB")
-            slow = sorted(ticks for _, ticks in readings)[len(readings) // 2]
-            if slow > SLOW_TICK:
-                failures.append(f"a tick took {slow:.0f} ms")
+        early = max(memory for memory, _ in readings[:third + 1])
+        late = min(memory for memory, _ in readings[-third:])
+        if late > early * 1.25:
+            failures.append(f"memory grew from {early:.0f} to {late:.0f} MB")
+        slow = sorted(ticks for _, ticks in readings)[len(readings) // 2]
+        if slow > SLOW_TICK:
+            failures.append(f"a tick took {slow:.0f} ms")
         server.send("stop")
         if server.process.wait(180) != 0:
             failures.append(f"the server exited with status {server.process.returncode}")
