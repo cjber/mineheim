@@ -28,6 +28,8 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.EyeOfEnder;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -83,6 +85,8 @@ final class Systems {
     check("swim", this::swim);
     check("parry", this::parry);
     check("raid", this::raid);
+    check("cold", this::cold);
+    check("death", this::death);
     that(unknown.isEmpty(), "there is no system " + unknown);
     if (failures > 0) {
       throw new AssertionError(failures + " systems failed");
@@ -500,6 +504,194 @@ final class Systems {
     that(air >= 200 && after >= before, "it sank with the key to swim up held");
   }
 
+  /** Dies time and again, which costs a little of each skill and may cost no more than that. */
+  private void death() {
+    captures.run(
+        "gamerule keep_inventory false",
+        "gamerule immediate_respawn true",
+        "tp @a %d %d %d".formatted(X, Y + 1, Z),
+        "experienceskills set @a vitality 40 levels");
+    context.waitTicks(20);
+    float before = player(ServerPlayer::getMaxHealth);
+    that(before >= 28, "vitality gave only " + before + " health");
+    int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
+    for (int death = 1; death <= 10; death++) {
+      // Nothing hurts a player whose screen is still loading from the last death.
+      for (int tick = 0;
+          tick < 400 && !player(player -> player.isAlive() && player.connection.hasClientLoaded());
+          tick++) {
+        context.waitTick();
+      }
+      captures.run("kill @a");
+      context.waitTicks(60);
+      that(
+          player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)))
+                  == deaths + death
+              && player(ServerPlayer::isAlive),
+          "death " + death + " did not bring the player back");
+      float server = player(ServerPlayer::getMaxHealth);
+      float client = context.computeOnClient(mc -> mc.player.getMaxHealth());
+      System.out.println(
+          "PLAYTEST death %d: most health %.1f, was %.1f, and %.1f on screen"
+              .formatted(death, server, before, client));
+      that(server > before * 0.9, "death " + death + " took the vitality");
+      that(Math.abs(server - client) < 0.01, "death " + death + " left the wrong hearts on screen");
+      before = server;
+    }
+    captures.run("gamerule keep_inventory true");
+  }
+
+  /**
+   * Stands on a frozen peak at midnight, the coldest place in the pack, and times how long the cold
+   * leaves a player. Someone caught out in iron needs time to turn back, and fur has to last.
+   */
+  private void cold() {
+    BlockPos peak =
+        server.computeOnServer(
+            s ->
+                s.overworld()
+                    .findClosestBiome3d(
+                        biome -> biome.is(Biomes.FROZEN_PEAKS) || biome.is(Biomes.JAGGED_PEAKS),
+                        new BlockPos(X, 150, Z), 6400, 64, 64)
+                    .getFirst());
+    context.runOnClient(
+        mc -> {
+          mc.options.renderDistance().set(6);
+          mc.options.broadcastOptions();
+        });
+    captures.run(
+        "gamerule spawn_monsters false",
+        "gamemode spectator @a",
+        "tp @a %d %d %d".formatted(peak.getX(), 250, peak.getZ()));
+    captures.drawn();
+    int y =
+        server.computeOnServer(
+            s ->
+                s.overworld()
+                    .getHeight(Heightmap.Types.MOTION_BLOCKING, peak.getX(), peak.getZ()));
+    BlockPos ground = new BlockPos(peak.getX(), y, peak.getZ());
+    Cold iron = stand(ground, "iron", false);
+    Cold fur = stand(ground, "frostiful:fur", false);
+    // Water takes the warmth out of fur.
+    Cold wet = stand(ground, "frostiful:fur", true);
+    captures.run("gamerule spawn_monsters true", "time set 6000", "thermoo temperature set @a 0");
+    that(Math.min(iron.frozen, iron.dead) >= 60 * 20, "iron froze through within a minute");
+    that(Math.min(wet.frozen, wet.dead) >= 30 * 20, "a wet player froze through within half a minute");
+    that(iron.frozen < COLD_TICKS, "iron never froze through");
+    that(fur.shivers > iron.shivers, "fur was no better than iron");
+    that(wet.shivers < fur.shivers, "wet fur was as warm as dry fur");
+  }
+
+  /** Ticks until each, or the length of the test when it never came. */
+  private record Cold(int shivers, int frozen, int dead) {}
+
+  private static final int COLD_TICKS = 20 * 60 * 5;
+
+  private static String seconds(int ticks) {
+    return ticks >= COLD_TICKS ? "never" : ticks / 20 + " s";
+  }
+
+  private Cold stand(BlockPos ground, String armour, boolean wet) {
+    // Whoever froze before is back at the world's spawn, and only loaded land can be built on.
+    for (int tick = 0; tick < 200 && !player(ServerPlayer::isAlive); tick++) {
+      context.waitTick();
+    }
+    captures.run(
+        "gamemode spectator @a",
+        "tp @a %d %d %d".formatted(ground.getX(), ground.getY() + 20, ground.getZ()));
+    captures.drawn();
+    captures.run(
+        "gamemode survival @a",
+        "clear @a",
+        "effect clear @a",
+        "effect give @a instant_health 1 10 true",
+        "time set 18000",
+        "fill %d %d %d %d %d %d stone"
+            .formatted(
+                ground.getX() - 1, ground.getY(), ground.getZ() - 1,
+                ground.getX() + 1, ground.getY(), ground.getZ() + 1),
+        "setblock %d %d %d %s"
+            .formatted(
+                // Open water would turn to ice up here.
+                ground.getX(), ground.getY(), ground.getZ(), wet ? "water_cauldron[level=3]" : "stone"),
+        "item replace entity @a armor.head with " + armour + "_helmet",
+        "item replace entity @a armor.chest with " + armour + "_chestplate",
+        "item replace entity @a armor.legs with " + armour + "_leggings",
+        "item replace entity @a armor.feet with " + armour + "_boots",
+        "tp @a %d %d %d".formatted(ground.getX(), ground.getY() + 1, ground.getZ()),
+        "thermoo temperature set @a 0");
+    // Dry from whatever came before.
+    player(
+        player -> {
+          try {
+            return player.getClass().getMethod("thermoo$setWetTicks", int.class).invoke(player, 0);
+          } catch (ReflectiveOperationException changed) {
+            throw new IllegalStateException(changed);
+          }
+        });
+    int deaths = player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS)));
+    int shivers = COLD_TICKS;
+    int frozen = COLD_TICKS;
+    int dead = COLD_TICKS;
+    for (int tick = 0; tick < COLD_TICKS && dead == COLD_TICKS; tick++) {
+      context.waitTick();
+      if (player(player -> player.getStats().getValue(Stats.CUSTOM.get(Stats.DEATHS))) > deaths) {
+        dead = tick;
+      }
+      float scale = player(Systems::warmth);
+      if (scale <= -0.51F) {
+        shivers = Math.min(shivers, tick);
+      }
+      if (scale <= -0.99F) {
+        frozen = Math.min(frozen, tick);
+      }
+      if (tick == 100) {
+        System.out.println("PLAYTEST cold state: " + player(Systems::chill));
+        that(
+            player(ServerPlayer::position).closerThan(Vec3.atCenterOf(ground), 4),
+            "the player is not on the peak");
+        that(wet == player(Systems::soaked), "the player is not " + (wet ? "wet" : "dry"));
+      }
+    }
+    System.out.println(
+        "PLAYTEST cold on a frozen peak at midnight in %s%s: shivers after %s, full frost after %s, dead after %s"
+            .formatted(armour, wet ? ", in water" : "", seconds(shivers), seconds(frozen), seconds(dead)));
+    return new Cold(shivers, frozen, dead);
+  }
+
+  /** From 1 for scorched to -1 for frozen through. */
+  private static float warmth(ServerPlayer player) {
+    try {
+      return (float) player.getClass().getMethod("thermoo$getTemperatureScale").invoke(player);
+    } catch (ReflectiveOperationException changed) {
+      throw new IllegalStateException(changed);
+    }
+  }
+
+  private static boolean soaked(ServerPlayer player) {
+    try {
+      return (boolean) player.getClass().getMethod("thermoo$isWet").invoke(player);
+    } catch (ReflectiveOperationException changed) {
+      throw new IllegalStateException(changed);
+    }
+  }
+
+  private static String chill(ServerPlayer player) {
+    try {
+      return "alive %s at %s in %s, touching water %s, wet %s, cold resistance %s, to the weather %s"
+          .formatted(
+              player.isAlive(),
+              player.position(),
+              player.getInBlockState(),
+              player.isInWater(),
+              player.getClass().getMethod("thermoo$getWetTicks").invoke(player),
+              player.getClass().getMethod("thermoo$getColdResistance").invoke(player),
+              player.getClass().getMethod("thermoo$getEnvironmentColdResistance").invoke(player));
+    } catch (ReflectiveOperationException changed) {
+      throw new IllegalStateException(changed);
+    }
+  }
+
   /** The far end of the pool from where the player is. */
   private static double farEnd(ServerPlayer player) {
     return player.getX() > X + 20 ? X + 7 : X + 33;
@@ -723,7 +915,7 @@ final class Systems {
   }
 
   @SuppressWarnings("unchecked")
-  private static AttachmentType<Object> powerType() {
+  static AttachmentType<Object> powerType() {
     try {
       return (AttachmentType<Object>)
           Class.forName("dev.cjber.mineheimwilds.journey.Powers").getField("POWER").get(null);
@@ -752,7 +944,21 @@ final class Systems {
 
   /** A power rests for a while after use, which would hold up the next one. */
   private void forgetPower() {
-    player(player -> player.removeAttached(powerType()));
+    player(
+        player -> {
+          Object held = player.removeAttached(powerType());
+          try {
+            // Nothing else takes back what a power added once it is no longer held.
+            Method refresh =
+                Class.forName("dev.cjber.mineheimwilds.journey.Powers")
+                    .getDeclaredMethod("refresh", ServerPlayer.class);
+            refresh.setAccessible(true);
+            refresh.invoke(null, player);
+          } catch (ReflectiveOperationException changed) {
+            throw new IllegalStateException(changed);
+          }
+          return held;
+        });
   }
 
   private float attribute(String id) {

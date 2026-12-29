@@ -649,6 +649,9 @@ public final class Serpent extends Mob implements Enemy {
         drag *= 0.98;
         ticks++;
       }
+      // It then slides along the deck, where friction joins the drag.
+      double friction = 0.6;
+      carry += drag * friction / (1 - friction * 0.98);
       Vec3 flat = way.add(drift.scale(ticks)).scale(1 / carry);
       double spread = 0.005;
       item.setDeltaMovement(

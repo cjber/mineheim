@@ -6,7 +6,8 @@
 		"DrawnCartMixin",
 		"TemperatureSourcesMixin",
 		"TransferMixin",
-		"TrappedSmokeMixin"
+		"TrappedSmokeMixin",
+		"WeatherResistanceMixin"
 	],
 	"client": [
 		"CartKeysMixin",

@@ -59,6 +59,9 @@ jobs:
         run: ./gradlew --console=plain spotlessCheck runGametest
       - name: Check and test Mineheim Fixes
         working-directory: fixes
+        env:
+          # Mods load in the order they do for players, not shuffled, so a clash over it always shows.
+          JAVA_TOOL_OPTIONS: -Dfabric.debug.disableModShuffle=true
         run: ./gradlew --console=plain spotlessCheck runGametest
       - name: Check the pack index matches its files
         working-directory: pack

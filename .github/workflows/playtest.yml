@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "Bosses by name, all, systems, or systems:<names>, as CAPTURE_PLAYTEST takes them"
+        description: "server for several players on a dedicated server, or what CAPTURE_PLAYTEST takes: bosses by name, all, systems, systems:<names>"
         required: true
         default: all
       rounds:
-        description: "How often each player style fights each boss"
+        description: "How often each player style fights each boss, or the minutes the players roam the server, at least 30"
         required: true
         default: "1"
 
@@ -20,7 +20,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Plays the built pack on Xvfb with the bot and uploads what it saw.
+  # Plays the built pack with a bot on Xvfb, or on a dedicated server, and uploads what it saw.
   playtest:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
@@ -40,15 +40,24 @@ jobs:
         env:
           CAPTURE_PLAYTEST: ${{ inputs.what }}
           PLAYTEST_ROUNDS: ${{ inputs.rounds }}
-        run: scripts/capture.sh 2>&1 | tee playtest.log
+        run: |
+          if [ "$CAPTURE_PLAYTEST" = server ]; then
+            [ "$PLAYTEST_ROUNDS" -ge 30 ] || { echo "::error::rounds is the minutes to roam, at least 30"; exit 1; }
+            scripts/build.sh
+            scripts/server-smoke.sh build/dist/Mineheim-*.mrpack
+            python3 scripts/server-playtest.py "$PLAYTEST_ROUNDS" 2>&1 | tee playtest.log
+          else
+            scripts/capture.sh 2>&1 | tee playtest.log
+          fi
       - name: Results
         if: always()
-        run: grep -o 'PLAYTEST .*' playtest.log | tee -a "$GITHUB_STEP_SUMMARY"
+        run: if [ -f playtest.log ]; then grep -o 'PLAYTEST .*' playtest.log | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: playtest
           path: |
             playtest.log
+            build/server/playtest.log
             capture/build/run/clientGameTest/playtest/
             capture/build/run/clientGameTest/screenshots/
