@@ -107,8 +107,8 @@ class Server:
         self.ask("seed", r"Seed: ")
         return sum(map(int, re.findall(r"has the following entity data: (\d+)", self.text(start))))
 
-    def live_megabytes(self):
-        """What is still in use after a full collection."""
+    def live_classes(self):
+        """The bytes each class still holds after a full collection."""
         subprocess.run(["jcmd", str(self.process.pid), "GC.run"], check=True, capture_output=True, timeout=120)
         histogram = subprocess.run(
             ["jcmd", str(self.process.pid), "GC.class_histogram"],
@@ -117,7 +117,11 @@ class Server:
             text=True,
             timeout=120,
         ).stdout
-        return int(re.search(r"^Total\s+\d+\s+(\d+)", histogram, re.MULTILINE).group(1)) / 2**20
+        rows = re.findall(r"^\s*\d+:\s+\d+\s+(\d+)\s+(\S+)", histogram, re.MULTILINE)
+        held = {}
+        for size, name in rows:
+            held[name] = held.get(name, 0) + int(size)
+        return held
 
     def tick_milliseconds(self):
         return float(self.ask("tick query", r"Average time per tick: ([\d.]+)").group(1))
@@ -295,12 +299,19 @@ def roam(server, minutes):
         time.sleep(STEP_SECONDS)
         if time.monotonic() >= next_reading:
             ticks = server.tick_milliseconds()
-            readings.append((server.live_megabytes(), ticks))
+            held = server.live_classes()
+            if len(readings) == 1:
+                # The first reading is of a server that has only just started.
+                settled = held
+            readings.append((sum(held.values()) / 2**20, ticks))
             report(
                 f"roaming for {(time.monotonic() - began) / 60:.0f} min: "
                 f"{readings[-1][0]:.0f} MB in use of {MEMORY}, {ticks:.1f} ms a tick"
             )
             next_reading += READ_SECONDS
+    grown = sorted(((size - settled.get(name, 0), name) for name, size in held.items()), reverse=True)
+    for size, name in grown[:25]:
+        report(f"grew by {size / 2**20:.1f} MB: {name}")
     return readings
 
 
