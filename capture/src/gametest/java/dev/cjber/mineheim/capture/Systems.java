@@ -660,7 +660,7 @@ final class Systems {
   }
 
   /** From 1 for scorched to -1 for frozen through. */
-  private static float warmth(ServerPlayer player) {
+  static float warmth(ServerPlayer player) {
     try {
       return (float) player.getClass().getMethod("thermoo$getTemperatureScale").invoke(player);
     } catch (ReflectiveOperationException changed) {
@@ -856,28 +856,30 @@ final class Systems {
                     .toList()));
   }
 
-  private record Raider(Vec3 me, Vec3 at, int count) {}
+  record Raider(Vec3 me, Vec3 at, int count) {}
 
   private Raider nearest() {
     return server.computeOnServer(
-        s -> {
-          ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-          List<Mob> raiders =
-              s.overworld()
-                  .getEntitiesOfClass(
-                      Mob.class,
-                      AABB.ofSize(player.position(), 100, 60, 100),
-                      mob -> mob instanceof Enemy && mob.isAlive());
-          return raiders.stream()
-              .min(Comparator.comparingDouble(mob -> mob.distanceToSqr(player)))
-              .map(
-                  mob ->
-                      new Raider(
-                          player.position(),
-                          mob.position().add(0, mob.getBbHeight() * 0.6, 0),
-                          raiders.size()))
-              .orElse(null);
-        });
+        s -> nearestHostile(s.getPlayerList().getPlayers().getFirst(), 50));
+  }
+
+  static Raider nearestHostile(ServerPlayer player, double range) {
+    List<Mob> raiders =
+        player
+            .level()
+            .getEntitiesOfClass(
+                Mob.class,
+                AABB.ofSize(player.position(), range * 2, 60, range * 2),
+                mob -> mob instanceof Enemy && mob.isAlive());
+    return raiders.stream()
+        .min(Comparator.comparingDouble(mob -> mob.distanceToSqr(player)))
+        .map(
+            mob ->
+                new Raider(
+                    player.position(),
+                    mob.position().add(0, mob.getBbHeight() * 0.6, 0),
+                    raiders.size()))
+        .orElse(null);
   }
 
   private int raids() {
@@ -892,7 +894,7 @@ final class Systems {
         });
   }
 
-  private static List<?> active(MinecraftServer server) {
+  static List<?> active(MinecraftServer server) {
     try {
       Class<?> raids = Class.forName("dev.cjber.mineheimwilds.raid.Raids");
       Method get = raids.getDeclaredMethod("get", MinecraftServer.class);
@@ -906,6 +908,10 @@ final class Systems {
   }
 
   private void face(Vec3 at) {
+    face(context, at);
+  }
+
+  static void face(ClientGameTestContext context, Vec3 at) {
     context.runOnClient(
         mc -> {
           Vec3 way = at.subtract(mc.player.getEyePosition());

@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "server for several players on a dedicated server, or what CAPTURE_PLAYTEST takes: bosses by name, all, systems, systems:<names>"
+        description: "server for several players on a dedicated server, or what CAPTURE_PLAYTEST takes: bosses by name, all, systems, systems:<names>, start, start:<seeds>"
         required: true
         default: all
       rounds:
-        description: "How often each player style fights each boss, or the minutes the players roam the server, at least 30"
+        description: "How often each player style fights each boss, how many worlds start checks (seeds 1..N), or the minutes the players roam the server, at least 30"
         required: true
         default: "1"
 

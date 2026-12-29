@@ -232,7 +232,7 @@ final class Playtest {
     }
   }
 
-  private static int playtestRounds() {
+  static int playtestRounds() {
     String rounds = System.getenv("PLAYTEST_ROUNDS");
     return rounds == null || rounds.isEmpty() ? 1 : Integer.parseInt(rounds);
   }
