@@ -423,7 +423,9 @@ final class Systems {
   private Blocked block(int raisedFor) {
     captures.run(
         "effect give @a instant_health 1 10 true",
-        "summon zombie %s %d %s {Tags:[hitter],attributes:[{id:movement_speed,base:0}]}"
+        // One with a star hits harder, so its stars are not left to chance.
+        ("summon zombie %s %d %s {Tags:[hitter],attributes:[{id:movement_speed,base:0}],"
+                + "\"fabric:attachments\":{\"mineheim_wilds:danger\":{tier:\"black_forest\",stars:0}}}")
             .formatted(X + 3.5, Y + 1, Z + 0.5));
     // The bar refills, and the last hit no longer shields from this one.
     context.waitTicks(100);
