@@ -199,16 +199,19 @@ def fight(server, start, foes, spoils, least, seconds):
         for name in bring_back(server):
             deaths += 1
             arm(server, name)
-            if met:
+            if met and not quiet:
                 attack(server, name)
         if server.count(foes):
-            if not met:
+            if not met or quiet:
                 # Not before, or they would have walked off by the time the foes come.
                 for name in PLAYERS:
                     attack(server, name)
             met, quiet = True, None
         elif met:
-            quiet = quiet or time.monotonic()
+            if not quiet:
+                quiet = time.monotonic()
+                for name in PLAYERS:
+                    server.send(f"player {name} stop")
             if time.monotonic() - quiet > QUIET_SECONDS:
                 break
     else:

@@ -24,6 +24,8 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -335,8 +337,12 @@ final class Playtest {
       String doing;
       if (context.computeOnClient(mc -> mc.player.isInWater())) {
         if (drinking > 0) {
-          // A mead takes 32 ticks: one cut short is still whole, and is drunk ashore.
-          meads += drinking > DRINK - 32 ? 1 : 0;
+          // One cut short is still whole, and is drunk ashore.
+          meads =
+              context.computeOnClient(mc -> {
+                ItemStack left = mc.player.getInventory().getItem(5);
+                return left.is(Items.GLASS_BOTTLE) ? 0 : left.getCount();
+              });
           drinking = 0;
           captures.select(0);
         }
