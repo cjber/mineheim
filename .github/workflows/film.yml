@@ -30,7 +30,7 @@ jobs:
           SHOTS: ${{ inputs.shots }}
         run: |
           if [ -n "$SHOTS" ]; then
-            echo "shots=$(jq -cn --arg shots "$SHOTS" '$shots | split(" ")')" >> "$GITHUB_OUTPUT"
+            echo "shots=$(jq -cn --arg shots "$SHOTS" '$shots | split(" ") | map(select(. != ""))')" >> "$GITHUB_OUTPUT"
           else
             echo "shots=$(scripts/film.sh list)" >> "$GITHUB_OUTPUT"
           fi

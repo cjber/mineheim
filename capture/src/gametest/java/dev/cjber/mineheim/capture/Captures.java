@@ -1238,7 +1238,7 @@ public class Captures implements FabricClientGameTest {
         context.waitTicks(5);
       }
       if (wave < 3) {
-        server.runOnServer(s -> halted(s.overworld()).forEach(mob -> mob.kill(s.overworld())));
+        killWave();
         context.waitTicks(30);
       }
     }
@@ -1264,6 +1264,10 @@ public class Captures implements FabricClientGameTest {
     view("22-raid", time, x - 5.5, y + 2.6, z + 8.5, x - 5.5, y + 1.7, z);
     run("mineheim raid stop", "kill @e[tag=raider]");
     server.runOnServer(s -> new Homestead(s).raiders());
+  }
+
+  void killWave() {
+    server.runOnServer(s -> halted(s.overworld()).forEach(mob -> mob.kill(s.overworld())));
   }
 
   /** The raiders, made to stand still, the banner bearer first. Nothing else hostile spawns. */

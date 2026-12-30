@@ -8,7 +8,7 @@
 #   scripts/film.sh             every shot, then the cut
 #   scripts/film.sh list        the shots in cut order, as JSON
 #   scripts/film.sh shoot SHOT  one shot, upright for a phone when it is named SHOT-tall, with a list of
-#                               the sounds heard in it in build/film/<shot>.csv
+#                               the sounds played in it in build/film/<shot>.csv
 #   scripts/film.sh cut         the cut, from the shots in build/film/
 set -euo pipefail
 cd "$(dirname "$0")/.."

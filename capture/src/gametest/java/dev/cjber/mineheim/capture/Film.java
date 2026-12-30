@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -629,23 +630,27 @@ public final class Film {
     }
   }
 
-  /** A sound the game played: its frame, file, volume, pitch and reach, and where it was heard. */
+  /**
+   * A sound the game played, in earshot or not: its frame, file, volume, pitch and reach, and where it
+   * was from the camera, which looks along z.
+   */
   private static String hear(int frame, SoundInstance sound, float range) {
     Vec3 at = new Vec3(sound.getX(), sound.getY(), sound.getZ());
     if (!sound.isRelative()) {
       Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
       at = at.subtract(camera.position()).yRot((float) Math.toRadians(camera.yRot()));
     }
-    return "%d,%s,%.3f,%.3f,%.1f,%.2f,%.2f,%.2f"
-        .formatted(
-            frame,
-            sound.getSound().getLocation(),
-            sound.getVolume(),
-            sound.getPitch(),
-            range,
-            at.x,
-            at.y,
-            at.z);
+    return String.format(
+         Locale.ROOT,
+         "%d,%s,%.3f,%.3f,%.1f,%.2f,%.2f,%.2f",
+         frame,
+         sound.getSound().getLocation(),
+         sound.getVolume(),
+         sound.getPitch(),
+         range,
+         at.x,
+         at.y,
+         at.z);
   }
 
   /** Puts the camera at a pose, with nothing left to carry it between ticks. */

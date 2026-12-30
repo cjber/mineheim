@@ -40,7 +40,7 @@ final class WildsFilm {
   /** What the camera looks at, which follows its subject a little late, as a hand would. */
   private Vec3 gaze;
 
-  /** Which way a shot faces along the ground, set once as it begins. */
+  /** Which way a shot faces along the ground, turned slowly after its subject. */
   private Vec3 line;
 
   WildsFilm(Captures captures, ClientGameTestContext context, Film film) {
@@ -124,7 +124,7 @@ final class WildsFilm {
               }
             });
       }
-      // The stag at the player's feet: its roar from close by, looking up at it.
+      // The stag from close by, looking up at it as it rears.
       case "stag" -> {
         call(altar());
         film.scene(
@@ -253,6 +253,8 @@ final class WildsFilm {
         "time set " + time,
         "weather thunder");
     captures.drawn();
+    // By day it only hunts once the storm has built up.
+    context.waitTicks(100);
     captures.run(
         "kill @e[type=!player]",
         "summon oak_boat %s 63 %s {Tags:[vessel],Rotation:[-90f,0f]}".formatted(SEA_X, SEA_Z),
@@ -362,7 +364,6 @@ final class WildsFilm {
     double x = Homestead.WEST - 7;
     double z = Homestead.RIDGE + 0.5;
     int y = Homestead.FLOOR + 1;
-    line = new Vec3(-1, 0, 0);
     captures.run(
         "kill @e[type=item]",
         "kill @e[tag=raider]",
@@ -388,7 +389,7 @@ final class WildsFilm {
         context.waitTick();
       }
       if (wave < 3) {
-        captures.run("kill @e[type=!player,type=!mannequin,type=!item,distance=0..]");
+        captures.killWave();
         context.waitTicks(30);
       }
     }
