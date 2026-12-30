@@ -2,17 +2,13 @@ package dev.cjber.mineheim.capture;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
@@ -38,11 +34,8 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -61,13 +54,7 @@ final class Start {
   private static final int GRID_SIZE = MAX_WALK * 2 + 1;
   private static final int UNFOUND = Integer.MAX_VALUE;
   private static final int OPENING_LIMIT = 200;
-  private static final int CROSSING_LIMIT = 400;
   private static final int ALTAR_RADIUS = 7;
-
-  private static final int COARSE_STEP = 16;
-  private static final int COARSE_SUBSTEP = 4;
-  private static final int COARSE_MARGIN = 512;
-  private static final int MAX_COARSE_CELLS = 8192;
 
   private static final int DAY = 24000;
   private static final int DUSK = 12000;
@@ -279,7 +266,6 @@ final class Start {
 
     int logDist = UNFOUND;
     int stoneDist = UNFOUND;
-    int coalDist = UNFOUND;
     int gravelDist = UNFOUND;
     int woolDist = UNFOUND;
     int maxY = level.getMaxY();
@@ -314,9 +300,6 @@ final class Start {
         }
         if (woolDist == UNFOUND && ground.is(BlockTags.WOOL)) {
           woolDist = dist;
-        }
-        if (coalDist == UNFOUND && chunks.hasCoalInColumn(chunk, x, z, curY)) {
-          coalDist = dist;
         }
       } else if (gravelDist == UNFOUND) {
         int floorY = chunk.getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15);
@@ -442,7 +425,7 @@ final class Start {
 
     AltarReport altarReport = measureAltar(level, spawn, altar, minDist);
     return new LandReport(
-        logDist, stoneDist, coalDist, foodDist, leather8Dist, gravelDist, woolDist, altarReport);
+        logDist, stoneDist, foodDist, leather8Dist, gravelDist, woolDist, altarReport);
   }
 
   private static long packNode(int idx, int dist, int swim, int y) {
@@ -506,7 +489,7 @@ final class Start {
   private static AltarReport measureAltar(
       ServerLevel level, BlockPos spawn, BlockPos altar, int[] minDist) {
     if (altar == null) {
-      return new AltarReport(false, UNFOUND, false, UNFOUND);
+      return new AltarReport(UNFOUND, false);
     }
     int walk = UNFOUND;
     for (int ox = -ALTAR_RADIUS; ox <= ALTAR_RADIUS; ox++) {
@@ -521,50 +504,19 @@ final class Start {
       }
     }
     if (walk != UNFOUND) {
-      return new AltarReport(true, walk, true, 0);
+      return new AltarReport(walk, true);
     }
 
-    int straight =
-        (int) Math.round(Math.hypot(altar.getX() - spawn.getX(), altar.getZ() - spawn.getZ()));
-    CoarseSea sea = new CoarseSea(level, spawn, altar);
-    IslandFill spawnIsland = sea.floodFill(spawn.getX(), spawn.getZ());
-    long altarCell = sea.cellKey(altar.getX(), altar.getZ());
-    if (spawnIsland.cells().contains(altarCell)) {
-      return new AltarReport(true, straight, true, 0);
-    }
-
-    int crossing = sea.longestWaterRun(spawn.getX(), spawn.getZ(), altar.getX(), altar.getZ());
-    if (!spawnIsland.capped() && !spawnIsland.coast().isEmpty()) {
-      IslandFill altarIsland = sea.floodFill(altar.getX(), altar.getZ());
-      if (!altarIsland.capped() && !altarIsland.coast().isEmpty()) {
-        long bestDistSq = Long.MAX_VALUE;
-        int bestSx = spawn.getX();
-        int bestSz = spawn.getZ();
-        int bestAx = altar.getX();
-        int bestAz = altar.getZ();
-        for (int[] sc : spawnIsland.coast()) {
-          for (int[] ac : altarIsland.coast()) {
-            long ddx = sc[0] - ac[0];
-            long ddz = sc[1] - ac[1];
-            long d2 = ddx * ddx + ddz * ddz;
-            if (d2 < bestDistSq) {
-              bestDistSq = d2;
-              bestSx = sc[0];
-              bestSz = sc[1];
-              bestAx = ac[0];
-              bestAz = ac[1];
-            }
-          }
-        }
-        crossing = Math.min(crossing, sea.longestWaterRun(bestSx, bestSz, bestAx, bestAz));
-      }
-    }
-    return new AltarReport(true, straight, false, crossing);
+    return new AltarReport(
+        (int) Math.round(Math.hypot(altar.getX() - spawn.getX(), altar.getZ() - spawn.getZ())),
+        false);
   }
 
   private NightReport firstNight(TestServerContext server, BlockPos spawn) {
     Captures.run(
         server,
+        // Raiders look for a home.
+        "spawnpoint @a",
         "gamerule immediate_respawn true",
         "gamerule keep_inventory true",
         "gamerule send_command_feedback false",
@@ -686,8 +638,8 @@ final class Start {
   /** What would stop a player in this world. */
   private static List<String> failures(WorldReport report) {
     List<String> failures = new ArrayList<>();
-    if (report.spawn().inWater()) {
-      failures.add("spawned in water");
+    if (!report.spawn().onLand()) {
+      failures.add("did not spawn on land");
     }
     if (report.land().logDist() > OPENING_LIMIT) {
       failures.add("no log within 200 blocks (" + fmtWalk(report.land().logDist()) + ")");
@@ -701,15 +653,11 @@ final class Start {
           "no stone within 200 blocks (" + fmtWalk(report.land().stoneDist()) + ")");
     }
     AltarReport altar = report.land().altar();
-    if (!altar.found() || (!altar.sameLand() && altar.crossing() >= CROSSING_LIMIT)) {
-      failures.add(
-          "no altar reachable by land or crossing under 400 blocks (found="
-              + altar.found()
-              + ", sameLand="
-              + altar.sameLand()
-              + ", crossing="
-              + fmtAltar(altar.crossing())
-              + ")");
+    if (altar.distance() > MAX_WALK) {
+      failures.add("the nearest altar is " + fmtAltar(altar.distance()) + " blocks away");
+    }
+    if (report.night().coldest() < -0.5F) {
+      failures.add("the first night froze the player");
     }
     if (report.night().raidCame()) {
       failures.add("a raid came before a boss was beaten");
@@ -726,8 +674,8 @@ final class Start {
         String.format(
             Locale.ROOT,
             "PLAYTEST start seed %s: load %.1fs, spawn %s (land=%s, meadows=%s, water=%s, tree=%s,"
-                + " dark=%s); walk log=%s, stone=%s, coal=%s, food=%s, leather8=%s, gravel=%s,"
-                + " wool=%s; altar dist=%s, sameLand=%s, crossing=%s; night dmg=%s, deaths=%d,"
+                + " dark=%s); walk log=%s, stone=%s, food=%s, leather8=%s, gravel=%s,"
+                + " wool=%s; altar=%s, on foot=%s; night dmg=%s, deaths=%d,"
                 + " coldest=%.2f, raid=%s",
             report.seed(),
             s.loadSeconds(),
@@ -739,14 +687,12 @@ final class Start {
             s.inDark(),
             fmtWalk(l.logDist()),
             fmtWalk(l.stoneDist()),
-            fmtWalk(l.coalDist()),
             fmtWalk(l.foodDist()),
             fmtWalk(l.leather8Dist()),
             fmtWalk(l.gravelDist()),
             fmtWalk(l.woolDist()),
             fmtAltar(a.distance()),
-            a.sameLand(),
-            fmtAltar(a.crossing()),
+            a.onFoot(),
             fmtDamage(n.damageBySource()),
             n.deaths(),
             n.coldest(),
@@ -781,12 +727,12 @@ final class Start {
       boolean inDark,
       double loadSeconds) {}
 
-  private record AltarReport(boolean found, int distance, boolean sameLand, int crossing) {}
+  /** How far the nearest altar is: on foot, or else as the crow flies. */
+  private record AltarReport(int distance, boolean onFoot) {}
 
   private record LandReport(
       int logDist,
       int stoneDist,
-      int coalDist,
       int foodDist,
       int leather8Dist,
       int gravelDist,
@@ -820,14 +766,13 @@ final class Start {
     }
   }
 
-  /** Caches loaded chunks and section-level coal palette checks for one 400-block BFS. */
+  /** The loaded chunks of one 400-block walk. */
   private static final class ChunkCache {
     private final ServerLevel level;
     private final int minChunkX;
     private final int minChunkZ;
     private final int depth;
     private final LevelChunk[] chunks;
-    private final byte[] coalFlag;
 
     ChunkCache(ServerLevel level, int spawnX, int spawnZ) {
       this.level = level;
@@ -838,7 +783,6 @@ final class Start {
       this.depth = maxChunkZ - minChunkZ + 1;
       int total = (maxChunkX - minChunkX + 1) * depth;
       this.chunks = new LevelChunk[total];
-      this.coalFlag = new byte[total];
     }
 
     LevelChunk get(int x, int z) {
@@ -851,184 +795,8 @@ final class Start {
       return chunk;
     }
 
-    boolean hasCoalInColumn(LevelChunk chunk, int x, int z, int topY) {
-      int ci = index(x, z);
-      byte flag = coalFlag[ci];
-      if (flag == 0) {
-        flag = 1;
-        LevelChunkSection[] sections = chunk.getSections();
-        int minSec = chunk.getSectionIndex(Math.max(0, chunk.getMinY()));
-        for (int s = Math.max(0, minSec); s < sections.length; s++) {
-          LevelChunkSection section = sections[s];
-          if (!section.hasOnlyAir() && section.maybeHas(st -> st.is(BlockTags.COAL_ORES))) {
-            flag = 2;
-            break;
-          }
-        }
-        coalFlag[ci] = flag;
-      }
-      if (flag == 1) {
-        return false;
-      }
-      int lx = x & 15;
-      int lz = z & 15;
-      int lowY = Math.max(0, chunk.getMinY());
-      int highY = Math.min(chunk.getMaxY(), topY + 3);
-      if (highY < lowY) {
-        return false;
-      }
-      int startSec = chunk.getSectionIndex(lowY);
-      int endSec = chunk.getSectionIndex(highY);
-      for (int s = startSec; s <= endSec; s++) {
-        LevelChunkSection section = chunk.getSection(s);
-        if (section.hasOnlyAir() || !section.maybeHas(st -> st.is(BlockTags.COAL_ORES))) {
-          continue;
-        }
-        int secY = chunk.getSectionYFromSectionIndex(s) << 4;
-        int y0 = Math.max(lowY, secY);
-        int y1 = Math.min(highY, secY + 15);
-        for (int y = y0; y <= y1; y++) {
-          if (section.getBlockState(lx, y & 15, lz).is(BlockTags.COAL_ORES)) {
-            return true;
-          }
-        }
-      }
-      return false;
-    }
-
     private int index(int x, int z) {
       return ((x >> 4) - minChunkX) * depth + ((z >> 4) - minChunkZ);
-    }
-  }
-
-  private record IslandFill(Set<Long> cells, List<int[]> coast, boolean capped) {}
-
-  /**
-   * Checks whether an altar beyond the 400-block chunk BFS lies on the same island or across water,
-   * using noise base heights so distant islands do not need to load chunks.
-   */
-  private static final class CoarseSea {
-    private final ServerLevel level;
-    private final ChunkGenerator generator;
-    private final RandomState random;
-    private final int seaLevel;
-    private final int minX;
-    private final int maxX;
-    private final int minZ;
-    private final int maxZ;
-    private final Map<Long, Boolean> landCache = new HashMap<>();
-
-    CoarseSea(ServerLevel level, BlockPos spawn, BlockPos altar) {
-      this.level = level;
-      this.generator = level.getChunkSource().getGenerator();
-      this.random = level.getChunkSource().randomState();
-      this.seaLevel = level.getSeaLevel();
-      this.minX = Math.min(spawn.getX(), altar.getX()) - COARSE_MARGIN;
-      this.maxX = Math.max(spawn.getX(), altar.getX()) + COARSE_MARGIN;
-      this.minZ = Math.min(spawn.getZ(), altar.getZ()) - COARSE_MARGIN;
-      this.maxZ = Math.max(spawn.getZ(), altar.getZ()) + COARSE_MARGIN;
-    }
-
-    long cellKey(int x, int z) {
-      return packCell(Math.floorDiv(x, COARSE_STEP), Math.floorDiv(z, COARSE_STEP));
-    }
-
-    IslandFill floodFill(int startX, int startZ) {
-      int ci = Math.floorDiv(startX, COARSE_STEP);
-      int cj = Math.floorDiv(startZ, COARSE_STEP);
-      Set<Long> visited = new HashSet<>();
-      List<int[]> coast = new ArrayList<>();
-      ArrayDeque<int[]> queue = new ArrayDeque<>();
-      visited.add(packCell(ci, cj));
-      queue.add(new int[] {ci, cj});
-      boolean capped = false;
-      while (!queue.isEmpty()) {
-        int[] at = queue.poll();
-        int x = at[0] * COARSE_STEP + COARSE_STEP / 2;
-        int z = at[1] * COARSE_STEP + COARSE_STEP / 2;
-        boolean touchesWater = false;
-        for (int[] dir : DIRS) {
-          int ni = at[0] + dir[0];
-          int nj = at[1] + dir[1];
-          int nx = ni * COARSE_STEP + COARSE_STEP / 2;
-          int nz = nj * COARSE_STEP + COARSE_STEP / 2;
-          if (nx < minX || nx > maxX || nz < minZ || nz > maxZ) {
-            continue;
-          }
-          if (!connectedByLand(x, z, nx, nz)) {
-            touchesWater = true;
-            continue;
-          }
-          long key = packCell(ni, nj);
-          if (visited.add(key)) {
-            if (visited.size() >= MAX_COARSE_CELLS) {
-              capped = true;
-              break;
-            }
-            queue.add(new int[] {ni, nj});
-          }
-        }
-        if (touchesWater) {
-          coast.add(new int[] {x, z});
-        }
-        if (capped) {
-          break;
-        }
-      }
-      return new IslandFill(visited, coast, capped);
-    }
-
-    /** True when the target cell is land and no continuous water gap exceeds MAX_SWIM blocks. */
-    private boolean connectedByLand(int x1, int z1, int x2, int z2) {
-      if (!isLand(x2, z2)) {
-        return false;
-      }
-      int water = 0;
-      for (int s = 1; s < COARSE_STEP / COARSE_SUBSTEP; s++) {
-        int x = x1 + (x2 - x1) * s / (COARSE_STEP / COARSE_SUBSTEP);
-        int z = z1 + (z2 - z1) * s / (COARSE_STEP / COARSE_SUBSTEP);
-        if (isLand(x, z)) {
-          water = 0;
-        } else {
-          water += COARSE_SUBSTEP;
-          if (water > MAX_SWIM) {
-            return false;
-          }
-        }
-      }
-      return true;
-    }
-
-    int longestWaterRun(int x1, int z1, int x2, int z2) {
-      double distance = Math.hypot(x2 - x1, z2 - z1);
-      int samples = Math.max(1, (int) Math.ceil(distance / COARSE_SUBSTEP));
-      int run = 0;
-      int longest = 0;
-      for (int i = 0; i <= samples; i++) {
-        double t = i / (double) samples;
-        int x = (int) Math.round(x1 + (x2 - x1) * t);
-        int z = (int) Math.round(z1 + (z2 - z1) * t);
-        if (!isLand(x, z)) {
-          run++;
-          longest = Math.max(longest, run);
-        } else {
-          run = 0;
-        }
-      }
-      return (int) Math.round(longest * distance / samples);
-    }
-
-    private boolean isLand(int x, int z) {
-      long key = packCell(x, z);
-      return landCache.computeIfAbsent(
-          key,
-          k ->
-              generator.getBaseHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, level, random)
-                  > seaLevel);
-    }
-
-    private static long packCell(int a, int b) {
-      return ((long) a << 32) | (b & 0xFFFFFFFFL);
     }
   }
 }
