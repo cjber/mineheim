@@ -655,12 +655,9 @@ public final class Film {
 
   /** Puts the camera at a pose, with nothing left to carry it between ticks. */
   private static void place(Minecraft mc, Pose pose, int frame) {
-    double dx = pose.atX - pose.x;
-    double dy = pose.atY - pose.y;
-    double dz = pose.atZ - pose.z;
-    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-    float pitch = (float) Math.toDegrees(-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-    mc.player.snapTo(pose.x, pose.y - Captures.EYE_HEIGHT, pose.z, yaw, pitch);
+    View view =
+        View.at(new Vec3(pose.x, pose.y, pose.z), new Vec3(pose.atX, pose.atY, pose.atZ), 0);
+    mc.player.snapTo(pose.x, pose.y - Captures.EYE_HEIGHT, pose.z, view.yaw(), view.pitch());
     mc.player.setDeltaMovement(0, 0, 0);
     mc.player.setOldPosAndRot();
     BlockState at = mc.level.getBlockState(BlockPos.containing(pose.x, pose.y, pose.z));
