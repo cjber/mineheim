@@ -15,11 +15,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -51,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Creates fresh worlds with the pack's default settings and measures whether a new player's opening
+ * Creates a fresh world with the pack's default settings and measures whether a new player's opening
  * hours work: spawn safety and load time, walking distances to opening needs on the same land,
  * reachability of the nearest Meadows altar via the carved rune's search, and surviving the first
  * night in the open.
@@ -81,7 +79,6 @@ final class Start {
       TagKey.create(Registries.BIOME, Identifier.parse("mineheim_wilds:tier/meadows"));
   private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
-  private static boolean damageListenerRegistered;
   private static volatile NightTracker activeNight;
 
   private final Captures captures;
@@ -94,38 +91,8 @@ final class Start {
     this.input = context.getInput();
   }
 
-  /** Tests the given comma-separated seeds, or seeds 1..PLAYTEST_ROUNDS when empty. */
-  void run(String spec) {
-    ensureDamageListener();
-    List<String> seeds =
-        spec.isEmpty()
-            ? IntStream.rangeClosed(1, Playtest.playtestRounds())
-                .mapToObj(Integer::toString)
-                .toList()
-            : Arrays.stream(spec.split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList();
-    if (seeds.isEmpty()) {
-      throw new AssertionError("no seeds given for start playtest");
-    }
-    input.resizeWindow(Captures.FAST_WIDTH, Captures.FAST_HEIGHT);
-    List<WorldReport> reports = new ArrayList<>();
-    List<String> failures = new ArrayList<>();
-    for (String seed : seeds) {
-      WorldReport report = measureSeed(seed);
-      reports.add(report);
-      printWorld(report);
-      collectFailures(report, failures);
-    }
-    printSummary(reports);
-    if (!failures.isEmpty()) {
-      throw new AssertionError(String.join("; ", failures));
-    }
-  }
-
-  private static void ensureDamageListener() {
-    if (damageListenerRegistered) {
-      return;
-    }
-    damageListenerRegistered = true;
+  /** Tests the world of a seed. One a run, because the game cannot leave a world: see Captures.end. */
+  void run(String seed) {
     ServerLivingEntityEvents.AFTER_DAMAGE.register(
         (entity, source, baseDamageTaken, damageTaken, blocked) -> {
           NightTracker tracker = activeNight;
@@ -133,13 +100,18 @@ final class Start {
             tracker.record(source, damageTaken);
           }
         });
+    input.resizeWindow(Captures.FAST_WIDTH, Captures.FAST_HEIGHT);
+    WorldReport report = measureSeed(seed);
+    printWorld(report);
+    List<String> failures = failures(report);
+    if (!failures.isEmpty()) {
+      throw new AssertionError(String.join("; ", failures));
+    }
   }
 
   private WorldReport measureSeed(String seed) {
-    int defaultRenderDistance =
-        context.computeOnClient(mc -> mc.options.renderDistance().get());
     long started = System.nanoTime();
-    try (TestSingleplayerContext world =
+    TestServerContext server =
         context
             .worldBuilder()
             .setUseConsistentSettings(false)
@@ -148,50 +120,43 @@ final class Start {
                   settings.setName("start-" + seed);
                   settings.setSeed(seed);
                 })
-            .create()) {
-      TestServerContext server = world.getServer();
-      for (int tick = 0; tick < 400; tick++) {
-        boolean loaded =
-            server.computeOnServer(
-                s ->
-                    !s.getPlayerList().getPlayers().isEmpty()
-                        && s.getPlayerList().getPlayers().getFirst().connection.hasClientLoaded());
-        if (loaded) {
-          break;
-        }
-        context.waitTick();
+            .create()
+            .getServer();
+    for (int tick = 0; tick < 400; tick++) {
+      boolean loaded =
+          server.computeOnServer(
+              s ->
+                  !s.getPlayerList().getPlayers().isEmpty()
+                      && s.getPlayerList().getPlayers().getFirst().connection.hasClientLoaded());
+      if (loaded) {
+        break;
       }
-      double loadSeconds = (System.nanoTime() - started) / 1e9;
-      // Give the spawned player a moment to land if they appeared slightly above ground or water.
-      for (int tick = 0; tick < 40; tick++) {
-        boolean settled =
-            server.computeOnServer(
-                s -> {
-                  ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
-                  return player.onGround() || player.isInWater();
-                });
-        if (settled) {
-          break;
-        }
-        context.waitTick();
-      }
-      try {
-        SpawnReport spawn =
-            server.computeOnServer(s -> measureSpawn(s.overworld(), player(s), loadSeconds));
-        // Reduce render distance after measuring load time so chunk meshing stays cheap.
-        setRenderDistance(6);
-        Optional<BlockPos> altar = findMeadowsAltar(server, spawn.pos());
-        LandReport land =
-            server.computeOnServer(
-                s -> measureLand(s.overworld(), spawn.pos(), altar.orElse(null)));
-        NightReport night = firstNight(server, spawn.pos());
-        return new WorldReport(seed, spawn, land, night);
-      } finally {
-        releaseMovement();
-        activeNight = null;
-        setRenderDistance(defaultRenderDistance);
-      }
+      context.waitTick();
     }
+    double loadSeconds = (System.nanoTime() - started) / 1e9;
+    // Give the spawned player a moment to land if they appeared slightly above ground or water.
+    for (int tick = 0; tick < 40; tick++) {
+      boolean settled =
+          server.computeOnServer(
+              s -> {
+                ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+                return player.onGround() || player.isInWater();
+              });
+      if (settled) {
+        break;
+      }
+      context.waitTick();
+    }
+    SpawnReport spawn =
+        server.computeOnServer(s -> measureSpawn(s.overworld(), player(s), loadSeconds));
+    // Reduce render distance after measuring load time so chunk meshing stays cheap.
+    setRenderDistance(6);
+    Optional<BlockPos> altar = findMeadowsAltar(server, spawn.pos());
+    LandReport land =
+        server.computeOnServer(
+            s -> measureLand(s.overworld(), spawn.pos(), altar.orElse(null)));
+    NightReport night = firstNight(server, spawn.pos());
+    return new WorldReport(seed, spawn, land, night);
   }
 
   private void setRenderDistance(int distance) {
@@ -718,27 +683,27 @@ final class Start {
     input.releaseKey(GLFW.GLFW_KEY_SPACE);
   }
 
-  private static void collectFailures(WorldReport report, List<String> failures) {
-    String prefix = "seed " + report.seed() + ": ";
+  /** What would stop a player in this world. */
+  private static List<String> failures(WorldReport report) {
+    List<String> failures = new ArrayList<>();
     if (report.spawn().inWater()) {
-      failures.add(prefix + "spawned in water");
+      failures.add("spawned in water");
     }
     if (report.land().logDist() > OPENING_LIMIT) {
-      failures.add(prefix + "no log within 200 blocks (" + fmtWalk(report.land().logDist()) + ")");
+      failures.add("no log within 200 blocks (" + fmtWalk(report.land().logDist()) + ")");
     }
     if (report.land().foodDist() > OPENING_LIMIT) {
       failures.add(
-          prefix + "no food animal within 200 blocks (" + fmtWalk(report.land().foodDist()) + ")");
+          "no food animal within 200 blocks (" + fmtWalk(report.land().foodDist()) + ")");
     }
     if (report.land().stoneDist() > OPENING_LIMIT) {
       failures.add(
-          prefix + "no stone within 200 blocks (" + fmtWalk(report.land().stoneDist()) + ")");
+          "no stone within 200 blocks (" + fmtWalk(report.land().stoneDist()) + ")");
     }
     AltarReport altar = report.land().altar();
     if (!altar.found() || (!altar.sameLand() && altar.crossing() >= CROSSING_LIMIT)) {
       failures.add(
-          prefix
-              + "no altar reachable by land or crossing under 400 blocks (found="
+          "no altar reachable by land or crossing under 400 blocks (found="
               + altar.found()
               + ", sameLand="
               + altar.sameLand()
@@ -747,8 +712,9 @@ final class Start {
               + ")");
     }
     if (report.night().raidCame()) {
-      failures.add(prefix + "a raid came before a boss was beaten");
+      failures.add("a raid came before a boss was beaten");
     }
+    return failures;
   }
 
   private static void printWorld(WorldReport report) {
@@ -785,44 +751,6 @@ final class Start {
             n.deaths(),
             n.coldest(),
             n.raidCame()));
-  }
-
-  private static void printSummary(List<WorldReport> reports) {
-    System.out.println(
-        String.format(
-            Locale.ROOT,
-            "PLAYTEST start summary (%d seeds): log %s, stone %s, coal %s, food %s, leather8 %s,"
-                + " gravel %s, wool %s, altar %s, crossing %s",
-            reports.size(),
-            summaryWalk(reports.stream().mapToInt(r -> r.land().logDist()).toArray()),
-            summaryWalk(reports.stream().mapToInt(r -> r.land().stoneDist()).toArray()),
-            summaryWalk(reports.stream().mapToInt(r -> r.land().coalDist()).toArray()),
-            summaryWalk(reports.stream().mapToInt(r -> r.land().foodDist()).toArray()),
-            summaryWalk(reports.stream().mapToInt(r -> r.land().leather8Dist()).toArray()),
-            summaryWalk(reports.stream().mapToInt(r -> r.land().gravelDist()).toArray()),
-            summaryWalk(reports.stream().mapToInt(r -> r.land().woolDist()).toArray()),
-            summaryAltar(reports.stream().mapToInt(r -> r.land().altar().distance()).toArray()),
-            summaryAltar(reports.stream().mapToInt(r -> r.land().altar().crossing()).toArray())));
-  }
-
-  private static String summaryWalk(int[] values) {
-    Arrays.sort(values);
-    return "med=" + fmtWalk(median(values)) + " max=" + fmtWalk(values[values.length - 1]);
-  }
-
-  private static String summaryAltar(int[] values) {
-    Arrays.sort(values);
-    return "med=" + fmtAltar(median(values)) + " max=" + fmtAltar(values[values.length - 1]);
-  }
-
-  private static int median(int[] sorted) {
-    int n = sorted.length;
-    if (n % 2 == 1) {
-      return sorted[n / 2];
-    }
-    int a = sorted[n / 2 - 1];
-    int b = sorted[n / 2];
-    return a == UNFOUND || b == UNFOUND ? UNFOUND : (a + b) / 2;
   }
 
   private static String fmtWalk(int distance) {

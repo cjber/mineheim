@@ -78,11 +78,8 @@ public class Captures implements FabricClientGameTest {
   public void runTest(ClientGameTestContext context) {
     this.context = context;
     String playtest = System.getenv("CAPTURE_PLAYTEST");
-    if (playtest != null && (playtest.equals("start") || playtest.startsWith("start:"))) {
-      end(
-          () ->
-              new Start(this, context)
-                  .run(playtest.substring("start".length()).replaceFirst("^:", "")));
+    if (playtest != null && playtest.startsWith("start:")) {
+      end(() -> new Start(this, context).run(playtest.substring("start:".length())));
     }
     try (TestSingleplayerContext world =
         context

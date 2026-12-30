@@ -36,7 +36,7 @@ scripts/capture.sh                                      # real captures on Xvfb,
 CAPTURE_ONLY=mead,grave scripts/capture.sh              # only these scenes while iterating (names as in Captures.java)
 CAPTURE_PLAYTEST=all scripts/capture.sh                  # a bot fights each boss (or those named) in the pack and reports health and stamina
 CAPTURE_PLAYTEST=systems scripts/capture.sh              # it tries powers, runes, portals, the forge, the cart, swimming, a parry, a raid, the cold and dying (systems:raid,swim for some)
-CAPTURE_PLAYTEST=start scripts/capture.sh                # checks fresh worlds (PLAYTEST_ROUNDS seeds 1..N, or start:SEED,SEED) for spawn, opening resources, Meadows altar and first night
+CAPTURE_PLAYTEST=start:7 scripts/capture.sh              # it opens a new world with seed 7: the spawn, what the first hours need on foot, the way to the first altar, the first night
 python3 scripts/server-playtest.py 120                          # after server-smoke.sh: four players raid, fight Skovhorn and roam a dedicated server for 120 minutes
 gh workflow run playtest.yml --ref <branch> -f what=all    # any of these on CI (what=server -f rounds=120), with the logs and screenshots in the artifact
 scripts/film.sh shoot hall                              # render one film shot (names in Film.java) to build/film/hall.mp4
