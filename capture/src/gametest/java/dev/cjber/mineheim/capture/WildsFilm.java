@@ -2,6 +2,7 @@ package dev.cjber.mineheim.capture;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.StreamSupport;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
@@ -53,7 +54,7 @@ final class WildsFilm {
     switch (shot) {
       // A small boat in a storm, and what is behind it.
       case "boat" -> {
-        launch("oak_boat", 12650);
+        launch(12650);
         film.scene(
             shot,
             168,
@@ -67,7 +68,7 @@ final class WildsFilm {
       }
       // Straight down on the boat, and the length of the serpent around it.
       case "shadow" -> {
-        launch("oak_boat", 11000);
+        launch(11000);
         film.scene(
             shot,
             192,
@@ -78,7 +79,7 @@ final class WildsFilm {
       }
       // It comes up beside the boat, seen from the water on the far side.
       case "rise" -> {
-        launch("oak_boat", 12650);
+        launch(12650);
         film.scene(
             shot,
             200,
@@ -86,15 +87,9 @@ final class WildsFilm {
             () -> serpentIs("RISE", 8),
             frame -> aimAt(WildsFilm::serpent, 0.4));
       }
-      // The same along the side of a cog, whose mast gives its height.
-      case "mast" -> {
-        launch("shippy-ships:spruce_cog", 12650);
-        film.scene(
-            shot, 220, (mc, frame) -> beside(mc, 5.5, 10, 0.9, 78), () -> serpentIs("RISE", 8), null);
-      }
       // Over the player's shoulder into its jaws, and the shield that meets them.
       case "jaws" -> {
-        launch("oak_boat", 12650);
+        launch(12650);
         film.scene(
             shot,
             140,
@@ -249,8 +244,8 @@ final class WildsFilm {
 
   // The sea
 
-  /** Puts the player in a vessel on deep water, with a serpent under it. */
-  private void launch(String vessel, int time) {
+  /** Puts the player in a rowing boat on deep water, with a serpent under it. */
+  private void launch(int time) {
     Film.calm = true;
     captures.run(
         "gamemode spectator @a",
@@ -258,16 +253,9 @@ final class WildsFilm {
         "time set " + time,
         "weather thunder");
     captures.drawn();
-    boolean cog = vessel.endsWith("cog");
     captures.run(
         "kill @e[type=!player]",
-        "summon %s %s 63 %s {Tags:[vessel],Rotation:[%sf,0f]%s}"
-            .formatted(
-                vessel,
-                SEA_X,
-                SEA_Z,
-                cog ? 0 : -90,
-                cog ? ",OpenSail:0f,SailColor:0,SailPattern:4,PatternColor:14" : ""),
+        "summon oak_boat %s 63 %s {Tags:[vessel],Rotation:[-90f,0f]}".formatted(SEA_X, SEA_Z),
         "gamemode survival @a",
         "clear @a",
         "effect give @a resistance infinite 2 true");
@@ -468,7 +456,7 @@ final class WildsFilm {
         fov);
   }
 
-  private void aimAt(java.util.function.Function<Minecraft, Entity> subject, double up) {
+  private void aimAt(Function<Minecraft, Entity> subject, double up) {
     Vec3 at =
         context.computeOnClient(
             mc -> {
