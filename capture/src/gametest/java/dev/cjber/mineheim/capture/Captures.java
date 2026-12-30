@@ -64,8 +64,8 @@ public class Captures implements FabricClientGameTest {
 
   private static final String SEED = "fjord";
   // Waiting is quicker in a small window; most shots are taken at 1920x1080.
-  private static final int FAST_WIDTH = 480;
-  private static final int FAST_HEIGHT = 270;
+  static final int FAST_WIDTH = 480;
+  static final int FAST_HEIGHT = 270;
   static final double EYE_HEIGHT = 1.62;
   private static final int HALL_X = Homestead.WEST + 2;
   private static final String SHIELD =
@@ -77,6 +77,10 @@ public class Captures implements FabricClientGameTest {
   @Override
   public void runTest(ClientGameTestContext context) {
     this.context = context;
+    String playtest = System.getenv("CAPTURE_PLAYTEST");
+    if (playtest != null && playtest.startsWith("start:")) {
+      end(() -> new Start(this, context).run(playtest.substring("start:".length())));
+    }
     try (TestSingleplayerContext world =
         context
             .worldBuilder()
@@ -109,7 +113,6 @@ public class Captures implements FabricClientGameTest {
             // The server sends only as many chunks as the client last told it to.
             mc.options.broadcastOptions();
           });
-      String playtest = System.getenv("CAPTURE_PLAYTEST");
       boolean systems = playtest != null && playtest.startsWith("systems");
       if (playtest != null && !playtest.isEmpty() && !systems) {
         end(() -> new Playtest(this, context, server).run(playtest));
@@ -1646,6 +1649,10 @@ public class Captures implements FabricClientGameTest {
   }
 
   void run(String... commands) {
+    run(server, commands);
+  }
+
+  static void run(TestServerContext server, String... commands) {
     for (String command : commands) {
       server.runCommand(command);
     }

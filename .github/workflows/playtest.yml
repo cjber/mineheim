@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "server for several players on a dedicated server, or what CAPTURE_PLAYTEST takes: bosses by name, all, systems, systems:<names>"
+        description: "server for several players on a dedicated server, or what CAPTURE_PLAYTEST takes: bosses by name, all, systems, systems:<names>, start:<seed> for how a new world begins"
         required: true
         default: all
       rounds:
