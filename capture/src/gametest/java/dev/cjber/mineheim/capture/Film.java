@@ -5,20 +5,27 @@ import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleFunction;
 import java.util.function.IntConsumer;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundEventListener;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -46,6 +53,12 @@ public final class Film {
    * IrisTimerMixin.
    */
   public static volatile long shaderClock = -1;
+
+  /** Where the camera is while a shot sees the player from outside, or null. Read by CameraMixin. */
+  public static volatile View outside;
+
+  /** Whether the sky stays clear to the eye while a storm is what keeps a serpent hunting by day. */
+  static boolean calm;
 
   private static final int FPS = 24;
   private static final long FRAME_NANOS = 1_000_000_000L / FPS;
@@ -78,6 +91,23 @@ public final class Film {
   /** The nearest living zombie: the point to aim at, how far off it is and how charged a swing is. */
   private record Foe(double x, double y, double z, double distance, float charge) {}
 
+  /** The eye of a camera outside the player, the way it faces and its field of view. */
+  public record View(Vec3 eye, float yaw, float pitch, float fov) {
+    static View at(Vec3 eye, Vec3 at, double fov) {
+      Vec3 way = at.subtract(eye);
+      return new View(
+          eye,
+          (float) Math.toDegrees(Math.atan2(-way.x, way.z)),
+          (float) Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())),
+          (float) fov);
+    }
+  }
+
+  /** Where a camera is at a frame of a shot. It is asked on the client thread. */
+  interface Operator {
+    View at(Minecraft mc, int frame);
+  }
+
   /** Where the eyes are and the point they look at. */
   private record Pose(double x, double y, double z, double atX, double atY, double atZ) {
     Pose toward(Pose to, double t) {
@@ -91,7 +121,9 @@ public final class Film {
     }
   }
 
-  void shoot(String shot) {
+  /** Films a shot, upright for a phone when its name ends in -tall. */
+  void shoot(String name) {
+    String shot = name.replaceFirst("-tall$", "");
     captures.shaders(true);
     captures.run("gamemode spectator @a", "weather clear");
     context.runOnClient(
@@ -100,7 +132,11 @@ public final class Film {
           // Flying changes the field of view; every shot keeps the one it sets.
           mc.options.fovEffectScale().set(0.0);
         });
-    input.resizeWindow(1920, 1080);
+    if (name.equals(shot)) {
+      input.resizeWindow(1920, 1080);
+    } else {
+      input.resizeWindow(1080, 1920);
+    }
     switch (shot) {
       // Low over the fjord at sunset, toward the longhouse and the cog at its jetty.
       case "fjord" ->
@@ -384,7 +420,7 @@ public final class Film {
           fly(shot, 12350, 50, 216,
               new Pose(2946, 65, 1840, 2953, 70, 1815),
               new Pose(2929, 92, 1865, 2952, 75, 1801));
-      default -> throw new IllegalArgumentException("no shot named " + shot);
+      default -> new WildsFilm(captures, context, this).shoot(shot);
     }
     context.waitFor(mc -> backlog.get() == 0, 20 * 60 * 5);
     if (failure.get() != null) {
@@ -417,7 +453,7 @@ public final class Film {
   }
 
   /** Turns the player a share of the way toward a point, as a hand on the mouse would. */
-  private void aim(double x, double y, double z, float rate) {
+  void aim(double x, double y, double z, float rate) {
     context.runOnClient(
         mc -> {
           Vec3 eye = mc.player.getEyePosition();
@@ -437,7 +473,7 @@ public final class Film {
    * A mouse click, down and up within the frame, which the game takes on its next tick. TestInput's
    * pressMouse waits a tick of its own, which the film would neither draw nor time.
    */
-  private void click(int button) {
+  void click(int button) {
     input.holdMouse(button);
     input.releaseMouse(button);
   }
@@ -489,6 +525,33 @@ public final class Film {
     return best;
   }
 
+  /**
+   * A shot of the player from outside. The camera rolls once it has settled and what it waits for has
+   * come about; each frame it goes where the operator says and the player is given its input.
+   */
+  void scene(String shot, int frames, Operator operator, BooleanSupplier ready, IntConsumer act) {
+    context.runOnClient(
+        mc -> {
+          mc.options.hideGui = true;
+          mc.options.setCameraType(CameraType.THIRD_PERSON_BACK);
+          outside = operator.at(mc, 0);
+        });
+    captures.drawn();
+    shaderClock = System.nanoTime();
+    for (int i = 0; i < SETTLE || !ready.getAsBoolean(); i++) {
+      if (i == 3000) {
+        throw new IllegalStateException("film " + shot + ": what it waits for never came");
+      }
+      context.runOnClient(
+          mc -> {
+            outside = operator.at(mc, 0);
+            advance(mc);
+          });
+      context.waitTick();
+    }
+    roll(shot, frames, null, operator, act);
+  }
+
   /** Holds the first pose until the view is drawn and the shader has settled on it. */
   private void prepare(Pose first) {
     if (first != null) {
@@ -514,12 +577,21 @@ public final class Film {
    * is saved.
    */
   private void roll(String shot, int frames, DoubleFunction<Pose> path, IntConsumer act) {
+    roll(shot, frames, path, null, act);
+  }
+
+  private void roll(
+      String shot, int frames, DoubleFunction<Pose> path, Operator operator, IntConsumer act) {
     Path dir = FabricLoader.getInstance().getGameDir().resolve("film/" + shot);
     try {
       Files.createDirectories(dir);
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
+    int[] now = {0};
+    List<String> heard = new ArrayList<>();
+    SoundEventListener ears = (sound, events, range) -> heard.add(hear(now[0], sound, range));
+    context.runOnClient(mc -> mc.getSoundManager().addListener(ears));
     for (int i = 0; i <= frames; i++) {
       int frame = i;
       Pose pose = path == null || i == frames ? null : path.apply((double) i / (frames - 1));
@@ -529,12 +601,16 @@ public final class Film {
       }
       context.runOnClient(
           mc -> {
+            now[0] = frame;
             if (frame > 0) {
               grab(mc, dir.resolve("%04d.png".formatted(frame - 1)));
             }
             if (frame < frames) {
               if (pose != null) {
                 place(mc, pose, frame);
+              }
+              if (operator != null) {
+                outside = operator.at(mc, frame);
               }
               advance(mc);
             }
@@ -546,16 +622,42 @@ public final class Film {
         System.out.println("film " + shot + " frame " + i + "/" + frames);
       }
     }
+    context.runOnClient(mc -> mc.getSoundManager().removeListener(ears));
+    try {
+      Files.write(dir.resolve("sounds.csv"), heard);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  /**
+   * A sound the game played, in earshot or not: its frame, file, volume, pitch and reach, and where it
+   * was from the camera, which looks along z.
+   */
+  private static String hear(int frame, SoundInstance sound, float range) {
+    Vec3 at = new Vec3(sound.getX(), sound.getY(), sound.getZ());
+    if (!sound.isRelative()) {
+      Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+      at = at.subtract(camera.position()).yRot((float) Math.toRadians(camera.yRot()));
+    }
+    return String.format(
+         Locale.ROOT,
+         "%d,%s,%.3f,%.3f,%.1f,%.2f,%.2f,%.2f",
+         frame,
+         sound.getSound().getLocation(),
+         sound.getVolume(),
+         sound.getPitch(),
+         range,
+         at.x,
+         at.y,
+         at.z);
   }
 
   /** Puts the camera at a pose, with nothing left to carry it between ticks. */
   private static void place(Minecraft mc, Pose pose, int frame) {
-    double dx = pose.atX - pose.x;
-    double dy = pose.atY - pose.y;
-    double dz = pose.atZ - pose.z;
-    float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
-    float pitch = (float) Math.toDegrees(-Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
-    mc.player.snapTo(pose.x, pose.y - Captures.EYE_HEIGHT, pose.z, yaw, pitch);
+    View view =
+        View.at(new Vec3(pose.x, pose.y, pose.z), new Vec3(pose.atX, pose.atY, pose.atZ), 0);
+    mc.player.snapTo(pose.x, pose.y - Captures.EYE_HEIGHT, pose.z, view.yaw(), view.pitch());
     mc.player.setDeltaMovement(0, 0, 0);
     mc.player.setOldPosAndRot();
     BlockState at = mc.level.getBlockState(BlockPos.containing(pose.x, pose.y, pose.z));
@@ -570,6 +672,10 @@ public final class Film {
    */
   private static void advance(Minecraft mc) {
     shaderClock += FRAME_NANOS;
+    if (calm) {
+      mc.level.setRainLevel(0);
+      mc.level.setThunderLevel(0);
+    }
     mc.getToastManager().clear();
     try {
       RESIDUAL.setFloat(mc.getDeltaTracker(), 1f);
