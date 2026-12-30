@@ -166,7 +166,7 @@ public final class IslandSpawn {
       }
       Set<Long> home = walkable(island, i, j);
       if (home.size() < MIN_ISLAND_CELLS || !hasNeeds(home)) {
-        rejected.addAll(island);
+        rejected.addAll(home);
         return false;
       }
       return true;
@@ -200,12 +200,24 @@ public final class IslandSpawn {
     }
 
     private boolean hasNeeds(Set<Long> island) {
+      if (!level.structureManager().shouldGenerateStructures()) {
+        return true;
+      }
+      // A structure may stand some way from the chunk it starts in, as an altar does.
+      Set<Long> around = new HashSet<>();
+      for (long cell : island) {
+        for (int di = -1; di <= 1; di++) {
+          for (int dj = -1; dj <= 1; dj++) {
+            around.add(key((int) (cell >> 32) + di, (int) cell + dj));
+          }
+        }
+      }
       for (Holder<StructureSet> set :
           level
               .registryAccess()
               .lookupOrThrow(Registries.STRUCTURE_SET)
               .getTagOrEmpty(SPAWN_NEEDS)) {
-        if (island.stream().noneMatch(cell -> startsOn(island, cell, set.value()))) {
+        if (around.stream().noneMatch(cell -> startsOn(island, cell, set.value()))) {
           return false;
         }
       }
