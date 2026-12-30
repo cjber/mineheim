@@ -71,9 +71,10 @@ public final class IslandSpawn {
           if (Math.max(Math.abs(i), Math.abs(j)) != radius || search.rejected.contains(key(i, j))) {
             continue;
           }
-          if (search.land(i, j)
+          // Biomes are quick to ask for, and rule out most of the world before any height is needed.
+          if (search.clearAround(i, j)
+              && search.land(i, j)
               && search.biome(i, j).is(SPAWN_BIOMES)
-              && search.clearAround(i, j)
               && search.spawnIsland(i, j)) {
             return new BlockPos(i * STEP + 8, search.height(i, j), j * STEP + 8);
           }
