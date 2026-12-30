@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "mineheim_wilds:meadows_altar",
+      "required": false
+    }
+  ]
+}

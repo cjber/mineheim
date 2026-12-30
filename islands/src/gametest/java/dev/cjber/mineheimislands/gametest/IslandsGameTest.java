@@ -2,8 +2,12 @@ package dev.cjber.mineheimislands.gametest;
 
 import dev.cjber.mineheimislands.IslandSpawn;
 import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
@@ -62,6 +66,47 @@ public final class IslandsGameTest {
       test.assertTrue(
           Tiers.MEADOWS.equals(Tiers.TIER_OF.get(biome.toString())),
           "seed " + seed + " spawn biome is " + biome + ", not a Meadows biome");
+    }
+    test.succeed();
+  }
+
+  /** Snow would freeze a new player on the first night, and an islet can lack animals. */
+  @GameTest(maxTicks = 3600)
+  public void spawnIslandIsWarmAndWide(GameTestHelper test) {
+    ServerLevel level = islandsLevel(test);
+    NoiseBasedChunkGenerator generator = generator(level);
+    for (long seed = 0; seed < 16; seed++) {
+      RandomState random = random(level, generator, seed);
+      BlockPos spawn = IslandSpawn.find(level, generator, random);
+      test.assertTrue(spawn != null, "no spawn found on seed " + seed);
+      Set<BlockPos> island = new HashSet<>();
+      ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(spawn.atY(0)));
+      while (!queue.isEmpty() && island.size() < 1024) {
+        BlockPos at = queue.poll();
+        int height = height(generator, level, random, at.getX(), at.getZ());
+        Holder<Biome> biome =
+            generator
+                .getBiomeSource()
+                .getNoiseBiome(
+                    QuartPos.fromBlock(at.getX()),
+                    QuartPos.fromBlock(Math.max(height, generator.getSeaLevel() + 1)),
+                    QuartPos.fromBlock(at.getZ()),
+                    random.sampler());
+        if (height <= generator.getSeaLevel() && !biome.is(BiomeTags.IS_RIVER) || !island.add(at)) {
+          continue;
+        }
+        test.assertTrue(
+            biome.is(BiomeTags.IS_RIVER)
+                || biome.value().getBaseTemperature() >= 0.15F
+                || at.distChessboard(spawn.atY(0)) > 256,
+            "seed " + seed + " has snow at " + at.toShortString() + ", spawn " + spawn);
+        for (Direction way : Direction.Plane.HORIZONTAL) {
+          queue.add(at.relative(way, 32));
+        }
+      }
+      test.assertTrue(
+          island.size() >= 64,
+          "seed " + seed + " spawns on an islet of " + island.size() + " cells, 32 blocks each");
     }
     test.succeed();
   }

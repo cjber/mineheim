@@ -1,27 +1,27 @@
 {
   "schema": "mod-visual-proof/1",
   "standard": "mod-look/1",
-  "input_digest": "b94f9601ebf2f947da99d7c2e9f6502c3d1a632e89ad69ac9e2541aa00372261",
+  "input_digest": "6781e779a640a15b0b362030f85fd21e3e465c6164aa5e6216a9d0b014bdd409",
   "digest_scheme": 4,
-  "source_commit": "b62c0b174cca444c04c85141692b98b45159e177",
+  "source_commit": "309e80e8280c4e84316cedcc64d02475054819bf",
   "capture": {
     "script": "scripts/capture.sh",
-    "where": "https://github.com/cjber/mineheim/actions/runs/52576126206",
-    "finished_at": "2026-12-29T18:32:06Z"
+    "where": "https://github.com/cjber/mineheim/actions/runs/52668354676",
+    "finished_at": "2026-12-30T04:08:40Z"
   },
   "review": {
     "reviewer": "model:claude-opus-5-6",
-    "reviewed_at": "2026-12-29T18:33:19Z",
+    "reviewed_at": "2026-12-30T04:10:34Z",
     "coverage": {
       "verdict": "pass",
-      "note": "Full gallery retaken on CI from this build; every image viewed beside the one it replaces. The changes are to fur, skills after death and serpent drops, so only moving things differ: smoke, mobs, particles and clouds."
+      "note": "Full gallery retaken on CI from this build; every image viewed beside the one it replaces. The changes are to where a new world starts and to a recipe, so only moving things differ: smoke, mobs, particles and clouds."
     }
   },
   "images": [
     {
       "path": "docs/screenshots/mineheim-1-homestead.png",
       "kind": "capture",
-      "sha256": "2e7dbc97d72d4461efa66b37e0771cf96a6ab8ebf1e037c2f74b513602d84ede",
+      "sha256": "43e2d8c9883edea208a0022a05e59fa3498352dbacc02b360aaf065338457d87",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -37,7 +37,7 @@
     {
       "path": "docs/screenshots/mineheim-10-map.png",
       "kind": "capture",
-      "sha256": "3d6b65bf27e6e9316d7a5375064ffd908767430352b91ed04d8d4999773137e1",
+      "sha256": "35ed1dcfbe105e0c8d8c89420a0e11770fcc107b855a4ac8de0d07ffa44ad0c4",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -53,7 +53,7 @@
     {
       "path": "docs/screenshots/mineheim-11-mead.png",
       "kind": "capture",
-      "sha256": "c59c632acb0941d34192e1099788f53543a9bd9549a8b632ee48de62b482e5af",
+      "sha256": "dcaa7420723cdf69bd6a95662780f7f1d0decf9b127655e63562e6b4eeb9638b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -69,7 +69,7 @@
     {
       "path": "docs/screenshots/mineheim-12-island-coast.png",
       "kind": "capture",
-      "sha256": "dc03dea2c6da11bb62062803c3f763cca5b1a9aeda3c2876d9da88811cfbdd64",
+      "sha256": "7e2e6a387cfc4210d288df49571d3b2f68547c9deeb44d4d1e526c340a1ce226",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -85,7 +85,7 @@
     {
       "path": "docs/screenshots/mineheim-13-copper-ore.png",
       "kind": "capture",
-      "sha256": "a9684fe5c7db4df6cae776b343e9c9aadacd5dfb7a638525342ab4d2a697a726",
+      "sha256": "a5f160cfe081e1e8bba881086cab852ff1ae406de47f33df1acd49cebe491f9f",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -101,7 +101,7 @@
     {
       "path": "docs/screenshots/mineheim-14-cog.png",
       "kind": "capture",
-      "sha256": "15a1889005c938624d422fed6c1b065d3365611ce6c8f46dea5d36a797b03e2c",
+      "sha256": "fdb3d1f9fb755528bb4de902be0163ebf7e8613a1e6f218e44590410ff2c8f57",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -117,7 +117,7 @@
     {
       "path": "docs/screenshots/mineheim-15-portals.png",
       "kind": "capture",
-      "sha256": "1ba2ae323deebd688fe37645eb35258b34fdf4b3b5691380db2b9c2903fb0b0f",
+      "sha256": "9c5f2248a6ae2c8395b24c53798995ed137a9ebca658ff1ea24d3606e7f64a13",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -133,7 +133,7 @@
     {
       "path": "docs/screenshots/mineheim-16-smithy.png",
       "kind": "capture",
-      "sha256": "d7365168f4f0e569f0322233b5e42f4b51b241d1904e563fea2099736e8f2b52",
+      "sha256": "3a71c35fecca0d20b2d48880597538ba98dc12c0c744ce677e6600a308012e2e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -149,7 +149,7 @@
     {
       "path": "docs/screenshots/mineheim-17-forge.png",
       "kind": "capture",
-      "sha256": "a4bfb6ddf6049618ee4b5d77a7c3dd7ee56859056dc608ceb667bbeb198a3068",
+      "sha256": "73da1fadb14208e240b0f2966a58a52a2417dd4afb71c1e518a18f43506eb203",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -165,7 +165,7 @@
     {
       "path": "docs/screenshots/mineheim-18-cart.png",
       "kind": "capture",
-      "sha256": "c1337f5e97249a011c77fabb362052095d7808895331d698b4e208f99149119a",
+      "sha256": "4d4d68c8c5716378fb71a9acf74e50875f9680564e697dfaab17bdfea6172986",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -181,7 +181,7 @@
     {
       "path": "docs/screenshots/mineheim-19-stars.png",
       "kind": "capture",
-      "sha256": "fa79a2d07269b8fc5e7ffd2e96671ed25e1ee281486a5b924eee67da47c32d33",
+      "sha256": "0723802258d072b1b8d2d7dcbf61ebe354a47f931a4018f7e0079625dcb4c331",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -197,7 +197,7 @@
     {
       "path": "docs/screenshots/mineheim-2-hearth.png",
       "kind": "capture",
-      "sha256": "d02c47e0f838088f663f50c6dc3a11675c5eff6fa8aa01fabf97106241fd8f82",
+      "sha256": "3552796de2af65e8b105b3830efe9e9e9d1049bd211afca96c4eeb1bce5d22e3",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -213,7 +213,7 @@
     {
       "path": "docs/screenshots/mineheim-20-skovhorn.png",
       "kind": "capture",
-      "sha256": "5e2367ba5ac2038d0c07f53d6cc5a7454f7c59dac43da8e76153bc6dd81d717e",
+      "sha256": "b4b362913f10714ddfc438701aa36d9d06279908f2f1b1c70d2da0ae0efaae32",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -229,7 +229,7 @@
     {
       "path": "docs/screenshots/mineheim-21-altar.png",
       "kind": "capture",
-      "sha256": "b4a88bb58902cd684f44f106ae45326b3c628a4b449b732dca595e499d95b995",
+      "sha256": "77f78df816f9f9d34f8a3e5814720950285a4e9a30d025a20cb6e8dccd79779b",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -245,7 +245,7 @@
     {
       "path": "docs/screenshots/mineheim-22-raid.png",
       "kind": "capture",
-      "sha256": "075dd28e6623957f43ef4bba28fd2cc2e2964fd14964e373eb4bd089ae3cff63",
+      "sha256": "c77037591049f2ed640e3d0ec854225bcca31749d3ba0c3e4bd15506224e02cf",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -256,12 +256,12 @@
         "LOOK-7": "pass",
         "LOOK-8": "pass"
       },
-      "note": "A Meadows raid at dusk: four zombies and skeletons with the raven banner come up the yard, two defenders with shields before the longhouse door, the smithy lit behind."
+      "note": "A Meadows raid at dusk: zombies, skeletons and a ghoul with the raven banner come up the yard, two defenders with shields before the longhouse door, the smithy lit behind."
     },
     {
       "path": "docs/screenshots/mineheim-23-serpent.png",
       "kind": "capture",
-      "sha256": "22b2d09c3b390b05c3a73171e6591afe20a16b68017151b0a09b1ca85b591579",
+      "sha256": "91b78b78433df0cf4d5db19f2f20d929fb38327674dbbc14411759e9999deb87",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -277,7 +277,7 @@
     {
       "path": "docs/screenshots/mineheim-3-inventory.png",
       "kind": "capture",
-      "sha256": "fcda2ab933750907bf3115c0580638bd77c2e3eebf5fd70d6f09ed218c3baab6",
+      "sha256": "7ffca8ca70f717f64ef6e0c06429144e296a093cdac46f05d32c03da2454f9a9",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -293,7 +293,7 @@
     {
       "path": "docs/screenshots/mineheim-4-stamina.png",
       "kind": "capture",
-      "sha256": "ce620d856e81eeaa41e0a46a725a6cd8b9e2313442dfb179b2086da76d084048",
+      "sha256": "028992c76e21585539b181983eb02f766beebb9ba3c1cc7dcbfede2e243e888e",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -309,7 +309,7 @@
     {
       "path": "docs/screenshots/mineheim-5-portal.png",
       "kind": "capture",
-      "sha256": "4d273a13a464fe47aef032bb15f0795431f5f339c97fa8597d4126fa0b5112e2",
+      "sha256": "3b351845cb832155ce3880534e992601d3d701f795d5ffda97b37294972eb2ab",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -325,7 +325,7 @@
     {
       "path": "docs/screenshots/mineheim-6-ship.png",
       "kind": "capture",
-      "sha256": "a822b95e94934c663a0d2f04e889c13e4cf9992ba336f362b7b5f16404c3d209",
+      "sha256": "1a391b39fc5fa5b2193fabedcb3612b847dabdb624c9b14777e78b3b8fda4aeb",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -341,7 +341,7 @@
     {
       "path": "docs/screenshots/mineheim-7-skills.png",
       "kind": "capture",
-      "sha256": "1d4a9900af56741f2df066f05c6927c1e8042f69e8833033ed1658ac8f280b5b",
+      "sha256": "83792245425490f1eb933802fcbd17017622dd1b5003c9c7a3440953bba9598d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -357,7 +357,7 @@
     {
       "path": "docs/screenshots/mineheim-8-cold.png",
       "kind": "capture",
-      "sha256": "b72894c3d9dbf73077c489cfc660430d5d36ad076fe553392902b9085920f9d8",
+      "sha256": "8c8dc04312d140bbe9c82cfaec23f8602d71f0918be2778f7ab0a9558da6a01a",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -373,7 +373,7 @@
     {
       "path": "docs/screenshots/mineheim-9-grave.png",
       "kind": "capture",
-      "sha256": "e4cbe29277831f9646f0e9bc861a505ac6d4414a2509890d7649aec2205515ae",
+      "sha256": "9ca8761bb8242f63905b3971d470971d28fea3f912fc75766540e23febd7ae1d",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
@@ -389,7 +389,7 @@
     {
       "path": "media/header.png",
       "kind": "capture",
-      "sha256": "42a44c09c02687fa43dd5ac433f477c268ec71fcc2027d2e8e78074c677fe9cd",
+      "sha256": "4f7578bc006f96987693b53e71221c0abaa079710cadd4791be0367bdf7cd8d6",
       "checks": {
         "LOOK-1": "pass",
         "LOOK-2": "pass",
