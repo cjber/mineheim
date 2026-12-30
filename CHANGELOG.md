@@ -27,7 +27,7 @@ All notable changes to this pack are documented here. The format follows
 - The Mineheim mods now ship as one mod, Mineheim Core. Existing worlds keep working.
 - Copper, iron, gold, emerald, diamond, redstone and lapis ores now need the pickaxe made from the last tier's boss. Iron and diamond pickaxes no longer mine them.
 - Stamina refills four times as fast and after a shorter pause. Swings, jumps and mining cost less of it, and sneaking costs nothing.
-- A new world starts on a warm island with room for animals and the altar of the first boss, never in the snow or on an islet.
+- A new world starts on a warm island with room for animals and with the altar of the first boss.
 - You can always swim up, even with no stamina left.
 - Shields parry: raise one just before a hit lands and the attacker is thrown back twice as far as by a block, at no cost in stamina. A plain block pushes attackers back too. Bosses and sea serpents hold their ground.
 
