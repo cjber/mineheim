@@ -1,19 +1,26 @@
 package dev.cjber.mineheim.capture;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Norse homestead most scenes are set in, built on a wooded fjord shore of the capture seed: a
@@ -87,6 +94,59 @@ final class Homestead {
     garden(2929, 1807);
     yard();
     bank();
+  }
+
+  /** A block of the longhouse, with what it holds, such as the pattern of a banner. */
+  record Placed(BlockPos pos, BlockState state, @Nullable CompoundTag data) {}
+
+  /**
+   * Clears the longhouse off its floor, and gives its blocks back in the order it is built in. What
+   * hangs on its walls in frames is gone.
+   */
+  List<Placed> takeDown() {
+    List<Placed> blocks = new ArrayList<>();
+    for (BlockPos pos :
+        BlockPos.betweenClosed(WEST - 5, FLOOR + 1, NORTH - 2, EAST + 5, FLOOR + 18, SOUTH + 2)) {
+      BlockState state = level.getBlockState(pos);
+      if (!state.isAir()) {
+        BlockEntity held = level.getBlockEntity(pos);
+        blocks.add(
+            new Placed(
+                pos.immutable(),
+                state,
+                held == null ? null : held.saveWithFullMetadata(level.registryAccess())));
+      }
+    }
+    // Course by course, each from one end of the hall to the other.
+    blocks.sort(
+        Comparator.comparingInt((Placed block) -> block.pos().getY())
+            .thenComparingInt(block -> block.pos().getX() + block.pos().getZ()));
+    for (Placed block : blocks.reversed()) {
+      place(block.pos(), Blocks.AIR.defaultBlockState());
+    }
+    AABB hall = new AABB(WEST - 5, FLOOR, NORTH - 2, EAST + 6, FLOOR + 19, SOUTH + 3);
+    level.getEntitiesOfClass(ItemFrame.class, hall).forEach(Entity::discard);
+    run("kill @e[type=item]");
+    return blocks;
+  }
+
+  void put(List<Placed> blocks) {
+    for (Placed block : blocks) {
+      place(block.pos(), block.state());
+      if (block.data() != null) {
+        level.setBlockEntity(
+            BlockEntity.loadStatic(
+                block.pos(), block.state(), block.data(), level.registryAccess()));
+        level.sendBlockUpdated(
+            block.pos(), block.state(), block.state(), Block.UPDATE_CLIENTS);
+      }
+    }
+  }
+
+  /** Sets a block as it is, whatever is or is not beside it yet. */
+  private void place(BlockPos pos, BlockState state) {
+    level.setBlock(
+        pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
   }
 
   /** Overgrows the cut faces of the bank with moss, boulders and undergrowth. */

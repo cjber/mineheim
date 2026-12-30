@@ -7,7 +7,8 @@
 #
 #   scripts/film.sh             every shot, then the cut
 #   scripts/film.sh list        the shots in cut order, as JSON
-#   scripts/film.sh shoot SHOT  one shot
+#   scripts/film.sh shoot SHOT  one shot, upright for a phone when it is named SHOT-tall, with a list of
+#                               the sounds played in it in build/film/<shot>.csv
 #   scripts/film.sh cut         the cut, from the shots in build/film/
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,8 +20,10 @@ fade=1
 shoot() {
   CAPTURE_FILM=$1 scripts/capture.sh
   mkdir -p "$out"
-  ffmpeg -y -loglevel error -framerate 24 -i "capture/build/run/clientGameTest/film/$1/%04d.png" \
+  local frames="capture/build/run/clientGameTest/film/${1%-tall}"
+  ffmpeg -y -loglevel error -framerate 24 -i "$frames/%04d.png" \
     -c:v libx264 -preset slow -crf 14 -pix_fmt yuv420p "$out/$1.mp4"
+  cp "$frames/sounds.csv" "$out/$1.csv"
 }
 
 duration() {

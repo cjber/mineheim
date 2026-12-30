@@ -2,7 +2,7 @@
   "required": true,
   "package": "dev.cjber.mineheim.capture.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["IrisTimerMixin"],
+  "client": ["CameraMixin", "IrisTimerMixin"],
   "injectors": {
     "defaultRequire": 1
   }
