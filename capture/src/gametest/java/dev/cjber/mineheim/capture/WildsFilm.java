@@ -371,6 +371,8 @@ final class WildsFilm {
         "gamemode survival @a",
         "clear @a",
         "effect give @a resistance infinite 2 true",
+        // The first waves would knock the player off the terrace before the last one comes.
+        "attribute @p knockback_resistance base set 1",
         Captures.look(x, y, z, x - 8, y + 1.2, z));
     captures.dress();
     captures.run("item replace entity @a hotbar.0 with iron_axe");
